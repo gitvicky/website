@@ -11,7 +11,9 @@ resources:
 listing:
   id: log
   contents: log
-  sort: filename desc
+  sort:
+  - date desc
+  - filename desc
   type: table
   fields:
   - date
