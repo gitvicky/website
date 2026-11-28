@@ -32,8 +32,9 @@ We read them out and mapped them to data units with each panel's tick marks. To 
 read-out, we recomputed the paper's error measure (normalised root-mean-square deviation,
 NRMSD) between its two curves: [all five printed values reproduced (1.102, 0.712, 0.026, 0.414, 0.701% vs 1.1, 0.71, 0.03, 0.41, 0.70%)]{.claim}[C-048](/Blog/tokamak-toolkit/claims.qmd#c-048){.cid .st-tested}.
 
-The run goes through the Tokamak Toolkit's fixed-step loop over TORAX's time step. It matches TORAX's own
-driver to [better than 10^-13^]{.claim}[C-049](/Blog/tokamak-toolkit/claims.qmd#c-049){.cid .st-measured}, so the comparison below tests the physics, not the wrapper.
+The run uses the Tokamak Toolkit's fixed-step loop around TORAX's time step. It matches
+TORAX's own driver to [better than 10^-13^]{.claim}[C-049](/Blog/tokamak-toolkit/claims.qmd#c-049){.cid .st-measured}. This isolates wrapper error before comparing the
+result with the independently published RAPTOR profiles.
 
 ## Results
 

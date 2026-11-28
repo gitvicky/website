@@ -18,11 +18,12 @@ actually pass through, they were wider than needed. The owner chose to add a sec
 calibration on those states for the uncertainty work of M5 ([OQ-44](/Blog/tokamak-toolkit/decisions.qmd#oq-44)). The first intervals stay
 as the M4 record.
 
-The data are the held-out test trajectories of the v3 dataset: whole TORAX runs, eight for
+We split by whole trajectory so neighbouring states from one simulation stay together.
+The data are the held-out test trajectories of the v3 dataset: whole [TORAX](../glossary.qmd) runs, eight for
 ITER and thirty-two for MAST-U, never used in training. We fixed the split rule in a commit
 before computing anything. The runs are grouped by scenario family (ITER) or equilibrium
-(MAST-U) and shuffled within each group with a fixed seed. They are then dealt alternately
-into a calibration half and a report half. The reverse direction, calibrating on the report
+(MAST-U) and shuffled within each group with a fixed seed. We then assign alternate runs
+to a calibration half and an evaluation half, called the report half. The reverse direction, calibrating on the report
 half, is computed as a check.
 
 | | half-width vs the box-wide one | coverage of the other half | reverse direction |
@@ -30,7 +31,8 @@ half, is computed as a check.
 | MAST-U (16 runs per half) | 0.21–0.29 | 0.870–0.894 | 0.905–0.924 |
 | ITER (4 runs per half) | 0.25–0.32 | 0.936–0.966 | 0.711–0.818 |
 
-The intervals become three to five times narrower in the model's signed-log units. In flux
+The intervals become three to five times narrower in signed-log units, the transformed
+flux scale used to train the model. In flux
 terms, they shrink from a factor of 9–60 on 1 + |Q| to a factor of 1.8–3.3
 ([calibrated on half of the held-out v3 trajectory runs, the 90% half-widths are 0.21–0.32 of the V7 values; the intervals span a factor 1.8–3.3 on 1 + abs(flux) instead of 9–60]{.claim}[C-259](/Blog/tokamak-toolkit/claims.qmd#c-259){.cid .st-measured}).
 
@@ -52,6 +54,8 @@ M5 will need either more ITER test trajectories or a run-level calibration befor
 relies on an ITER loop-state interval. The remaining M4 steps are output bounds, local
 robustness, the EC closed loop and guard integration, followed by the certification
 review.
+
+Technical details → [calibration on loop states](../technical/verification.qmd#conformal-loop).
 
 ::: {.entry-links}
 **Technical details →** [Verification › conformal loop](/Blog/tokamak-toolkit/technical/verification.qmd#conformal-loop)  

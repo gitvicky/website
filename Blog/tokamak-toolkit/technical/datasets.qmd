@@ -7,16 +7,49 @@ date-modified: '2026-10-02'
 
 ## Purpose
 
-Training data for the transport surrogates of M3: TGLF fluxes on points that cover the
-operating space of each machine, written once, versioned, with provenance that binds each file
-to the sampling space and the equilibria it came from (brief invariant 6, immutable versioned
-datasets). The M2 acceptance criteria are: the dataset loads, its provenance validates, and its
-sampled domain is documented and plotted against the intended operating space.
+Each training example pairs a local plasma description with the turbulent fluxes computed
+by TGLF. This page documents the M2 version-1 datasets: how their input ranges were chosen,
+which combinations were sampled, and how each file is tied to its source equilibria and
+sampling plan. Finished datasets are immutable and versioned (brief invariant 6).
+
+M2 acceptance checks that a dataset loads, its provenance validates, and its sampled domain
+is documented against the intended operating space. Passing those checks does not establish
+that every sampled combination represents a reachable plasma state or that a trained model
+will be accurate inside the coupled simulation.
 
 Two datasets, one per machine (owner, 2026-10-02): **MAST-U** and **ITER**. They share the
 code, the TGLF settings and the file format, and differ in geometry, species and kinetic
 ranges. Each carries its own tags on the run tracker, so either can be selected alone or both
 pooled at training time.
+
+### Which dataset version is described here?
+
+| Version | Sampling question | Detailed account |
+|---|---|---|
+| v1 | What does TGLF return across approved ranges for each machine? | This page: [sampling space](#sampling-space) and [results](#datasets-v1) |
+| v2 | Does active selection near threshold help more than a uniform batch? | [Active-learning comparison](surrogates.qmd#active-learning) |
+| v3 | What inputs occur along simulated trajectories? | [Trajectory-based sampling and whole-run holdouts](surrogates.qmd#dataset-v3) |
+
+The limitations below describe the v1 construction. Later datasets retain their own
+sampling rules and evidence; they do not overwrite v1.
+
+::: {.tk-mermaid tabindex="0" role="region" aria-label="Scrollable diagram"}
+
+```{mermaid}
+#| fig-cap: "Conceptual v1 dataset construction. An approved sampling box is broader than the states of any one equilibrium."
+#| fig-alt: "Geometry ranges derived from equilibria and owner-approved kinetic ranges define a sampling space. Independently drawn inputs are filtered by a pressure-gradient cap. TGLF produces fluxes and status records, which are stored with the inputs and provenance in an immutable dataset version."
+%%{init: {"flowchart": {"useMaxWidth": false}}}%%
+flowchart TD
+    G["Geometry ranges from equilibria"] --> R["Machine-specific sampling space"]
+    K["Approved kinetic ranges"] --> R
+    R --> S["Draw input combinations"]
+    S --> C{"Below pressure-gradient cap?"}
+    C -- "no" --> S
+    C -- "yes" --> T["Run TGLF; retain fluxes and status"]
+    T --> D["Immutable inputs, outputs and provenance"]
+```
+
+:::
 
 ## TGLF {#tglf}
 
@@ -60,7 +93,9 @@ about a quarter above the 64-worker figure; the cause on a fully loaded node was
 TGLF as the transport model, the first step fails: NaN on the axis face and about 10^6^
 gyro-Bohm units on the edge face, after which TGLF stops on a zero impurity charge. TORAX's
 QLKNN setup restricts transport to a radial domain that excludes the axis and the pedestal;
-the TGLF run did not. The datasets do not depend on this, since they call TGLF directly.
+the TGLF run did not. The v1 datasets do not depend on this failed coupled configuration because they call TGLF
+directly. The [later matched comparison](surrogates.qmd#matched-comparison) records TGLF
+running successfully inside TORAX with the comparison's stated settings.
 
 ## Sampling space {#sampling-space}
 
@@ -68,10 +103,12 @@ the TGLF run did not. The datasets do not depend on this, since they call TGLF d
 
 A point is TGLF's local input set at one radius, in TGLF's names and TORAX's conventions:
 lengths normalised to the minor radius $a$ of the last closed flux surface, species 1 =
-electrons, 2 = main ion, 3 = impurity, masses relative to the deuteron. The inputs fall into
-three groups.
+electrons, 2 = main ion, 3 = impurity, masses relative to the deuteron. The inputs fall into three groups: geometry taken from equilibrium calculations, kinetic
+ranges approved for sampling, and quantities derived from those inputs. Here, “measured
+geometry” means values extracted from the stated simulated or reference equilibria; it does
+not mean experimental measurements.
 
-**Geometry, measured.** `RMAJ_LOC`, `DRMAJDX_LOC`, `KAPPA_LOC`, `S_KAPPA_LOC`, `DELTA_LOC`,
+**Geometry, derived from equilibria.** `RMAJ_LOC`, `DRMAJDX_LOC`, `KAPPA_LOC`, `S_KAPPA_LOC`, `DELTA_LOC`,
 `S_DELTA_LOC`, `Q_LOC`, `SHAT`. These are computed exactly as TORAX computes them from its
 geometry object when it builds TGLF inputs (checked against TORAX's own input builder), on
 every flux-surface face with $0.1 \le r/a \le 0.9$, for a set of equilibria per machine:
@@ -155,8 +192,8 @@ while |kept| < n:
 return kept[:n], acceptance = |kept| / drawn
 ```
 
-Each batch is a separate Latin hypercube, so the union is stratified within batches but not
-across them. The result is reproducible from the seed (MAST-U 0, ITER 1).
+Each batch is a separate Latin hypercube: it spreads draws across each input range within
+that batch. Pooling batches does not make their union one globally stratified hypercube. The result is reproducible from the seed (MAST-U 0, ITER 1).
 
 ## Generation and storage
 
@@ -222,8 +259,9 @@ $Q_e + Q_i$ correlates most with $a/L_{T_e}$ (correlation 0.45 MAST-U, 0.47 ITER
 (MAST-U, negatively) and α~MHD~ (ITER). Negative heat fluxes occur in 2.5–3% of cases for
 electrons and about 10% for ions. Whether the high-flux tail is physical (far above threshold,
 or electromagnetic modes at high $\beta_e$) or comes from how the inputs are constructed is
-not yet established ([K-019](/Blog/tokamak-toolkit/ceilings.qmd#k-019)). The data are stored as computed; any filtering or loss weighting is
-a decision for M3, after a check of a sample of these cases.
+not yet established ([K-019](/Blog/tokamak-toolkit/ceilings.qmd#k-019)). The v1 data are stored as computed. At this checkpoint, filtering and loss weighting were
+left to M3 after inspecting a sample of these cases. The [surrogate output-scaling account](surrogates.qmd#output-scaling)
+records the subsequent choice to retain the cases and fit signed-log targets.
 
 ## Correctness
 

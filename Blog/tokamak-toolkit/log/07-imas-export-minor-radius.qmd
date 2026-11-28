@@ -11,8 +11,9 @@ milestone: M1
 [bug fix]{.chip .fixed} Entry 7 · milestone M1
 :::
 
-This log requires the technical pages to be detailed enough for someone to re-implement the
-code from them. Writing those pages for the first time found a bug in the IMAS export.
+Writing the IMAS export equations exposed a radius-conversion bug that round-trip tests
+had missed. The export and import used the same wrong radius, so converting out and back
+cancelled the error. The simulation's internal values were unaffected.
 
 ## What was wrong
 
@@ -30,7 +31,7 @@ plasmas they differ:
 | ITER hybrid scenario | [a factor of 1.37]{.claim}[C-030](/Blog/tokamak-toolkit/claims.qmd#c-030){.cid .st-measured} |
 | MAST-U (spherical tokamak) | [a factor of 1.52]{.claim}[C-021](/Blog/tokamak-toolkit/claims.qmd#c-021){.cid .st-tested} |
 
-Every exported equilibrium therefore had its radius in metres too small by that factor, the
+For these shaped plasmas, the exported radius in metres was too small by that factor, the
 derivative of the volume with respect to radius too large by the same factor, and one
 geometric average off by its square.
 

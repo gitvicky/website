@@ -16,7 +16,8 @@ plasma shape from the coil currents is the *free-boundary equilibrium* problem. 
 any transport calculation, because transport is computed across the magnetic surfaces that the
 equilibrium defines.
 
-This milestone asks us to wrap FreeGSNKE, an open-source free-boundary equilibrium solver. It
+We built an adapter for FreeGSNKE, an open-source free-boundary equilibrium solver, as part
+of this milestone. It
 needs a machine description: coil positions, the conducting structure around the plasma, and
 the wall. We had planned to build one from published geometry and asked the owner to approve a
 source. FreeGSNKE's repository already includes descriptions for several machines under the
@@ -37,6 +38,22 @@ the X-point, which increases the outermost area by [32%]{.claim}[C-022](/Blog/to
 formula instead. A test checks that integrating the derivative of the volume recovers the
 volume to [2%]{.claim}[C-020](/Blog/tokamak-toolkit/claims.qmd#c-020){.cid .st-tested}.
 
+::: {.tk-mermaid tabindex="0" role="region" aria-label="Scrollable diagram"}
+
+```{mermaid}
+#| fig-cap: "Conceptual adapter flow. Geometry is checked before it becomes transport input."
+#| fig-alt: "A MAST-U machine description enters FreeGSNKE. Its IMAS output is read and completed by the toolkit adapter. Geometry checks precede transport use, whose coupling remains future work."
+%%{init: {"flowchart": {"useMaxWidth": false}}}%%
+flowchart TD
+    M["MAST-U coils, structures and wall"] --> F["FreeGSNKE equilibrium solve"]
+    F --> I["IMAS equilibrium record"]
+    I --> A["Read geometry and reconstruct missing quantities"]
+    A --> C["Check volume, current and radius conventions"]
+    C -. "coupling still to come" .-> T["Transport calculation"]
+```
+
+:::
+
 ## Minor radius
 
 On a conventional tokamak, the two usual definitions of minor radius are close enough that
@@ -48,7 +65,7 @@ active. The wrapper keeps the two separate, and a test checks it.
 
 ## The solve
 
-A diverted MAST-U plasma, converged to [4 × 10^−10^]{.claim}[C-019](/Blog/tokamak-toolkit/claims.qmd#c-019){.cid .st-measured}, with the plasma current matching the
+The standalone solve produces a diverted MAST-U plasma, converged to [4 × 10^−10^]{.claim}[C-019](/Blog/tokamak-toolkit/claims.qmd#c-019){.cid .st-measured}, with the plasma current matching the
 request to [10^−3^]{.claim}[C-018](/Blog/tokamak-toolkit/claims.qmd#c-018){.cid .st-tested} and the magnetic axis in the expected position. Machine files are
 fetched from a pinned upstream version and their checksums are recorded, so each run can be
 traced to the geometry it used.

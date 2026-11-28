@@ -21,12 +21,12 @@ NaN ("not a number") for every component, even through a single step.
 
 ## What was wrong
 
-TORAX solves each step's nonlinear equations by Newton iteration and lets JAX differentiate the
-converged answer directly, through the implicit-function theorem, rather than through the
-iterations. In forward mode JAX then differentiates the equations with respect to every
+TORAX uses Newton iteration to solve each time step. It then differentiates the equations
+at the converged solution using the implicit-function theorem, without differentiating
+through every iteration. In forward mode JAX then differentiates the equations with respect to every
 quantity they depend on, including the plasma geometry, which does not change and so has a
-derivative of zero. One of TORAX's formulas, the fraction of trapped particles, contains the
-square root of the local inverse aspect ratio. That ratio is exactly zero on the magnetic axis,
+derivative of zero. The failure begins in TORAX's trapped-particle fraction, which contains the square root
+of the local inverse aspect ratio. That ratio is exactly zero on the magnetic axis,
 and the slope of a square root at zero is infinite. Zero times infinity is NaN in floating-point
 arithmetic, and the solve that follows spreads it to every value. Reverse mode puts the same NaN
 only into the geometry's derivative, which nothing uses, so it never showed.

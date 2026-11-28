@@ -12,16 +12,32 @@ milestone: M4
 [new component]{.chip .built} [measurement]{.chip .measured} Entry 74 · milestone M4
 :::
 
-The transport networks now have a proof of an imposed response: increasing the paired
+The transport neural networks now have a proof of monotonicity, an imposed response: increasing the paired
 temperature gradient cannot reduce the predicted heat flux when the other network inputs
 stay fixed ([all 20 members of each ensemble pass both heat-flux monotonicity properties, with derivative lower bound zero over the full training box]{.claim}[C-247](/Blog/tokamak-toolkit/claims.qmd#c-247){.cid .st-measured}). This is a statement about the networks. It does not
-establish that they reproduce the underlying physics where TGLF itself is non-monotone.
+establish that they reproduce the underlying physics where the [TGLF turbulence model](../glossary.qmd) itself is non-monotone.
 
 The checks take two routes. The first inspects the saved weights and confirms that every
 path from the selected gradient to its heat-flux output has non-negative gain. The second
 asks the bound-propagation library to bound the derivative. Each activation slope stays
 between zero and one; letting those slopes vary independently gives a larger domain that
 contains every state reachable within the training box. Both routes agree.
+
+::: {.tk-mermaid tabindex="0" role="region" aria-label="Scrollable diagram"}
+
+```{mermaid}
+#| fig-cap: "Two checks establish a network property; reference accuracy remains a separate question."
+#| fig-alt: "Saved model weights feed a path-gain check and a derivative-bound check. Both support nondecreasing heat flux, separately from comparison with TGLF labels."
+%%{init: {"flowchart": {"useMaxWidth": false}}}%%
+flowchart TD
+    A["Saved transport network"] --> B["Check non-negative path gains"]
+    A --> C["Bound the selected derivative"]
+    B --> D["Nondecreasing heat-flux response"]
+    C --> D
+    A -.-> E["Separate check: agreement with TGLF"]
+```
+
+:::
 
 Before proving each member, its exported predictions and derivative calculation are checked
 against the JAX model on random-box and held-out inputs. The certificates bind the model,
@@ -34,8 +50,11 @@ certification review is still ahead.
 
 ## What's next
 
-V5 will bound the outputs of transport, EC and pedestal models. Those bounds, calibration,
+V5, the output-bounds task, will bound transport, electron-cyclotron (EC) heating and
+pedestal model outputs. Those bounds, calibration,
 remaining coupled checks and guard integration are needed before the certification review.
+
+Technical details → [transport monotonicity](../technical/verification.qmd#transport-monotonicity).
 
 ::: {.entry-links}
 **Technical details →** [Verification › transport monotonicity](/Blog/tokamak-toolkit/technical/verification.qmd#transport-monotonicity)  

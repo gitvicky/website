@@ -22,10 +22,10 @@ transport model, behind the guard (see the [Primer](../primer.qmd)).
 
 ## How it is wired
 
-At every face and every solver iteration, the TORAX state is turned into TGLF inputs by TORAX's
-own TGLF input builder, so the conventions are those of the datasets. The ensemble returns the
+At every radial cell face and solver iteration, TORAX's input builder converts the plasma
+state to TGLF inputs using the same conventions as the datasets. The ensemble returns the
 members' mean and spread in gyro-Bohm units, and TORAX's own conversion turns the fluxes into
-diffusivities and a particle pinch. Where a face's inputs leave the box of the training inputs,
+diffusivities and a particle pinch (convective particle transport). Where a face's inputs leave the box of the training inputs,
 the surrogate returns a non-finite value with finite derivatives; the guard rejects that face
 and serves the Bohm/gyro-Bohm fallback ([OQ-1](/Blog/tokamak-toolkit/decisions.qmd#oq-1)). The domain is checked in the surrogate's own input
 coordinates, as [OQ-10](/Blog/tokamak-toolkit/decisions.qmd#oq-10) recommended. The whole chain is a JAX function, so TORAX's Newton solver
@@ -43,8 +43,8 @@ temperature after three Newton steps: [reverse mode within 10^−6^ (coefficient
 | TGLF surrogate | [3.1 ms]{.claim}[C-117](/Blog/tokamak-toolkit/claims.qmd#c-117){.cid .st-measured} | [374 s and 405 s (two runs); no stalled step, 57 steps accepted at the coarse tolerance]{.claim}[C-120](/Blog/tokamak-toolkit/claims.qmd#c-120){.cid .st-measured} |
 | QLKNN | — | [29 s and 30 s (two runs); 179 of 200 steps stalled, 6 at the coarse tolerance]{.claim}[C-121](/Blog/tokamak-toolkit/claims.qmd#c-121){.cid .st-measured} |
 
-One surrogate call costs a small fraction of a TGLF call on the same faces. End to end the
-picture is reversed with respect to QLKNN, the neural network TORAX ships: on the M1 benchmark
+One surrogate call costs a small fraction of a TGLF call on the same faces. A different
+comparison uses QLKNN, the neural network TORAX ships: on the M1 benchmark
 case under Newton the surrogate run takes far longer than the QLKNN run. Every one of the 20
 members is evaluated on every face, including the faces the guard hands to the fallback, and
 Newton differentiates through all of them. What dominates a step has not been profiled; this is

@@ -11,11 +11,11 @@ milestone: JOREK (alongside M4)
 [measurement]{.chip .measured} Entry 65 · milestone JOREK (alongside M4)
 :::
 
-A JOREK stability run starts from an equilibrium that JOREK solves itself, from a
-boundary, a pressure profile and the poloidal current function FF′. A growth rate is
-only meaningful if that equilibrium matches the one it is meant to represent. We
-therefore solved the ITER hybrid equilibrium in JOREK from the EQDSK file that TORAX
-ships, and compared the safety factor q.
+JOREK can now solve an equilibrium from TORAX's ITER hybrid EQDSK file, but agreement
+near the plasma edge is not yet adequate for stability scans. EQDSK is the saved
+equilibrium format. JOREK recomputes the equilibrium from its boundary, pressure and
+current-profile term FF′. We compare the resulting safety factor q and plasma current
+with the source equilibrium before interpreting any instability growth rate.
 
 The route needed three changes:
 - JOREK's EQDSK converter needs a spline library, which we built from source.
@@ -28,15 +28,15 @@ The route needed three changes:
 JOREK read that file back exactly. The sign conventions agree: q, the toroidal field
 function and the axis flux all come out with the expected signs.
 
-The core agrees, and the edge does not yet ([JOREK solving the ITER hybrid equilibrium from the TORAX EQDSK matches its safety factor q to 0.4% (median) for normalised flux 0.1-0.5, but is 3.6% high for 0.5-0.9 and 5.8% high for 0.9-0.95 (q 5.12 vs 4.67 at 0.95); plasma current 12.06 vs 11.77 MA]{.claim}[C-216](/Blog/tokamak-toolkit/claims.qmd#c-216){.cid .st-superseded}). JOREK's plasma current
+The core agrees, while the edge remains mismatched ([JOREK solving the ITER hybrid equilibrium from the TORAX EQDSK matches its safety factor q to 0.4% (median) for normalised flux 0.1-0.5, but is 3.6% high for 0.5-0.9 and 5.8% high for 0.9-0.95 (q 5.12 vs 4.67 at 0.95); plasma current 12.06 vs 11.77 MA]{.claim}[C-216](/Blog/tokamak-toolkit/claims.qmd#c-216){.cid .st-superseded}). JOREK's plasma current
 and q are a few percent high towards the edge. That is too large for edge-stability
-work, where the result depends on edge q and current. The likely causes are not yet
-separated: the converter's default boundary contour lies outside the separatrix, and
+work, where the result depends on edge q and current. Two possible causes remain unseparated: the converter's default boundary contour lies outside the separatrix, and
 the FF′ spline and taper act near the edge. The proposed next step is to use the
 separatrix itself as the boundary and refine the grid. Stability runs would then
 start only once q and current match the EQDSK within an agreed tolerance.
 
-Where this stands: the equilibrium route works end to end. The acceptance tolerance,
+Where this stands: the file conversion and equilibrium solve work end to end, but
+edge agreement still needs improvement. The acceptance tolerance,
 model, dissipation, mode numbers, instability criterion and compute envelope for the
 first stability scans await the owner ([OQ-39](/Blog/tokamak-toolkit/decisions.qmd#oq-39)).
 

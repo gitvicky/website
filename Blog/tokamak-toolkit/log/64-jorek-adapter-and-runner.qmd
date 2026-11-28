@@ -11,15 +11,15 @@ milestone: JOREK (alongside M4)
 [new component]{.chip .built} Entry 64 · milestone JOREK (alongside M4)
 :::
 
-To use JOREK as a reference, the toolkit has to write JOREK inputs from its own
-equilibria and profiles, read JOREK's outputs, and run cases with a full record of what
-was executed. These parts are now in place as open (Tier A) code that runs without
-JOREK installed.
+The toolkit now has the input adapter, output reader and run wrapper needed for
+JOREK reference calculations. They convert equilibria and profiles, read saved results,
+and retain a record of each execution. These open (Tier A) utilities can be tested
+without JOREK installed; an actual reference calculation still needs JOREK.
 
-The design choice that mattered is what the adapter does not do. JOREK's own
+Unit conversion and physics choices are kept separate. JOREK's own
 conversion scripts mix unit conversion with physics choices: how profiles continue
 outside the separatrix, a default diffusivity, Spitzer resistivity, grid sizes. The
-toolkit adapter only converts units and writes files. Every physics setting is an
+toolkit adapter converts units and writes files using caller-supplied physics settings. Every physics setting is an
 explicit input from the caller, with no default, so each one is visible and goes to
 the owner for a decision.
 
@@ -30,16 +30,31 @@ tested against the real program. A MAST-U input parsed and rewritten by the tool
 gives a restart file identical to the original input's ([the MAST-U input (356 entries) parsed and rewritten by the toolkit gives, with one thread, a restart file identical in every dataset to a run of the original input]{.claim}[C-214](/Blog/tokamak-toolkit/claims.qmd#c-214){.cid .st-measured}). This
 check is independent of our code, because JOREK parses the file.
 
-The same test exposed a property of JOREK we had to account for. Runs with more than
+Repeated real-program runs exposed a reproducibility limit. Runs with more than
 one OpenMP thread are not bitwise repeatable, and they intermittently abort during grid
 set-up ([an assertion in the element search tree aborts 3 of 8 grid set-up runs at 8 OpenMP threads and 0 of 8 at 1 thread; two 4-thread runs of the same input differ at round-off, while 1-thread runs repeat bit for bit]{.claim}[C-212](/Blog/tokamak-toolkit/claims.qmd#c-212){.cid .st-measured}). The run wrapper therefore does three things:
 - it records ranks and threads, and marks a run as bitwise repeatable only at one thread;
 - it retries the grid-set-up abort once, and only when no time step has completed;
 - it keeps every attempt.
 
-The wrapper snapshots the executable and inputs read-only and writes a provenance
+The wrapper keeps read-only copies of the executable and inputs, with a provenance
 record beside every file. Its tests use fake executables ([26 tests pass in normal and Tier-A-only modes: unit conversion, profile files, namelists, the energy reader, and the runner with fake executables (snapshots, retry, timeout, provenance)]{.claim}[C-215](/Blog/tokamak-toolkit/claims.qmd#c-215){.cid .st-tested}). On the
 real program it reproduces a manual run exactly.
+
+::: {.tk-mermaid tabindex="0" role="region" aria-label="Scrollable diagram"}
+
+```{mermaid}
+#| fig-cap: "The adapter converts explicit inputs; the runner records execution and the reader extracts results."
+#| fig-alt: "Equilibrium, profiles and explicit physics settings enter the adapter, which writes JOREK input files. The runner executes JOREK and retains every attempt. The reader extracts results from saved outputs."
+%%{init: {"flowchart": {"useMaxWidth": false}}}%%
+flowchart TD
+  Inputs["Equilibrium, profiles and explicit physics settings"] --> Adapter["Adapter: units and input files"]
+  Adapter --> Runner["Runner: snapshot and execute"]
+  Runner --> Saved["Saved outputs and every attempt"]
+  Saved --> Reader["Reader: results for comparison"]
+```
+
+:::
 
 Where this stands: adapter and wrapper done; the abort is to be reported to the JOREK
 developers.

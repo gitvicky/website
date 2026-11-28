@@ -11,8 +11,10 @@ milestone: M4
 [measurement]{.chip .measured} Entry 56 · milestone M4
 :::
 
-The richer local diagnostic saved its complete collection before offline tracking
-failed. Repeated input filenames collided in a tracker that copies by basename.
+Direct solver output confirms signed energy flux, but the reference remains unresolved
+because the backends disagree at other control states. The richer local diagnostic
+saved its complete collection before offline tracking failed. Repeated input filenames collided because the tracker copies files using only their
+final filename, without their directory path.
 The original scheduler failure stays recorded. An archive with relative case paths
 now retains the original files, their provenance and checksum; recovery required
 no additional solver calls.
@@ -23,8 +25,8 @@ no additional solver calls.
 | repeatability tooling | [31 synthetic diagnostic tests pass in each mode, including archive identity and repeatability completeness/discrepancy checks; 33 unchanged focused records are retained, giving 64 focused recorded passes per mode]{.claim}[C-200](/Blog/tokamak-toolkit/claims.qmd#c-200){.cid .st-tested} |
 | coupled reference acceptance | unresolved; the original uncovered face remains |
 
-The collection confirms signed energy flux where the previous coefficient inversion
-had only inferred it. It also reveals backend discrepancies in preceding controls.
+Unlike the earlier algebraic reconstruction from diffusivity, this collection records
+the signed energy flux directly. It also reveals backend discrepancies in preceding controls.
 Agreement at the affected states does not excuse disagreement elsewhere, and a
 successful spectral integration is not an independent physics validation.
 
@@ -38,8 +40,8 @@ The approved method preserves signed, separate-species TGLF transport as the tar
 reference and requires numerical reproducibility before a coupled comparison.
 The current guarded trajectory remains a regression baseline. Clipping the signed
 output would define a different modelling baseline; it cannot retroactively supply
-missing reference coverage. A conservative stable energy closure needs its own
-concrete implementation review. The served surrogate contract and current guard
+missing reference coverage. A transport treatment that preserves signed flux, conserves energy and remains
+numerically stable needs its own concrete implementation review. The requirements for the surrogate used by the simulation and its current guard
 stay unchanged. M4 and its temperature gate remain open.
 
 **What's next.** Run a frozen bounded repeatability check, keeping each fresh

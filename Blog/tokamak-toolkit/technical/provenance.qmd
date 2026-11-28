@@ -12,6 +12,26 @@ It is also the link between a number on this site and the run behind it: each ro
 [claims register](../claims.qmd) names a commit, and each stored artifact names its commit and
 config hash.
 
+An **artifact** is a saved output, such as a dataset, model or run trace. A **digest** is a
+hash of its bytes. Matching digests establish that the recorded files have not changed;
+they do not establish that the physics or analysis is correct.
+
+::: {.tk-mermaid tabindex="0" role="region" aria-label="Scrollable diagram"}
+
+```{mermaid}
+#| fig-cap: "Evidence can be followed from a public claim back to a saved artifact, its inputs and its producing configuration."
+#| fig-alt: "A public claim points to a run or test record. That record identifies the output artifact and provenance. Provenance binds the artifact digest, input digests, configuration and code revision."
+%%{init: {"flowchart": {"useMaxWidth": false}}}%%
+flowchart TD
+  claim["Public claim"] --> run["Named run or test"]
+  run --> artifact["Saved result and provenance"]
+  artifact --> output["Output digest"]
+  artifact --> inputs["Parent input digests"]
+  artifact --> config["Resolved configuration and code revision"]
+```
+
+:::
+
 ## The record
 
 Beside every artifact `<name>` sits `<name>.provenance.json`. Reading an artifact through the
@@ -79,6 +99,10 @@ Per-step series: on-axis electron and ion temperature and density, stored therma
 solver's convergence state and iteration count, sawtooth crashes, the guard's verdict and the
 fraction of radial faces handed to the fallback model (toy loop: also the final iteration
 residual and the ensemble spread of the transport coefficients).
+
+For the TORAX driver, the guard series is recomputed on accepted states. It is a post-step
+rejection diagnostic, not a count of fallback calls during nonlinear iterations; see
+[the guard's recording limits](guard.qmd).
 
 **Algorithm.** The compiled loop returns its whole trace (one row per step) at the end. Only
 then, on the host, is each step's row written as one metrics record. Nothing inside the

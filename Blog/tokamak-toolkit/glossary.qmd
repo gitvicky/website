@@ -3,6 +3,10 @@ title: Glossary
 toc: false
 ---
 
+Use this page for terms that recur in the log. The [primer](primer.qmd) connects them into
+the modelling workflow; the [notation table](technical/index.qmd#notation) defines symbols
+and units used in equations.
+
 | term | meaning |
 |---|---|
 | **active learning** | choosing the next training points with the help of the current model, instead of sampling them in advance |
@@ -10,16 +14,21 @@ toc: false
 | **Aurora** | open-source code for impurity transport and radiation |
 | **benchmark** | a published simulation that a new code must reproduce before its own results are believed |
 | **Bohm/gyro-Bohm** | a simple empirical model of turbulent transport; used here as the trusted fallback |
-| **checkpointing** | recomputing parts of a calculation instead of storing them, to keep the memory for derivatives bounded |
+| **checkpointing** | in differentiation, saving selected states and recomputing intermediate work to limit memory; a research checkpoint can instead mean a saved state for replay |
 | **claim ID** | `[C-012](/Blog/tokamak-toolkit/claims.qmd#c-012)` etc.: the row in the [claims register](claims.qmd) that a quoted number comes from |
-| **conformal prediction** | a statistical method that turns a model's errors on held-out data into error bars with a guaranteed coverage rate |
+| **conformal prediction** | calibrating error intervals against reference labels; coverage guarantees require the stated sampling assumptions and do not automatically cover a whole trajectory |
+| **closure** | a model supplying quantities the evolution equations need, such as transport coefficients; changing it changes the equations being solved |
+| **continuous closure** | here, a smooth handover between admissible surrogate and fallback coefficients near guard boundaries |
 | **coupling loop** | the part of the simulation that makes the physics modules agree with each other at each time step |
 | **diverted plasma** | a plasma whose outermost surface has an X-point, a magnetic null that funnels exhaust onto dedicated targets (the *divertor*) |
-| **ensemble** | several copies of a neural network trained independently; their spread measures how uncertain the prediction is |
+| **ensemble** | several independently trained networks; their spread measures disagreement and needs calibration before being interpreted as an error interval |
+| **EC / ECH / ECCD** | electron-cyclotron / electron-cyclotron heating / electron-cyclotron current drive; the source model distinguishes deposited power from driven current |
+| **EPEDNN** | the pretrained neural pedestal model ported for the ITER route; its pressure and width outputs require an explicit boundary conversion |
 | **EQDSK** | a standard file format for a tokamak equilibrium: flux on an R–Z grid, the boundary, and pressure and current profiles |
 | **equilibrium** | the shape and internal magnetic structure the plasma settles into |
 | **fallback** | the trusted physics model used wherever the guard rejects the surrogate |
 | **fallback fraction** | share of (radius, time step) points served by the fallback; reported for every run |
+| **accepted-state rejection** | a guard check recomputed after a step; it does not count all fallback evaluations inside the nonlinear solver |
 | **FF′** | the product of the poloidal current function F and its derivative with respect to flux; with the pressure gradient it sets the current density in a Grad–Shafranov equilibrium |
 | **finite differences** | estimating a derivative by nudging an input and watching the output; used to check exact derivatives |
 | **fixed point** | a state that maps onto itself; each time step solves for one |
@@ -33,6 +42,8 @@ toc: false
 | **ITER** | the international tokamak under construction in France; its "hybrid scenario" is the benchmark here |
 | **JAX** | numerical library that compiles and differentiates array programs |
 | **jit** | just-in-time compilation: turning a Python function into one compiled program |
+| **local robustness** | a bound on how much a model output changes over a specified neighbourhood of inputs; it is distinct from accuracy against a physics reference |
+| **operating box** | the declared lower and upper limits for each input; a property proved on that box does not automatically hold outside it |
 | **JOREK** | open-source nonlinear extended-MHD code (LGPL-3.0), used here for edge-stability reference runs |
 | **MAST-U** | the UK's spherical tokamak at Culham |
 | **MHD** | magnetohydrodynamics: the plasma treated as one electrically conducting fluid |
@@ -45,6 +56,7 @@ toc: false
 | **QLKNN** | a neural network trained to reproduce the QuaLiKiz turbulent transport code; part of TORAX |
 | **ramp-up** | the phase in which the plasma current is raised from zero to its target |
 | **residual** | how far an iterative solver is from satisfying its equations |
+| **rollback** | restoring the last accepted state after a failed step proposal before retrying with a smaller step |
 | **ρ (rho)** | normalised radius: 0 at the centre, 1 at the edge (strictly, based on toroidal magnetic flux) |
 | **sawtooth** | a periodic internal collapse of the core temperature |
 | **separatrix** | the plasma's last closed flux surface; in a diverted plasma it passes through the X-point |
@@ -56,3 +68,5 @@ toc: false
 | **TORAX** | open-source tokamak transport simulator in JAX, from Google DeepMind (Apache-2.0) |
 | **toroidal mode number (n)** | how many times a perturbation repeats around the torus |
 | **transport** | the leakage of heat and particles across the magnetic surfaces |
+| **UQ** | uncertainty quantification: propagating declared uncertain inputs and model-error assumptions to outputs; its scope depends on those assumptions |
+| **verification / validation** | checking specified mathematical or software properties / assessing agreement with a reference for an intended use; a software pass alone does not establish physical accuracy |

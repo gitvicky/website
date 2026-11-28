@@ -10,6 +10,11 @@ disclosure:
 
 ## Current package
 
+M4 asks which properties can be supported for a particular model on a particular input
+domain. Keep three outcomes separate: a mathematical certificate, a calibrated error
+interval, and agreement with a coupled reference trajectory. The scoped acceptance below
+retains the limits of each.
+
 ITER version 2 is packaged beside the original model, with fresh operating-box,
 local-state, calibration and integrity evidence. [12 states proved, three unknown and five outside domain under the actual local-robustness tolerance]{.claim}[C-326](/Blog/tokamak-toolkit/claims.qmd#c-326){.cid .st-measured}. Finite
 bounds do not establish full local robustness, and M5 keeps version 1. The served
@@ -73,6 +78,8 @@ The intermediate-range pilot also leaves physical transport bounds unknown
 ([30 upper-launcher states (29 served) and 27 equatorial-launcher states (16 served) retain exact features, profiles, outputs, model identity, configurations and guard decisions]{.claim}[C-275](/Blog/tokamak-toolkit/claims.qmd#c-275){.cid .st-measured}), but every prescribed local box leaves the training domain
 ([all 57 complete EC local boxes are out of domain, including all 45 served states; zero robustness proofs or model counterexamples are claimed]{.claim}[C-276](/Blog/tokamak-toolkit/claims.qmd#c-276){.cid .st-measured}). [K-034](/Blog/tokamak-toolkit/ceilings.qmd#k-034) and the adopted [OQ-45](/Blog/tokamak-toolkit/decisions.qmd#oq-45) scope preserve that limitation;
 no box was clipped. Focused validation is [70 focused checks pass normally and with Tier B disabled; lint, formatting and typing of all 92 source modules pass]{.claim}[C-277](/Blog/tokamak-toolkit/claims.qmd#c-277){.cid .st-measured}.
+
+### Historical MAST-U reference investigation
 
 The transport comparison uses final-state served faces with both temperature profiles
 interpolated onto the same coordinates. It also reports whole-profile errors and cells with

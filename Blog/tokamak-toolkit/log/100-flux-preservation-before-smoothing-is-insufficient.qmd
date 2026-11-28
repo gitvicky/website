@@ -11,22 +11,24 @@ milestone: M5
 [measurement]{.chip .measured} Entry 100 · milestone M5
 :::
 
-**The first constrained particle-flux shadow does not justify trajectory
-windows.** The validated baseline and guard limits stay unchanged.
+**The first constrained particle-flux comparison does not justify short trajectory
+tests.** The validated baseline and guard limits stay unchanged.
 The [primer](../primer.qmd) explains the guarded transport model.
 
-The trial changes the representation of admitted particle transport while
-preserving its local finite-volume flux before radial smoothing. Rejected
+The trial is a shadow calculation: it recomputes transport on saved states without
+advancing a new trajectory. It changes how admitted particle flux is split between
+diffusion and convection while preserving the local finite-volume flux before
+radial smoothing. Rejected
 faces keep their fallback coefficients. The alternative diffusion and velocity
 stay within the existing limits and receive the same complete native processing.
 The reference includes deliberate clipping, patches and fallback; it never
 restores an inadmissible raw surrogate just to improve agreement.
 
 That algebraic preservation survives the checks, but it does not make the
-postprocessed operator uniformly closer. [the selected particle-face difference falls from 5.76626% to 4.92144%, but complete-grid total rate L1 difference rises from 15.86765% to 16.23066% and divergence difference from 47.64620% to 49.04301%]{.claim}[C-316](/Blog/tokamak-toolkit/claims.qmd#c-316){.cid .st-measured}. A selected-face
-gain hides worse complete-grid flux and divergence differences.
+postprocessed operator uniformly closer. [the selected particle-face difference falls from 5.76626% to 4.92144%, but complete-grid total rate L1 difference rises from 15.86765% to 16.23066% and divergence difference from 47.64620% to 49.04301%]{.claim}[C-316](/Blog/tokamak-toolkit/claims.qmd#c-316){.cid .st-measured}. Agreement improves at the selected cell face, but flux and divergence differences
+worsen across the complete grid.
 
-The cap context exposes another problem. Although the original served flux
+The state where a coefficient cap is active exposes another problem. Although the original served flux
 remains continuous across the sampled boundary, the trial switches its
 coefficient representation as soon as the binary guard admits the face.
 Velocity compensates locally before smoothing. Mixing that compensating pair
@@ -41,8 +43,8 @@ scientific context runs complete under their fixed limits.
 
 The next local design must make the remapping itself continuous and assess
 feasibility against the fully postprocessed face-rate and divergence operator.
-Only a useful admissible candidate should advance to windows starting from
-valid current-baseline state and auxiliary checkpoints.
+Only an admissible candidate that improves that comparison should advance to short
+trajectory windows, starting from valid current-baseline profiles and auxiliary checkpoints.
 
 These are historical fixed-state operator comparisons, not density errors,
 five-second fusion-power uncertainties or experimental validation. No matched

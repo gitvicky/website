@@ -28,13 +28,13 @@ collisions until each one slows to twice the local ion temperature or crosses th
 The heating to electrons and ions is taken from where the markers spent time and at what energy.
 The profiles are handed back to TORAX as a prescribed heating source.
 
-The job ran 6400 markers at a guiding-centre orbit tolerance of 10^-5^, chosen because it was
+A marker represents a sampled alpha particle. The job ran 6400 markers at a guiding-centre orbit tolerance of 10^-5^, chosen because it was
 seven times faster than tighter settings on a short test. It also reran 640 markers at 10^-5^
 and at 10^-6^ as a check.
 
 ## Result
 
-The check failed the production setting:
+The matched 640-marker check showed that the production orbit tolerance was too loose:
 
 | 640 markers, same in both runs | result |
 |---|---|

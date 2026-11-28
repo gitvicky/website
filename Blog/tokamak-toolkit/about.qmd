@@ -36,8 +36,9 @@ The brief sets six invariants. Breaking one is a build failure, not a design cho
    unavailable.
 2. **Gated codes are never a runtime dependency** of anything shipped. They may generate
    training data, reference runs and baselines only.
-3. **No AI inside the simulation.** The simulation itself is deterministic and reproducible;
-   the agent writes code, it does not run inside it.
+3. **No coding agent inside the simulation.** The agent writes the implementation; it does
+   not choose physics or intervene during a run. Trained neural surrogates are numerical
+   components with fixed weights, declared domains and guards.
 4. **Nothing impure inside compiled code**: no file access, logging or data-dependent Python
    branching inside the compiled simulation.
 5. **Every surrogate sits behind a guard** with an explicit input domain and a trusted
@@ -60,6 +61,11 @@ appear where the code itself is the point. The Python package is called `tkit`, 
 name that appears in code excerpts and module paths.
 
 ## How a page gets here
+
+Read the site at three levels: the [primer](primer.qmd) introduces the concepts, the log
+records individual changes in date order, and the technical pages describe methods and
+retain their development history. A claim ID identifies evidence; an OQ number identifies
+an owner decision; a K number identifies a known limitation. None is a quality score.
 
 After each piece of work, the agent drafts a one-page entry for the [log](index.qmd) and
 updates the [technical internals](technical/index.qmd), with no length limit there. An

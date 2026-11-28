@@ -11,9 +11,9 @@ milestone: M2
 [measurement]{.chip .measured} Entry 16 · milestone M2
 :::
 
-M2 produces the training data for the surrogates of M3. The surrogates replace a turbulence
-model: given local plasma parameters (gradients, safety factor q, magnetic shear, plasma shape,
-beta), it returns the turbulent heat and particle fluxes (see the [Primer](../primer.qmd)). The
+M2 produces the training data for the surrogates of M3. Each surrogate will replace a turbulence
+model that maps local plasma parameters to turbulent heat and particle fluxes. Its inputs
+include gradients, safety factor q, magnetic shear, plasma shape and beta (see the [Primer](../primer.qmd)). The
 neural transport model used so far, QLKNN, was trained at a fixed aspect ratio of 3 with no
 shaping input. MAST-U is a spherical tokamak with an aspect ratio near 1.6, so it is outside
 that training set, and the brief assumes retraining.
@@ -42,7 +42,7 @@ The same job ran TGLF as TORAX's transport model on TORAX's ITER hybrid example.
 complete a step: [fails at the first step: NaN fluxes on the axis face, about 10^6 gyro-Bohm units on the edge face ([K-015](/Blog/tokamak-toolkit/ceilings.qmd#k-015))]{.claim}[C-070](/Blog/tokamak-toolkit/claims.qmd#c-070){.cid .st-measured}. TORAX's own TGLF tests pass on the same node, and every
 TGLF call outside TORAX runs, so the failure is in how the case is set up (no radial domain
 that excludes the axis and the pedestal) rather than in the build. This is recorded as
-ceiling [K-015](/Blog/tokamak-toolkit/ceilings.qmd#k-015). It does not block the datasets, which call TGLF directly, but it must be fixed
+ceiling [K-015](/Blog/tokamak-toolkit/ceilings.qmd#k-015). Standalone dataset calls therefore remain usable. The coupled configuration must be fixed
 before TGLF can serve as a reference inside TORAX at M3 and M4.
 
 | check | result |

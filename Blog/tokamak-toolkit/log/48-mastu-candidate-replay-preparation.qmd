@@ -11,15 +11,14 @@ milestone: M4
 [new component]{.chip .built} Entry 48 · milestone M4
 :::
 
-The trained candidate now has a separate coupled-replay runner. An explicit immutable
-model path selects it for this experiment while the ordinary default keeps selecting
-the existing model. The source package binds the runner, configuration and inputs before
-execution.
+A separate runner is ready to test the retrained MAST-U candidate in the coupled
+simulation. It selects the candidate by an explicit fixed model path; normal runs still
+use the existing model. The execution package records the runner, configuration and
+inputs together before execution.
 
 The preparation audits the saved reference against its recorded runner and clean source
-revision. Scenario settings, core transport code and guard settings agree. The original
-accepted-state replay also reproduces the saved baseline exactly, letting us check the
-new reporting without another solver run. Historical external dependency bytes were not
+revision. Scenario settings, core transport code and guard settings agree. Re-evaluating the original model at saved accepted states also reproduces the baseline
+exactly. This checks the new reporting without advancing the solver again. Historical external dependency bytes were not
 recorded; that limit remains explicit. A new run must still match actual grids, time points,
 settings and convergence before the reference can be reused.
 
@@ -35,9 +34,10 @@ It is a tooling check, not the held-out coupled replay or an accuracy result.
 | whole profile and conservative cells | retain broader error diagnostics |
 | raw accepted-state guard reasons | explain rejections without claiming solver-call accounting |
 
-An isolated served face is retained. If no cell has both adjacent faces served, the cell
-metric is marked unavailable rather than discarding the face. Rejection reasons include
-both overlapping predicate counts and an exclusive priority partition. Candidate history
+A served-face mask identifies where the guard uses the surrogate. Even an isolated
+served face is retained. If no cell has both adjacent faces served, the cell
+metric is marked unavailable rather than discarding the face. The report counts every failed guard condition, including overlaps. It also assigns
+each rejected face one reason under a fixed priority order. Candidate history
 must reconstruct the saved raw guard mask exactly; historical missing generic guard
 features are reported as a limitation.
 

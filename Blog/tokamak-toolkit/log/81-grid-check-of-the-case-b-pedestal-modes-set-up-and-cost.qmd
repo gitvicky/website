@@ -13,15 +13,15 @@ milestone: JOREK (alongside M4)
 :::
 
 [Entry 75](75-time-step-check-of-the-case-b-pedestal-modes.qmd) showed that the growth rates of
-the three case (b) pedestal modes, n = 12, 16 and 20, do not change when the time step is
-halved. Decision 7 also asks for the grid to be doubled. Four ways of doing that were put to
-the owner ([OQ-43](/Blog/tokamak-toolkit/decisions.qmd#oq-43)). The owner chose the most expensive one: run all three modes again on the
+the three case (b) pedestal modes, n = 12, 16 and 20, change by less than the agreed
+tolerance when the time step is halved. Case (b) uses the TORAX ITER hybrid state. Decision 7 also asks for the grid to be doubled. Four ways of doing that were put to
+the owner ([OQ-43](/Blog/tokamak-toolkit/decisions.qmd#oq-43)). The owner chose to run all three modes again on the
 doubled grid, 160 × 256, starting from round-off as on the original grid. This entry
 describes how that check is set up and what it costs. The result will follow in a later entry.
 
 ## Method
 
-The grid is the only change. Each mode starts from the doubled-grid axisymmetric state made
+The spatial grid is the only change to the physics comparison. Each mode starts from the doubled-grid axisymmetric state made
 in entry 75, and has to rise from round-off again. On the original grid that took several
 thousand time steps, far more than one six-hour job covers. The check is therefore a chain of
 jobs, each restarting every mode from its own latest saved state. Two rules were fixed before
@@ -46,8 +46,8 @@ expected, inside the number the owner approved.
 
 ## What is still open
 
-The result. Until the chain ends, the case (b) growth rates are converged in time step
-only.
+The result. Until the chain ends and the comparison passes, the case (b) growth rates are converged
+in time step only.
 
 Technical details → [JOREK](../technical/jorek.qmd#case-b-grid-check). Decision → [OQ-43](/Blog/tokamak-toolkit/decisions.qmd#oq-43).
 

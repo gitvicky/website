@@ -12,11 +12,12 @@ milestone: M4
 [decision]{.chip .decision} [measurement]{.chip .measured} Entry 70 · milestone M4
 :::
 
-M4's closed-loop check runs the coupled simulation once with the transport surrogate and once
-with TGLF, the turbulence code it was trained on, and compares the temperature profiles. The
-limit is 15%. ITER passes ([served-face T_e 7.42%, T_i 8.18%, both passing the 15% limit; whole profile 7.72/9.23%; 34 of 51 final-state faces served]{.claim}[C-178](/Blog/tokamak-toolkit/claims.qmd#c-178){.cid .st-measured}) and MAST-U fails ([served-face T_e 35.33%, T_i 49.15%, both failing 15%; whole profile 41.51/62.39%; cells with both adjacent faces served give 11.86/23.24%, still failing T_i; 13 of 26 final-state faces served]{.claim}[C-179](/Blog/tokamak-toolkit/claims.qmd#c-179){.cid .st-measured}). The
-MAST-U remediation retrained the surrogate. It then stopped at the step that needs a TGLF
-reference trajectory to compare the retrained candidate with. At some MAST-U states TGLF
+The owner limited MAST-U certification scope because no admissible reference trajectory
+is available for the retrained candidate. M4 compares coupled temperature profiles with
+and without the transport surrogate, using TGLF as the reference turbulence code. At the
+15% limit, ITER passes ([served-face T_e 7.42%, T_i 8.18%, both passing the 15% limit; whole profile 7.72/9.23%; 34 of 51 final-state faces served]{.claim}[C-178](/Blog/tokamak-toolkit/claims.qmd#c-178){.cid .st-measured}) and the original MAST-U model fails
+([served-face T_e 35.33%, T_i 49.15%, both failing 15%; whole profile 41.51/62.39%; cells with both adjacent faces served give 11.86/23.24%, still failing T_i; 13 of 26 final-state faces served]{.claim}[C-179](/Blog/tokamak-toolkit/claims.qmd#c-179){.cid .st-measured}). Retraining produced a candidate, but evaluating it requires a
+reference that covers the faces it serves. At some MAST-U states TGLF
 returns negative heat diffusivities, which the guard rejects, so those faces of the reference
 use the fallback transport model instead. Refining TGLF's numerical settings did not converge
 those values (entries 59–62, last [entry 62](62-width-search-range-controls-the-flux.qmd)).
@@ -42,20 +43,21 @@ state 1 (first table row). So the rule cannot complete on this scenario, and no 
 the reference. Even counting only served faces, it would stop early. The screen is not a
 replay: its fluxes are inferred by inverting TORAX's conversion, and a projected run would
 leave the saved trajectory after its first served projection. The last row compares against the
-guarded TGLF/fallback hybrid, so it describes the distance and is not a gate result.
+trajectory that mixes TGLF with fallback transport. It describes a distance to that
+hybrid, not a formal acceptance result.
 
 ## Decision
 
 The owner chose the recommended option of [OQ-42](/Blog/tokamak-toolkit/decisions.qmd#oq-42), limited MAST-U scope:
 - the MAST-U closed-loop comparison is recorded as not evaluable;
-- MAST-U is certified at the M4 review with that limitation stated, with ceilings [K-030](/Blog/tokamak-toolkit/ceilings.qmd#k-030) and
-  [K-032](/Blog/tokamak-toolkit/ceilings.qmd#k-032);
+- the M4 certification review will retain that MAST-U limitation, with ceilings [K-030](/Blog/tokamak-toolkit/ceilings.qmd#k-030)
+  and [K-032](/Blog/tokamak-toolkit/ceilings.qmd#k-032);
 - ITER's measured pass stands;
 - the model, the guard, the temperature and flux acceptance limits and the frozen data splits
   are unchanged;
 - no further MAST-U reference compute is planned.
 
-The other two options were to redefine the comparison against the guarded hybrid, which the
+The alternatives were to redefine the comparison against the guarded hybrid, which the
 last row suggests would still fail the limit, or to raise the stop threshold, rejected because
 projected magnitudes reach thousands of gB.
 

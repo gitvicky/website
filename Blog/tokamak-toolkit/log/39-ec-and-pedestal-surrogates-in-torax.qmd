@@ -11,10 +11,11 @@ milestone: M3
 [new component]{.chip .built} Entry 39 · milestone M3
 :::
 
-M3 requires each surrogate to run inside the coupling loop, to be differentiable there, and
-to have its cost measured. The structured electron-cyclotron (EC) surrogate
-([entry 38](38-structured-ec-surrogate.qmd)) and the ITER pedestal network
-([entry 36](36-ec-and-pedestal-contracts.qmd)) existed only as standalone models. The
+The structured electron-cyclotron (EC) surrogate and the ITER pedestal network now run
+inside TORAX, the transport solver. They previously worked only as standalone models
+([entry 38](38-structured-ec-surrogate.qmd),
+[entry 36](36-ec-and-pedestal-contracts.qmd)). M3 also requires derivatives through the
+coupled calculation and measurements of its cost. The
 [Primer](../primer.qmd) explains sources and the pedestal; terms are in the
 [Glossary](../glossary.qmd).
 
@@ -22,16 +23,17 @@ to have its cost measured. The structured electron-cyclotron (EC) surrogate
 profile, so the surrogate is registered as a new model of that source rather than as a new
 channel. At each step it reads the electron temperature, density and effective charge from
 TORAX's state, evaluates the ensemble, and rebuilds the two profiles on TORAX's own cells so
-that their integrals equal the predicted totals. A guard decides for the whole profile: if the
+that their integrals equal the predicted totals. A guard selects either the surrogate or its fallback for the whole profile: if the
 inputs leave the training box or the ensemble members disagree too much, TORAX's Gaussian EC
 model with parameters fitted to the GENRAY labels is used instead. A first version rebuilt the
 model function on every run, so TORAX recompiled each time; it is now cached.
 
-**Pedestal.** The network is registered as a TORAX pedestal model whose prescribed values are
-the fallback. Its ten inputs come from TORAX's geometry and profiles, including the normalised
+**Pedestal.** The network sets the plasma-edge pedestal through TORAX's pedestal-model
+interface. The scenario's prescribed pedestal values serve as the fallback. Its ten inputs come from TORAX's geometry and profiles, including the normalised
 beta computed by TORAX. One input needed a convention: EPED takes the ion mass number (2.5 for
 deuterium-tritium), while TORAX holds the mass in atomic units, slightly above the network's
-training range. With the mass number, the network sets the pedestal on every state.
+training range. Using the mass number keeps that input admissible, and the network sets the pedestal on
+every state.
 
 **Checks.** On the ITER hybrid scenario, with part of the scenario's generic heating moved to EC at the
 same total power, both models run in TORAX's compiled step with the Newton solver, close the discrete
@@ -52,7 +54,7 @@ it; normalised beta is also an input to the network, so the loop settles on a co
 value.
 
 All four M3 surrogates (transport per machine, EC, ITER pedestal) now run inside TORAX. The
-remaining question for M3 is in the next entry.
+remaining M3 audit checks the evidence for each model, including MAST-U, in the next entry.
 
 Technical details → [EC in TORAX](../technical/surrogates.qmd#ec-in-torax),
 [pedestal in TORAX](../technical/surrogates.qmd#pedestal-in-torax).

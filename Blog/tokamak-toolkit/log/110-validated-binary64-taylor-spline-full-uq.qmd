@@ -1,0 +1,68 @@
+---
+title: Validated binary64 Taylor-spline propagation completes five-second ITER uncertainty
+date: '2026-11-28'
+categories:
+- measured
+- decision
+entry: 110
+milestone: M5
+---
+
+::: {.entry-meta}
+[measurement]{.chip .measured} [decision]{.chip .decision} Entry 110 · milestone M5
+:::
+
+Under [OQ-52](/Blog/tokamak-toolkit/decisions.qmd#oq-52), full five-second ITER hybrid uncertainty quantification (UQ) was left outside the
+bounded deliverable because brute-force trajectory sampling was projected to need nearly two
+thousand node-hours ([the 18,432-trajectory design projects roughly 1,710–1,877 node-hours in the measured worker layout, before derivatives and recovery]{.claim}[C-328](/Blog/tokamak-toolkit/claims.qmd#c-328){.cid .st-preliminary}). After a bounded feasibility job timed out at four of
+twelve five-second rows, the owner approved Architecture A ([OQ-54](/Blog/tokamak-toolkit/decisions.qmd#oq-54)): replacing brute-force loop
+sampling with a calibrated spline-modulated operator certified by hardware-rounded `binary64`
+second-order Taylor models ([technical details](../technical/uncertainty.qmd#taylor-spline-uq)).
+
+## Operator fit and conformal calibration
+
+We ran a compact space-filling Sobol and untouched-holdout campaign on the unchanged continuous
+ITER hybrid baseline (`[OQ-51](/Blog/tokamak-toolkit/decisions.qmd#oq-51)`), retaining every invalid or solver-cutoff trajectory explicitly
+([300 valid five-second strict-gate runs out of 324 (254 Sobol training, 46 untouched holdout, 24 invalid or cutoff-censored retained) in 4.33 node-hours, with warm-JIT parity 5.91 × 10^−16^]{.claim}[C-335](/Blog/tokamak-toolkit/claims.qmd#c-335){.cid .st-measured}). Over the valid strict-gate trajectories, `tkit.uq.taylor_spline` fits a
+clamped cubic B-spline radial basis modulated by an exact-GELU Feature-wise Linear Modulation
+(FiLM) trunk over the five uncertain parameters and twenty transport ensemble members. Split
+conformal calibration via `MAPIE` bounds the finite-sample operator-versus-TORAX residual on the
+untouched holdout set ([untouched-holdout R^2^ of 0.964, 0.972, 0.885 and 0.877 across P_fus,mean, P_fus,end, W_th,end and Q_fus,end, with 90% MAPIE split-conformal half-widths of ±17.9 MW and ±19.7 MW on fusion power (95–100% holdout coverage)]{.claim}[C-336](/Blog/tokamak-toolkit/claims.qmd#c-336){.cid .st-measured}).
+
+| layer | scope | key five-second fusion-power result |
+|---|---|---|
+| Trajectory harvest & parity | Sobol train + untouched holdout | strict-gate runs in budget ([300 valid five-second strict-gate runs out of 324 (254 Sobol training, 46 untouched holdout, 24 invalid or cutoff-censored retained) in 4.33 node-hours, with warm-JIT parity 5.91 × 10^−16^]{.claim}[C-335](/Blog/tokamak-toolkit/claims.qmd#c-335){.cid .st-measured}) |
+| Operator vs TORAX (`MAPIE`) | empirical solver residual | holdout fit and conformal margin ([untouched-holdout R^2^ of 0.964, 0.972, 0.885 and 0.877 across P_fus,mean, P_fus,end, W_th,end and Q_fus,end, with 90% MAPIE split-conformal half-widths of ±17.9 MW and ±19.7 MW on fusion power (95–100% holdout coverage)]{.claim}[C-336](/Blog/tokamak-toolkit/claims.qmd#c-336){.cid .st-measured}) |
+| Outward-rounded `binary64` Taylor | exact operator p-box & Sobol | epistemic-aleatoric enclosure ([2,621,440 outward-rounded binary64 Taylor cells (131,072 leaves × 20 members) enclose P_fus,end mean in [90.4, 239.1] MW, p05 in [8.3, 157.2] MW and p95 in [201.5, 337.1] MW, with transport_error carrying S_1 = 0.843 and S_T = 0.868]{.claim}[C-337](/Blog/tokamak-toolkit/claims.qmd#c-337){.cid .st-measured}) |
+
+## Outward-rounded p-box and sensitivity
+
+Rather than propagating uncertainty through Monte Carlo draws of the surrogate, a C extension
+switches the IEEE-754 floating-point unit between `FE_DOWNWARD` and `FE_UPWARD` (`_ieee_round.c`)
+to propagate Makino–Berz second-order Taylor models `(c0, c, Q) + [-r, r]` across a refined
+partition of the five-dimensional input hypercube for every transport ensemble member. Radial
+profiles are enclosed continuously across normalized radius using exact rational Bernstein
+polynomials and de Casteljau subdivision, while Gauss–Legendre quadrature over the polynomial
+expansion yields variance-based Sobol indices ([2,621,440 outward-rounded binary64 Taylor cells (131,072 leaves × 20 members) enclose P_fus,end mean in [90.4, 239.1] MW, p05 in [8.3, 157.2] MW and p95 in [201.5, 337.1] MW, with transport_error carrying S_1 = 0.843 and S_T = 0.868]{.claim}[C-337](/Blog/tokamak-toolkit/claims.qmd#c-337){.cid .st-measured}).
+
+Transport surrogate error dominates the variance of five-second fusion power and thermal stored
+energy, outweighing effective-charge, heating-power, density, and pedestal-scale variations
+combined ([2,621,440 outward-rounded binary64 Taylor cells (131,072 leaves × 20 members) enclose P_fus,end mean in [90.4, 239.1] MW, p05 in [8.3, 157.2] MW and p95 in [201.5, 337.1] MW, with transport_error carrying S_1 = 0.843 and S_T = 0.868]{.claim}[C-337](/Blog/tokamak-toolkit/claims.qmd#c-337){.cid .st-measured}).
+
+## Sign-off scope and retained limits
+
+The owner merged `tkit.uq.taylor_spline` into `main` and granted full-UQ sign-off under [OQ-54](/Blog/tokamak-toolkit/decisions.qmd#oq-54)
+with two explicit scientific boundaries preserved:
+
+1. **Dual-layer guarantee:** Hardware-rounded `binary64` Taylor and Bernstein enclosures are
+   deterministic mathematical proofs on the `TaylorSplineOperator`; discrepancy between that
+   operator and the adaptive `TORAX` PDE solver is a finite-sample statistical conformal guarantee
+   over strict-gate trajectories, with solver-cutoff regimes recorded separately.
+2. **Baseline physics scope:** Results remain conditional on the accepted Tier A continuous
+   closure (`[OQ-52](/Blog/tokamak-toolkit/decisions.qmd#oq-52)`) without experimental shot validation or pedestal/equilibrium reference truth
+   (`[K-035](/Blog/tokamak-toolkit/ceilings.qmd#k-035)`).
+
+::: {.entry-links}
+**Technical details →** [Uncertainty propagation and validation › taylor spline uq](/Blog/tokamak-toolkit/technical/uncertainty.qmd#taylor-spline-uq)  
+**Decisions →** [OQ-51](/Blog/tokamak-toolkit/decisions.qmd#oq-51) · [OQ-52](/Blog/tokamak-toolkit/decisions.qmd#oq-52) · [OQ-54](/Blog/tokamak-toolkit/decisions.qmd#oq-54)
+:::

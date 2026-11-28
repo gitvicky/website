@@ -18,6 +18,27 @@ read, so joining two independently written codes needed no hand-made mapping (en
 
 ## Conventions common to all four
 
+Read each mapping in two parts: which physical quantity a field represents, then the unit
+or coordinate conversion needed to represent the same quantity in the other format.
+The geometric minor radius and boundary toroidal-flux radius must stay distinct.
+
+::: {.tk-mermaid tabindex="0" role="region" aria-label="Scrollable diagram"}
+
+```{mermaid}
+#| fig-cap: "Two complementary adapter checks: round-trip consistency and comparison with the source code's own physical quantity."
+#| fig-alt: "A core state is exported to an IMAS record and imported back for a round-trip comparison. Separately, the exported physical quantity is compared with the source code's own value; this catches assumptions shared by import and export."
+%%{init: {"flowchart": {"useMaxWidth": false}}}%%
+flowchart TD
+  state["Core state"] --> export["Exported IMAS record"]
+  export --> imported["Imported core state"]
+  state --> roundtrip["Round-trip comparison"]
+  imported --> roundtrip
+  export --> independent["Physical-quantity comparison"]
+  native["Source code's own quantity"] --> independent
+```
+
+:::
+
 - Homogeneous time, one time slice per IDS.
 - Uncertainty: where a state object carries an ensemble spread (`std`), it is written to the
   node's `_error_upper` and `_error_lower` as a symmetric error bar, and read back from there.

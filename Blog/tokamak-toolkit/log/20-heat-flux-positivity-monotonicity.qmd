@@ -12,7 +12,7 @@ milestone: M3
 [new component]{.chip .built} [measurement]{.chip .measured} Entry 20 · milestone M3
 :::
 
-The brief asks for physics structure in the transport surrogates: zero heat flux below the
+The brief requires three constraints on transport surrogates: zero heat flux below the
 instability threshold, no negative heat flux, and a heat flux that does not fall when its own
 temperature gradient rises. Without that structure a surrogate can return fluxes the transport
 solver treats as unphysical. The owner decided in [OQ-19](/Blog/tokamak-toolkit/decisions.qmd#oq-19) to put a ReLU on the electron and ion
@@ -20,8 +20,8 @@ heat fluxes, $Q_e$ and $Q_i$, and to measure monotonicity on TGLF before imposin
 
 ## Positivity: a clip in use, a penalty in training
 
-A ReLU inside the network passes no gradient for points it predicts as stable, so those points
-stop training. We follow QLKNN's approach instead: the output stays linear during training,
+A rectified linear unit (ReLU) clips negative outputs to zero. During training, that clip
+also removes the gradient for points predicted as stable, so those points stop training. We follow QLKNN's approach instead: the output stays linear during training,
 and where TGLF's flux is zero or negative the loss only penalises a prediction above a small
 negative margin. In use, each member's $Q_e$ and $Q_i$ are clipped at zero. The particle fluxes
 keep their sign; inward particle flux is physical.
@@ -50,8 +50,9 @@ is to be trained on GPUs and compared with the M3 results of [entry 18](18-tglf-
 
 ## Monotonicity: measured on TGLF first
 
-We scanned TGLF directly. Per machine, 35 points from the v1 test split with both heat fluxes
-above 1 gB were each scanned over $a/L_{T_e}$ and over $a/L_{T_i}$, all other inputs fixed:
+We scanned TGLF directly. Per machine, we selected 35 v1 test points with both heat fluxes
+above 1 gB. We varied each normalised temperature gradient, $a/L_{T_e}$ or $a/L_{T_i}$,
+while keeping the other inputs fixed:
 [560 cases per machine, all completed; the 70 re-run base cases per machine reproduce the dataset's fluxes bit for bit]{.claim}[C-112](/Blog/tokamak-toolkit/claims.qmd#c-112){.cid .st-measured}. TGLF is deterministic here, so any fall in the flux along a scan is TGLF's
 behaviour, not noise. The flux falls below its running maximum along most scans:
 [falls somewhere in 77% (Q_e) and 80% (Q_i) of MAST-U scans, 51% and 74% of ITER scans; by more than half in 40% and 57% (MAST-U), 34% and 57% (ITER)]{.claim}[C-113](/Blog/tokamak-toolkit/claims.qmd#c-113){.cid .st-measured}. The v1 ensemble, evaluated on the same scans, falls less often

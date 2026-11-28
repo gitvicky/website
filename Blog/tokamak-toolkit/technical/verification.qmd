@@ -2,28 +2,50 @@
 title: Verification
 toc: true
 toc-depth: 3
-date-modified: '2026-11-04'
+date-modified: '2026-11-28'
 ---
 
-**Owner closeout, 4 Nov 2026 ([OQ-52](/Blog/tokamak-toolkit/decisions.qmd#oq-52)):** scoped M4 certification, frozen-closure
-acceptance and reduced-scope M5 physicist sign-off are recorded. Full current-baseline
-UQ remains incomplete. Earlier pending-gate wording below belongs to the dated
-research history; unresolved numerical properties retain their original status.
+**Zonotope-Taylor `binary64` certificate update, 28 Nov 2026 ([OQ-55](/Blog/tokamak-toolkit/decisions.qmd#oq-55)):** Building on the
+4 Nov 2026 scoped acceptance ([OQ-52](/Blog/tokamak-toolkit/decisions.qmd#oq-52)), `tkit.verify.taylor_bounds` packages outward-rounded
+IEEE-754 `binary64` second-order Taylor certificates ([section below](#zonotope-taylor-bounds))
+that prove all fifteen in-domain `ITER transport v2` local-robustness states
+([all 15 in-domain V6 states proved, zero unknown and five outside domain at one leaf, tightening previously unknown states 0, 3157 and 7893 from 1.71×, 1.63× and 1.39× of tolerance to 0.039×, 0.121× and 0.100× (13.4×–43.8× tighter)]{.claim}[C-339](/Blog/tokamak-toolkit/claims.qmd#c-339){.cid .st-tested}), tighten `EPEDNN` trajectory output bounds by over fortyfold
+([64-leaf outward-rounded binary64 Zonotope-Taylor bounds narrow GH0 pedestal pressure to [0.0442, 0.0584] MPa (41.0× tighter than CROWN) and width to [0.0348, 0.0413] psi_norm (44.7× tighter), cutting worst-case width/sample-span from 119.1× to 1.98×]{.claim}[C-338](/Blog/tokamak-toolkit/claims.qmd#c-338){.cid .st-tested}), and tighten interior coupled `EC` bounds ([coupled five-member binary64 Zonotope-Taylor bounds tighten interior 1% and 2% EC boxes by 9.0× (40.5× to 4.49× sample span) and 16.6× while running about 5× faster than five uncoupled CROWN passes]{.claim}[C-340](/Blog/tokamak-toolkit/claims.qmd#c-340){.cid .st-tested}),
+while preserving all historical CROWN artifacts byte-for-byte.
 
 # Verification
 
 ## Scope
 
-M4 separates formal properties over declared domains, statistical calibration and
-closed-loop comparisons. The owner-selected scope is [OQ-22](/Blog/tokamak-toolkit/decisions.qmd#oq-22). No M4 certification review
-has occurred. The transport monotonicity property now has the certificates described below.
+M4 asks three different questions: what a network must do throughout a declared input
+domain, how well its intervals cover reference labels, and how it behaves inside a
+coupled simulation. Passing one check does not answer the others. [OQ-22](/Blog/tokamak-toolkit/decisions.qmd#oq-22) defines the
+original scope; [OQ-52](/Blog/tokamak-toolkit/decisions.qmd#oq-52) records the later certification within stated limitations.
+
+Read the page by question:
+
+| Question | Start here |
+|---|---|
+| Is the exported model the one being verified? | [Exports](#exports) and [property contracts](#properties) |
+| Does the coupled trajectory agree with its reference? | [Closed-loop comparison](#closed-loop) and [MAST-U scope](#mastu-scope) |
+| Which network properties are proved? | [Monotonicity](#transport-monotonicity), [output bounds](#output-bounds), and [local robustness](#ec-local-robustness) |
+| How are uncertainty intervals calibrated? | [Conformal calibration](#conformal) and [hybrid calibration](#hybrid-calibration) |
+| What is loaded by the simulation? | [Guard artifacts](#guard-artifacts) and [the versioned ITER candidate](#transport-retraining-round3) |
+
+The MAST-U diagnostic sections and bound pilots retain the sequence of experiments,
+including what remained pending at each stage. They are the history of the result,
+not a list of current tasks. The [MAST-U scope decision](#mastu-scope) and
+[versioned-package closeout](#transport-retraining-round3) state the later disposition.
+Network certificates retain their exact model, domain and property; owner acceptance
+does not turn an unknown property into a proof.
 
 ## Checked exports {#exports}
 
-`tkit.verify.export` makes fixed float64 PyTorch copies of the Equinox networks. It includes
-input transforms, normalization and physical output transforms. Transport's served response
-averages members in training space before inverse signed-log; EC clamps the raw mean after
-averaging. The selected pedestal retains its power-law residual, tanh-GELU, squared outputs
+`tkit.verify.export` copies the trained Equinox networks into fixed float64 PyTorch
+graphs that the verifier can analyse. The export must preserve the served prediction,
+including input transforms, normalization, physical output transforms and clamps.
+Transport averages members in training space before the inverse signed-log transform.
+Electron-cyclotron (EC) heating averages raw predictions before clamping them. The selected pedestal retains its power-law residual, tanh-GELU, squared outputs
 and density scaling, with every solution explicit.
 
 `check_parity` rejects nonfinite arrays, shape differences and a discrepancy beyond the
@@ -37,6 +59,8 @@ They establish storage consistency, not proved physical behavior ([OQ-23](/Blog/
 
 [six property contracts load; 14 property-validation tests pass in each mode, including malformed-domain, tolerance and output-schema rejection]{.claim}[C-177](/Blog/tokamak-toolkit/claims.qmd#c-177){.cid .st-tested}. `tkit.verify.properties` validates model scopes, output names,
 finite ordered boxes, the declared box data source, robustness tolerances and owner decisions.
+A box specifies a lower and upper limit for each input. A property states what must hold
+for every point in that box; it is separate from accuracy on sampled reference labels.
 The existing [OQ-20](/Blog/tokamak-toolkit/decisions.qmd#oq-20) monotonicity contract is retained.
 
 The formal engine is auto_LiRPA with the input-splitting loop described below, under [OQ-24](/Blog/tokamak-toolkit/decisions.qmd#oq-24). Bounds target every member; local robustness targets the served
@@ -44,11 +68,29 @@ ensemble response. Launcher families stay categorical, and complete perturbation
 leave a training domain will be reported separately. No training box is silently shrunk to
 make a property pass.
 
+::: {.tk-mermaid tabindex="0" role="region" aria-label="Scrollable diagram"}
+
+```{mermaid}
+#| fig-cap: "A robustness verdict depends on the complete perturbation domain and the declared tolerance."
+#| fig-alt: "A local perturbation box outside the model domain is excluded. For an eligible box, a bound inside tolerance proves the property. A loose bound is unknown; an evaluated violating point is a counterexample."
+%%{init: {"flowchart": {"useMaxWidth": false}}}%%
+flowchart TD
+    A["Local perturbation box"] --> B{"Entire box inside model domain?"}
+    B -->|No| C["Outside domain: no robustness verdict"]
+    B -->|Yes| D["Bound the declared response"]
+    D --> E["Enclosure inside tolerance: proved"]
+    D --> F["Enclosure exceeds tolerance: unknown"]
+    G["Evaluated point violates tolerance"] --> H["Counterexample"]
+```
+
+:::
+
 ## Closed-loop comparison {#closed-loop}
 
 `tkit.verify.closed_loop` reads provenance-bound saved runs and rejects unmatched settings,
-time/radial grids, nonfinite profiles or unconverged solver records. It checks that a face
-served by the surrogate was served by TGLF in the reference.
+time/radial grids, nonfinite profiles or unconverged solver records. It checks that every cell face
+served by the surrogate was served by the TGLF turbulence model in the reference. A
+reference that used fallback at that face cannot establish surrogate-versus-TGLF accuracy.
 
 The historical paper eq. 41 convention is retained:
 
@@ -97,6 +139,10 @@ result.
 
 ## MAST-U remediation diagnosis {#mastu-remediation}
 
+This sequence investigates the original failed temperature comparison. It precedes
+the [limited-scope decision](#mastu-scope); preparation and pending-work statements
+below describe their stage of that sequence.
+
 The owner prioritizes the failed MAST-U criterion ([OQ-25](/Blog/tokamak-toolkit/decisions.qmd#oq-25)). Matched final-state probes
 show substantial flux error: [all 17 in-domain final-state probes succeed; on 12 served faces with reference flux above 1 gB, median relative errors are 41.17% Q_e and 74.27% Q_i; an unconstrained v3 control gives 38.05/71.88%]{.claim}[C-181](/Blog/tokamak-toolkit/claims.qmd#c-181){.cid .st-measured}. The existing unconstrained v3 model
 also misses those feedback states. That control is diagnostic and does not meet the
@@ -121,10 +167,11 @@ ambiguous for those duplicates. Downloads by identifier verify every record with
 changing the remote artifacts. Retraining and an improved closed-loop
 result remain pending. No new certificate or domain is deployed, and the 15% tolerance is unchanged.
 
-## Remaining acceptance work
+## Historical acceptance work at the remediation stage {#remaining-acceptance-work}
 
-Formal certificates, conformal coverage, the EC coupled reference check, certificate-bound
-guards, CI proof reruns and the human certification review remain pending. Pedestal has no
+At this stage, formal certificates, conformal coverage, the EC coupled reference check,
+certificate-bound guards, continuous-integration (CI) proof reruns and human certification
+review were still pending. Later sections record the work completed and its limits. Pedestal has no
 labelled split for conformal calibration and no local full-EPED physics reference.
 The owner prioritizes diagnosing and remediating the MAST-U closed-loop failure first ([OQ-25](/Blog/tokamak-toolkit/decisions.qmd#oq-25)).
 
@@ -174,10 +221,11 @@ exactly through the new report. No held-out candidate result or formal certifica
 [Entry 49](../log/49-mastu-replay-reference-coverage-fails.qmd) records the consumed
 owner-approved attempt. The bounded solver run completes finite and converged; actual
 scenario settings, time/radial grids and checksum-bound inputs match preparation.
-The comparison rejects reference coverage ([the single approved replay finishes in 65 seconds within its 240-second bound, with 40 finite converged steps and 146 passing integrity checks; comparison exits with a reference-coverage failure at candidate-served face 4, normalized radius 0.16]{.claim}[C-189](/Blog/tokamak-toolkit/claims.qmd#c-189){.cid .st-measured}). The saved physics
-trajectory used fallback at a candidate-served face. A formal temperature pass/fail
-cannot be computed against that reference under the existing contract. Its original
-success report is absent; a separate provenance-bound, read-only saved-output audit
+The comparison cannot evaluate the acceptance criterion because reference coverage
+is incomplete ([the single approved replay finishes in 65 seconds within its 240-second bound, with 40 finite converged steps and 146 passing integrity checks; comparison exits with a reference-coverage failure at candidate-served face 4, normalized radius 0.16]{.claim}[C-189](/Blog/tokamak-toolkit/claims.qmd#c-189){.cid .st-measured}). The saved reference
+trajectory used fallback at a face where the candidate used its surrogate. A formal temperature pass/fail
+cannot be computed against that reference under the existing contract. No successful
+comparison report exists; a separate provenance-bound, read-only saved-output audit
 records the failure without executing another solver.
 
 Mask comparison retains every candidate face, added/removed faces and overlap. Descriptive
@@ -267,13 +315,15 @@ remain selected. The separate sampling proposal has no frozen fitting request.
 
 ## Signed heat conversion review {#signed-heat-conversion-review}
 
-The saved-state review reconstructs face temperatures and radial derivatives
+This review asks whether negative heat diffusivity comes from the flux-to-coefficient
+conversion. It reconstructs face temperatures and radial derivatives
 with the pinned transport solver's cell representation and bound magnetic
 geometry. Source checks cover the recorded conversion, geometry and gradient
 files. No simulation or transport model is prepared; physical solver calls are
 forbidden. Every state of the investigated face is retained.
 
-For each heat channel the converter uses
+For each species heat channel $s$, the converter maps normalized heat flux $Q_s^{gB}$
+to a transport rate $P_s$ and then an effective diffusivity $\chi_s$:
 
 \[
 P_s=Q_s^{gB}Q_{GB}\,V'/\rho_b,\qquad
@@ -407,6 +457,8 @@ energy closure remains to be reviewed; a negative effective turbulent diffusivit
 does not by itself justify negative total diffusion.
 ## Reference repeatability {#reference-repeatability}
 
+The repeated calls answer whether identical inputs reproduce identical outputs. They
+do not test whether those outputs have converged as numerical resolution increases.
 The bounded fresh-process diagnostic completes and its saved-output audit passes
 ([521 saved-output checks pass; every within-backend fresh-process repeat is exactly equal and agrees with its consumed output, while all four cross-backend discrepancies persist; native accounting completes within the reviewed bound and the offline archive copy matches its checksum]{.claim}[C-201](/Blog/tokamak-toolkit/claims.qmd#c-201){.cid .st-measured}). For each selected state, native and wrapper backends receive
 two unchanged-input calls. Report each species vector separately; compare the
@@ -471,8 +523,9 @@ Simvue's mirror was unavailable; neither a remote record nor an upload is claime
 
 ## Separate basis roles {#reference-basis-study}
 
-The factorial diagnostic crosses width-search basis and final-solve basis while
-holding other saved settings fixed. Its synthetic reporting checks pass
+TGLF uses a basis in two places: to search for a mode width and to solve the final
+eigenvalue problem. The factorial diagnostic varies these basis sizes independently
+while holding other saved settings fixed. Its synthetic reporting checks pass
 ([54 focused synthetic checks pass in each mode, including separated basis effects, interactions, signed channels, incomplete evidence and consumed-control drift; 553 unchanged recorded checks are retained separately]{.claim}[C-204](/Blog/tokamak-toolkit/claims.qmd#c-204){.cid .st-tested}). Report changes along each fixed-other-basis axis and the
 cross-difference relative to the original minimum/maximum setting; retain signs,
 species channels, total-ion sums and both backends. Prior diagonal cells serve
@@ -541,18 +594,22 @@ review.
 
 ## Transport monotonicity {#transport-monotonicity}
 
-The V4 result is [all 20 members of each ensemble pass both heat-flux monotonicity properties, with derivative lower bound zero over the full training box]{.claim}[C-247](/Blog/tokamak-toolkit/claims.qmd#c-247){.cid .st-measured}. Narrative entry 74 accompanies this
+V4 proves that increasing the selected temperature gradient cannot decrease its
+paired heat-flux prediction when the other inputs are fixed. The result is
+[all 20 members of each ensemble pass both heat-flux monotonicity properties, with derivative lower bound zero over the full training box]{.claim}[C-247](/Blog/tokamak-toolkit/claims.qmd#c-247){.cid .st-measured}. Narrative entry 74 accompanies this
 technical account. The result proves an imposed network
 property, with the [K-025](/Blog/tokamak-toolkit/ceilings.qmd#k-025) physical-model departure caveat retained.
 
-For one constrained head, write its derivative as
+For one constrained output branch, write its derivative as
 
 $$
 \frac{\partial Q}{\partial g}
 = \frac{s_y}{s_x} W_{out} D_L W_L \cdots D_0 w_g.
 $$
 
-The gradient coordinate is excluded from the free trunk and from its own head's free
+Here $g$ is the selected gradient, $s_x$ and $s_y$ are positive normalization
+scales, the $W$ terms are constrained weight matrices, and each $D$ is a diagonal
+matrix of activation slopes. The gradient coordinate is excluded from the free trunk and from its own head's free
 input vector. The effective constrained weights are absolute values of saved parameters;
 all normalization scales are positive. For ELU, the derivative is $\exp(\min(z,0))$;
 for reflected ELU it is $\exp(\min(-z,0))$; for the saturated mix it is
@@ -579,11 +636,16 @@ CI re-proofs and the final certification review remain separate obligations.
 
 ## Output bounds {#output-bounds}
 
-The first bounded run is audited: EC [all five EC members have finite CROWN bounds for both launcher families; current and width bounds remain very loose]{.claim}[C-262](/Blog/tokamak-toolkit/claims.qmd#c-262){.cid .st-measured}; pedestal [all nine pedestal pressure and half-width pairs have finite bounds over the recorded ITER trajectory box, with the widening and domain clipping stated]{.claim}[C-263](/Blog/tokamak-toolkit/claims.qmd#c-263){.cid .st-measured}.
-Transport remains unresolved ([all twenty members of each transport ensemble have finite training-space bounds that overflow the inverse signed-log transform; no finite physical guard domain is certified]{.claim}[C-264](/Blog/tokamak-toolkit/claims.qmd#c-264){.cid .st-measured}). V5 is not complete and these bounds
-are not installed in production guards. Narrative entry 78 accompanies this record.
+An output enclosure contains every network prediction in its declared input box.
+A finite enclosure may still be too wide to serve as a useful physical limit. The
+first bounded run is audited: EC [all five EC members have finite CROWN bounds for both launcher families; current and width bounds remain very loose]{.claim}[C-262](/Blog/tokamak-toolkit/claims.qmd#c-262){.cid .st-measured}; pedestal [all nine pedestal pressure and half-width pairs have finite bounds over the recorded ITER trajectory box, with the widening and domain clipping stated]{.claim}[C-263](/Blog/tokamak-toolkit/claims.qmd#c-263){.cid .st-measured}.
+Transport remains unresolved ([all twenty members of each transport ensemble have finite training-space bounds that overflow the inverse signed-log transform; no finite physical guard domain is certified]{.claim}[C-264](/Blog/tokamak-toolkit/claims.qmd#c-264){.cid .st-measured}). At this stage, V5 was incomplete and these bounds
+were not installed in production guards. The [guard integration](#guard-artifacts)
+and [versioned candidate](#transport-retraining-round3) describe later changes. Narrative entry 78 accompanies this record.
 
-V5 now has an executable CROWN calculation and complete input splitting. The verifier
+V5 uses CROWN to propagate linear upper and lower approximations through the network,
+then subdivides the input domain when needed. Every sub-box must remain represented
+in the final enclosure. The verifier
 first checks each proof export against JAX on random box points and the original held-out
 inputs. Transport's input logarithms map interval endpoints monotonically. Its signed-log
 inverse is applied only after bounding the training-space output. EC fixes the launcher
@@ -667,7 +729,9 @@ Narrative entry 79 accompanies this account.
 
 ## Conformal calibration {#conformal}
 
-V7 is complete for the three labelled surrogates ([90% intervals calibrated on the v1 validation split cover 0.887–0.907 on the v1 test and v2-random splits (6 outputs, ITER and MAST-U); 9 of 12 lie in the 0.893–0.907 range expected for exchangeable data, the other three miss it by at most 0.006]{.claim}[C-256](/Blog/tokamak-toolkit/claims.qmd#c-256){.cid .st-measured},
+V7 calibrates each served output separately. Its interval width comes from held-out
+prediction errors, not from the formal output enclosure above. The original V7 task
+is complete for the three labelled surrogates ([90% intervals calibrated on the v1 validation split cover 0.887–0.907 on the v1 test and v2-random splits (6 outputs, ITER and MAST-U); 9 of 12 lie in the 0.893–0.907 range expected for exchangeable data, the other three miss it by at most 0.006]{.claim}[C-256](/Blog/tokamak-toolkit/claims.qmd#c-256){.cid .st-measured},
 [the same intervals cover 0.996–1.000 of the v3 test states; there the half-width that would give 90% is 3.3–5.5 times smaller in signed-log units (ITER Q_e 0.48 against 2.21)]{.claim}[C-257](/Blog/tokamak-toolkit/claims.qmd#c-257){.cid .st-measured}, [90% intervals calibrated on 190 guard-accepted validation states (4 runs) cover 0.876–0.978 of 548 served test states (8 runs); all six outputs lie within or above the 0.856–0.938 range expected for exchangeable data; per-run coverage 0.78–1.00]{.claim}[C-258](/Blog/tokamak-toolkit/claims.qmd#c-258){.cid .st-measured}). Entry 76 is the narrative account.
 
 For each served output, with prediction $\hat y$ and label $y$ on $n$ calibration points,
@@ -678,7 +742,27 @@ covers a new label with probability at least $1-\alpha$. The probability is marg
 over both the calibration draw and the new point. MAPIE's prefit `SplitConformalRegressor`
 computes $q$, and the code checks each value against the exact rank.
 
+::: {.tk-mermaid tabindex="0" role="region" aria-label="Scrollable diagram"}
+
+```{mermaid}
+#| fig-cap: "Calibration selects an interval width; separate held-out data measure its coverage."
+#| fig-alt: "A fixed model predicts calibration and held-out labels. Calibration residuals set the conformal half-width. The fixed half-width and held-out predictions determine measured coverage."
+%%{init: {"flowchart": {"useMaxWidth": false}}}%%
+flowchart TD
+    A["Fixed served model"] --> B["Calibration predictions and labels"]
+    A --> C["Held-out predictions and labels"]
+    B --> D["Rank absolute errors; select half-width"]
+    D --> E["Measure held-out coverage"]
+    C --> E
+```
+
+:::
+
+This is a marginal guarantee for a new output under exchangeability. It does not
+promise coverage for every scenario family, every run, or all outputs together.
+
 The prediction is the one each guard serves.
+
 - **Transport.** The prediction is the members' mean in training space,
   $t = \operatorname{sign}(Q)\log(1 + |Q|)$. The score is taken in $t$, and the physical
   interval is the inverse transform of $[\hat t - q, \hat t + q]$. The transform is
@@ -696,10 +780,11 @@ calibrating, the code re-scores every split and must match the model's stored RM
 $10^{-4}$; the match was exact.
 
 The results, stored per surrogate:
+
 - **Transport, data drawn like the calibration split.** Coverage is close to 0.9.
 - **Transport, held-out TORAX trajectory states.** Coverage is 0.996–1.000. The half-widths
-  that would give 90% there are 3.3–5.5 times smaller. Whether to add a loop-state
-  calibration for M5 awaits an owner decision.
+  that would give 90% there are 3.3–5.5 times smaller. The later [OQ-44](/Blog/tokamak-toolkit/decisions.qmd#oq-44) decision added the [loop-state
+  calibration](#conformal-loop) for M5.
 - **Transport, by flux size.** The score is uniform in $t$, so coverage is lower where
   $|Q| > 1$ gB (0.86–0.90 on v1 test) and higher below it.
 - **EC.** Pooled coverage of the 548 served states from eight held-out runs is 0.876–0.978.
@@ -722,8 +807,8 @@ The split rule was committed before any residual on these states was computed:
 - deal the runs alternately to half A (calibration) and half B (report);
 - drop states shared by runs in both halves (common start-up states).
 
-The method is otherwise the V7 one. The reverse direction, calibrating on B and reporting
-on A, tests whether runs are exchangeable.
+The method is otherwise the V7 one. Exchanging A and B checks how sensitive coverage
+is to the choice of calibration runs; agreement would not by itself prove exchangeability.
 
 The half-widths fall to 0.21–0.32 of the box-wide values. For MAST-U, coverage of the other
 half is 0.870–0.894, and 0.905–0.924 in reverse; single runs range from 0.75 to 0.97. For
@@ -735,7 +820,7 @@ available.
 
 ### Direct ELU pilot {#direct-elu-pilot}
 
-A separate proof graph replaces the ELU decomposition with a direct convex
+A separate proof graph replaces the exponential linear unit (ELU) decomposition with a direct convex
 relaxation. For alpha=1, let $f(x)=x$ for $x\ge0$ and $f(x)=e^x-1$ otherwise.
 On a finite interval $[l,u]$, the tangent at $t$ gives
 $f(x)\ge f(t)+f'(t)(x-t)$, and convexity gives
@@ -817,7 +902,9 @@ certificate follows, and the other members were not attempted.
 
 ### EC local robustness and recorded states {#ec-local-robustness}
 
-The EC robustness property applies to the served ensemble heating centre. If
+This property asks whether small changes to every continuous input keep the served
+ensemble heating centre within a fixed tolerance. It differs from pointwise
+acceptance by the inference guard. If
 $g_i(x)$ is member $i$'s raw output in physical units, the source returns
 
 $$c(x)=\operatorname{clip}\left(\frac{1}{M}\sum_i g_i(x)_2,0,1\right).$$
@@ -925,13 +1012,18 @@ limitation, and the M4 certification review remains pending.
 
 ## Verified artifacts in the guards {#guard-artifacts}
 
-V10 loads each verified model through its digest-checked manifest. The explicit box must match the loader's feature order and previous domain. File IO occurs on the host before tracing; only arrays enter the compiled guard. Available output certificates hold a separate input box and output interval per family. The predicate applies only when an input lies inside an exact certified input box, with inclusive endpoints. Outside every proof box, it adds no certificate-based rejection; the ordinary input and physical-output checks still apply.
+V10 connects verification records to inference without extending their domains.
+It loads each verified model through its digest-checked manifest. The explicit box must match the loader's feature order and previous domain. File IO occurs on the host before tracing; only arrays enter the compiled guard. Available output certificates hold a separate input box and output interval per family. The predicate applies only when an input lies inside an exact certified input box, with inclusive endpoints. Outside every proof box, it adds no certificate-based rejection; the ordinary input and physical-output checks still apply.
 
-The ordinary EC numerical guard margin cannot enlarge a proof box. Removing that expansion from the inherited draft leaves none of the retained EC states inside its exact proof boxes; the pedestal trajectory is covered ([all four verified input boxes match the previous loaders; 48 of 48 retained pedestal states keep identical predictions and decisions; none of the 57 EC states is inside the exact proof boxes, so no EC certificate-based output check applies there]{.claim}[C-284](/Blog/tokamak-toolkit/claims.qmd#c-284){.cid .st-measured}). Transport has no finite output certificate under [OQ-46](/Blog/tokamak-toolkit/decisions.qmd#oq-46). [OQ-50](/Blog/tokamak-toolkit/decisions.qmd#oq-50) adopts the fallback-rate thresholds as report-only alerts. Accepted-state rejection is not internal solver usage.
+The ordinary EC numerical guard margin cannot enlarge a proof box. Removing that expansion from the inherited draft leaves none of the retained EC states inside its exact proof boxes; the pedestal trajectory is covered ([all four verified input boxes match the previous loaders; 48 of 48 retained pedestal states keep identical predictions and decisions; none of the 57 EC states is inside the exact proof boxes, so no EC certificate-based output check applies there]{.claim}[C-284](/Blog/tokamak-toolkit/claims.qmd#c-284){.cid .st-measured}). The baseline transport models have no finite raw-output certificate from the original
+full-box calculation; [OQ-46](/Blog/tokamak-toolkit/decisions.qmd#oq-46) retains that limitation. The separately packaged ITER
+candidate is described [below](#transport-retraining-round3). [OQ-50](/Blog/tokamak-toolkit/decisions.qmd#oq-50) adopts the fallback-rate thresholds as report-only alerts. Accepted-state rejection is not internal solver usage.
 
 ## Hybrid-only calibration for M5 {#hybrid-calibration}
 
-[OQ-48](/Blog/tokamak-toolkit/decisions.qmd#oq-48) keeps the model, splits, V7 and the failed pooled record fixed. It restricts calibration to served states of the new hybrid runs and reporting to the older hybrid test runs. A shared state belongs to the family only when every owner run belongs to it. Absolute residuals in signed-log space use the same finite-sample split-conformal rank. A separate frozen reverse audit calibrates on the older hybrid test states and reports on the new ones. Every output must reach the existing pooled reading bar in both directions ([hybrid calibration covers 0.914/0.915/0.904 of the older hybrid test states; the reverse audit covers 0.887/0.869/0.900; all exceed the fixed 0.85 pooled bar]{.claim}[C-285](/Blog/tokamak-toolkit/claims.qmd#c-285){.cid .st-measured}).
+The original pooled calibration mixed scenario families and under-covered the hybrid
+flat top. [OQ-48](/Blog/tokamak-toolkit/decisions.qmd#oq-48) permits a hybrid-only calibration while keeping the model, splits,
+V7 and the failed pooled record fixed. It restricts calibration to served states of the new hybrid runs and reporting to the older hybrid test runs. A shared state belongs to the family only when every owner run belongs to it. Absolute residuals in signed-log space use the same finite-sample split-conformal rank. A separate frozen reverse audit calibrates on the older hybrid test states and reports on the new ones. Every output must reach the existing pooled reading bar in both directions ([hybrid calibration covers 0.914/0.915/0.904 of the older hybrid test states; the reverse audit covers 0.887/0.869/0.900; all exceed the fixed 0.85 pooled bar]{.claim}[C-285](/Blog/tokamak-toolkit/claims.qmd#c-285){.cid .st-measured}).
 
 Leaving each new run out reports the run-to-run coverage spread; pooled success does not imply a run-level or simultaneous guarantee. M5 uses one coherent uniform discrepancy factor multiplying these marginal half-widths, an explicit prior assumption rather than a distribution inferred from conformal coverage. Its separate Bayesian audit uses one mean residual vector per run, the full empirical channel covariance and a uniform scalar prior. Conditional Metropolis moments are compared with the exact truncated-normal posterior ([four Metropolis chains give transport-error factor mean -0.01978, standard deviation 0.01992 and split R-hat 1.00266; exact conditional moments are -0.02033 and 0.01984]{.claim}[C-288](/Blog/tokamak-toolkit/claims.qmd#c-288){.cid .st-measured}). The other physical priors are not calibrated.
 
@@ -944,7 +1036,9 @@ The M5 selector derives its decision from primary and reverse coverage, checks t
 
 ## Complete-box partition pilot {#partition-pilot}
 
-The follow-up partitions each original transport box into a complete binary cover. Each leaf uses the existing analytic LP support bands, independently finite variable boxes and stationarity-corrected inequality duals. Unknown or timed-out optimization retains the independently valid inherited enclosure; a primal objective is never accepted as a bound. The union must cover every original input, and aggregation must retain every leaf.
+The follow-up partitions each original transport box into a complete binary cover. Each leaf, or sub-box, uses analytic linear-programming (LP) support bands, independently
+finite variable boxes and stationarity-corrected inequality duals. These dual
+certificates justify a bound; a trial solution alone does not. Unknown or timed-out optimization retains the independently valid inherited enclosure; a primal objective is never accepted as a bound. The union must cover every original input, and aggregation must retain every leaf.
 
 The independent audit reconstructs the cover, source and model bindings, fresh exported predictions, original held-out physical predictions and JAX predictions at sampled extrema. Both physical enclosures remain unresolved ([both member-zero pilots retain overflowing physical enclosures despite complete input-box coverage; no sampled overflow witness was found, and all forty transport V5 results remain unresolved]{.claim}[C-293](/Blog/tokamak-toolkit/claims.qmd#c-293){.cid .st-preliminary}). No sampled overflow witness was found. This does not establish a domain-wide finite enclosure or show the real-valued network is infinite. The calculation uses float64 without directed IEEE rounding guarantees.
 
@@ -983,7 +1077,8 @@ accuracy ([none of 8 retrained candidates passes; with Jacobian penalty 1e-2 eve
 seen, and tried two smaller MAST-U penalties. It failed again ([12 of 20 ITER members bound every operating face; MAST-U Q_i error 0.345 and 0.370 against a 0.30 target]{.claim}[C-321](/Blog/tokamak-toolkit/claims.qmd#c-321){.cid .st-measured}). Its splits
 reached the 4096-leaf limit and gained about 1%. The partition halves the longest relative
 side of each leaf in turn, which is too slow to shrink any one leaf in 17 dimensions. A
-post-hoc sampling diagnostic showed the bounds were loose, not the networks
+post-hoc sampling diagnostic found predictions far from the extremes permitted
+by the loose bounds
 ([sampled outputs from -4.2 to 8.1 against CROWN bounds from -665 to 733]{.claim}[C-322](/Blog/tokamak-toolkit/claims.qmd#c-322){.cid .st-measured}).
 
 ### Round 3: verifier change for ITER {#transport-retraining-round3}
@@ -1018,4 +1113,43 @@ inconclusive enclosures, not observed violations, and the package does not claim
 Heavy bounds and dataset calibration are retained evidence rather than rerun in quick CI.
 Packaging itself does not confer owner certification. [OQ-52](/Blog/tokamak-toolkit/decisions.qmd#oq-52) separately records the
 owner’s certification within the stated limits; unknown and outside-domain cases
-remain unproved.
+remain unproved in that CROWN record.
+
+## Validated binary64 Zonotope-Taylor bounds and V6 closure (OQ-55) {#zonotope-taylor-bounds}
+
+First-order `CROWN` verification relaxes each nonlinear activation independently and, on
+ensembles, evaluates members separately before interval averaging. Scalar-remainder
+second-order Taylor models avoid first-order curvature loss on shallow networks, but
+multiplying scalar remainders by `|W|` across residual trunks re-introduces exponential
+wrapping. `tkit.verify.taylor_bounds` (`TIER = "A"`, `ZonotopeTaylor2`) eliminates both
+sources of looseness while adding hardware IEEE-754 directed rounding:
+
+1. **Symbolic zonotope remainder generators (`FE_DOWNWARD` / `FE_UPWARD`):** Every layer
+   propagates `(z0, a, H)` in the `d` active input coordinates plus generator columns
+   `G * eps` mapped through signed `W` via outward-rounded `iv_linear_exact_w`, preserving
+   inter-neuron remainder cancellations across residual blocks and ensemble members.
+2. **Eigenbasis quadratic enclosure and exact input bijection:** Arbitrary `d`-dimensional
+   quadratic forms `1/2 eps^T H eps` are enclosed in `O(d^3)` time via symmetric
+   eigendecomposition (`lambda_i * (v_i^T eps)^2` on `[0, u_i^2]`) intersected with
+   off-diagonal triangle bounds, and positive `log10` transport features (`BETA_LOC`,
+   `XNUE`) map to log-space through an exact outward `iv_log10` bijection before Taylor
+   expansion.
+3. **Packaged `v2` V5 and `ITER v2` V6 certificates:** Without modifying any `verified/`
+   or `v1` artifact bytes, `scripts/m4_taylor_certificates.py` writes hash-bound records
+   checked in CI:
+   - `reviews/m4-iter-v2/local-taylor-binary64.json` couples all twenty `ITER transport v2`
+     members on the exact twenty predeclared V6 states and proves **all 15 in-domain
+     states at one leaf** ([all 15 in-domain V6 states proved, zero unknown and five outside domain at one leaf, tightening previously unknown states 0, 3157 and 7893 from 1.71×, 1.63× and 1.39× of tolerance to 0.039×, 0.121× and 0.100× (13.4×–43.8× tighter)]{.claim}[C-339](/Blog/tokamak-toolkit/claims.qmd#c-339){.cid .st-tested}), resolving `test_index = 0, 3157, 7893`
+     while retaining the five out-of-domain exclusions and preserving `fresh/local.json`
+     ([12 states proved, three unknown and five outside domain under the actual local-robustness tolerance]{.claim}[C-326](/Blog/tokamak-toolkit/claims.qmd#c-326){.cid .st-measured}).
+   - `reviews/m4-output-bounds-v2/pedestal-iter.json` partitions the frozen `EPEDNN`
+     trajectory box into 64 sensitivity-guided leaves, narrowing `GH0` pressure and width
+     intervals by more than fortyfold ([64-leaf outward-rounded binary64 Zonotope-Taylor bounds narrow GH0 pedestal pressure to [0.0442, 0.0584] MPa (41.0× tighter than CROWN) and width to [0.0348, 0.0413] psi_norm (44.7× tighter), cutting worst-case width/sample-span from 119.1× to 1.98×]{.claim}[C-338](/Blog/tokamak-toolkit/claims.qmd#c-338){.cid .st-tested}).
+   - `reviews/m4-output-bounds-v2/ec.json` and
+     `reviews/m4-taylor-binary64-v1/ec-local-in-domain.json` intersect full-box `CROWN`
+     and `ZonotopeTaylor2` bounds while recording coupled five-member interior local
+     tightening ([coupled five-member binary64 Zonotope-Taylor bounds tighten interior 1% and 2% EC boxes by 9.0× (40.5× to 4.49× sample span) and 16.6× while running about 5× faster than five uncoupled CROWN passes]{.claim}[C-340](/Blog/tokamak-toolkit/claims.qmd#c-340){.cid .st-tested}). Full-box bare-network `Transport v1` bounds
+     (`[K-033](/Blog/tokamak-toolkit/ceilings.qmd#k-033)`) and boundary-crossing loop `EC` states (`[OQ-45](/Blog/tokamak-toolkit/decisions.qmd#oq-45)`/`[K-034](/Blog/tokamak-toolkit/ceilings.qmd#k-034)`) retain their
+     existing dispositions.
+
+Narrative companion: [entry 111](../log/111-zonotope-taylor-bounds-close-iter-v2-robustness.qmd).

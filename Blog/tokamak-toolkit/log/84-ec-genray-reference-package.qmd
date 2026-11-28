@@ -13,15 +13,14 @@ milestone: M4
 :::
 
 M4 needs a reference check of the electron-cyclotron heating surrogate on states
-the coupled simulation actually visits. The saved state selection now has a
-complete GENRAY comparison, with every case retained.
+the coupled simulation actually visits. The selected saved states now have a
+complete comparison with the GENRAY ray-tracing code, with every case retained.
 
 The package reconstructs the model inputs from saved plasma profiles before
-rendering the solver decks. It retains the original state indices, times,
+writing the reference solver's input files, called decks. It retains the original state indices, times,
 launch settings and guard decisions. Source, model, traces, decks, reference
-equilibrium, executable and runtime libraries are bound by checksums. An
-exclusive attempt marker prevents a changed output path from rerunning the
-same request.
+equilibrium, executable and runtime libraries are bound by checksums. A recorded attempt marker prevents the same compute request from being rerun merely
+by changing its output path.
 
 | item | evidence |
 |---|---|
@@ -30,8 +29,8 @@ same request.
 | completed reference comparison | [40/40 cases pass the unchanged 10% power and signed-current limits, including 31/31 served states; maximum current error 9.606% EL and 7.393% UL, maximum power error 0.07483% EL and 0.02599% UL]{.claim}[C-281](/Blog/tokamak-toolkit/claims.qmd#c-281){.cid .st-measured} |
 
 The comparison includes both electron heating channels and preserves the
-current sign convention. It reports every case, separating states where the
-guard served the surrogate from rejected predictions. A rejected prediction
+current sign convention. It reports every case, separating predictions actually served by the
+guard from surrogate predictions that the guard rejected. A rejected prediction
 is diagnostic: it was not the source used by the simulation. Missing or failed
 reference outputs prevent a complete comparison. A zero reference is handled
 explicitly, without introducing a denominator floor.
@@ -47,8 +46,10 @@ completed under the standing M4 compute authorization. The independent audit
 reconstructs native totals, reloads the model for fresh inference parity and
 checks every guard decision. Every selected case passes both criteria,
 including the served subset. The rejected predictions remain diagnostics.
-V9 is complete within its stated reference convention. Transport output bounds,
+V9, the EC reference-comparison task, is complete within this fixed-equilibrium convention. Transport output bounds,
 the EC robustness scope and the certification review remain open.
+
+Technical details → [GENRAY reference comparison](../technical/verification.qmd#ec-genray-reference-comparison).
 
 ::: {.entry-links}
 **Technical details →** [Verification › ec genray reference comparison](/Blog/tokamak-toolkit/technical/verification.qmd#ec-genray-reference-comparison)  

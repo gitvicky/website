@@ -6,10 +6,12 @@ toc: true
 
 ## Goal
 
-The skeleton everything else hangs on: the data structures for the plasma state, the guard
-every surrogate will sit behind, the coupling loop, translation to and from IMAS, provenance
-records, and a test suite, all running on a toy physics model so that each piece can be
-checked before real physics arrives.
+M0 established the software contracts: plasma-state data structures, surrogate guards,
+the coupling loop, IMAS data conversion, provenance and tests. Analytic toy physics made
+each contract testable before external physics codes were connected.
+
+This page records the scaffold-stage evidence. Passing those checks establishes software
+behaviour on the toy model; [M1](M1.qmd) adds the published physics benchmark.
 
 ## Acceptance criteria (fixed in the brief before work started)
 

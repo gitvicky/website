@@ -22,7 +22,8 @@ producing scientific output. Its plotting dependency rejected the requested
 portrait colour PostScript device. GENRAY's error branch then returned zero,
 which would look successful if we checked only the process exit code.
 
-The pilot runner also requires the expected output file. It correctly retained
+A zero exit code is therefore insufficient. The pilot runner also requires the expected
+scientific output file. It correctly retained
 a failure, with unchanged inputs, immutable binary/input snapshots, stdout,
 stderr and partial files. No heating or driven-current profiles were produced.
 
@@ -33,8 +34,8 @@ correction builds separately, retaining the patch and executed build helper.
 
 A plotting-only Fortran probe now checks the actual interface against both
 libraries: [all eight plotting-device checks match their expected outcomes]{.claim}[C-155](/Blog/tokamak-toolkit/claims.qmd#c-155){.cid .st-measured}. Successful output has the expected page orientation
-and colour; an unknown device still fails. This establishes the device correction,
-while a completed GENRAY run and full scientific/plotting comparison remain pending.
+and colour; an unknown device still fails. This checks the plotting-device repair in isolation. A completed GENRAY run and full
+scientific/plotting comparison remain pending.
 
 At this checkpoint, the original one-run approval is exhausted. A concrete retry
 request keeps the same allocation and conservative charging ceiling and awaits

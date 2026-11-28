@@ -11,13 +11,10 @@ milestone: M1
 [new component]{.chip .built} Entry 9 · milestone M1
 :::
 
-Until now every result in this log came from a run started by hand and read from a terminal.
-That does not work for runs submitted to a cluster queue, overnight and in batches. The brief
-also requires solver stalls to be reported, not hidden, and a warning written into a batch
-job's output file is in practice hidden. Every command that runs physics now keeps a run
-record: its settings, one record per simulation step, alerts, and its final status. A copy can
-be sent to a tracking server with a dashboard and notifications. We use Simvue, an open-source
-tracking server.
+Every physics command now saves its settings, step history, alerts and final status.
+This makes overnight cluster runs inspectable without searching terminal output for solver
+stalls. The brief requires those stalls to remain visible. A copy can be sent to a tracking
+server with a dashboard and notifications. We use Simvue, an open-source tracking server.
 
 ## Design
 
@@ -37,6 +34,22 @@ cluster's compute nodes have no internet access. A local record is always writte
 the server copy is a mirror. Inside a batch job the mirror writes to a local cache, which is
 uploaded later from a machine with network access. If the server cannot be reached at all, the
 run continues with a warning. A run never fails because tracking failed.
+
+::: {.tk-mermaid tabindex="0" role="region" aria-label="Scrollable diagram"}
+
+```{mermaid}
+#| fig-cap: "Conceptual tracking flow. The dashboard receives results after the compiled run returns."
+#| fig-alt: "The compiled loop returns a simulation trace. Host code writes a local record first and optionally mirrors it to an offline Simvue cache for later upload."
+%%{init: {"flowchart": {"useMaxWidth": false}}}%%
+flowchart TD
+    L["Compiled simulation loop"] --> T["Returned trace"]
+    T --> R["Host writes local run record"]
+    R --> C["Optional Simvue offline cache"]
+    C --> U["Later upload with network access"]
+    U --> D["Dashboard and alerts"]
+```
+
+:::
 
 ## Tests
 

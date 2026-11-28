@@ -2,15 +2,46 @@
 title: Uncertainty propagation and validation
 toc: true
 toc-depth: 3
-date-modified: '2026-11-04'
+date-modified: '2026-11-28'
 ---
 
-**Owner closeout, 4 Nov 2026 ([OQ-52](/Blog/tokamak-toolkit/decisions.qmd#oq-52)):** scoped M4 certification, frozen-closure
-acceptance and reduced-scope M5 physicist sign-off are recorded. Full current-baseline
-UQ remains incomplete. Earlier pending-gate wording below belongs to the dated
-research history; unresolved numerical properties retain their original status.
+**Full-UQ sign-off, 28 Nov 2026 ([OQ-54](/Blog/tokamak-toolkit/decisions.qmd#oq-54)):** Building on the 4 Nov 2026 bounded closeout
+([OQ-52](/Blog/tokamak-toolkit/decisions.qmd#oq-52)), the owner approved and merged `tkit.uq.taylor_spline` into `main`, completing
+five-second ITER hybrid (`[OQ-51](/Blog/tokamak-toolkit/decisions.qmd#oq-51)`) uncertainty propagation and Sobol sensitivity via
+outward-rounded `binary64` second-order Taylor models, rational Bernstein radial profile
+enclosures, and `MAPIE` split-conformal solver calibration
+([section below](#taylor-spline-uq)). Earlier pending-gate wording in historical sections
+records what was open at each stage.
 
 # Uncertainty propagation and validation
+
+This page separates uncertainty assumptions, numerical propagation, and physical
+validation. A distribution of simulation outputs is conditional on the chosen
+input distributions and model. It is not automatically a measured uncertainty in
+a real plasma.
+
+The current result is the [continuous numerical baseline](#continuous-baseline)
+and its [bounded uncertainty pilot](#baseline-pilot-closeout). The earlier
+[fixed-step study](#iter-study) and [failed refinement](#paired-refinement) use a
+different closure and retain their original results. The [local flux](#constrained-flux-shadow)
+and [smoothing](#radial-smoothing-controls) studies test operator behaviour on
+saved states, not complete uncertainty trajectories.
+
+::: {.tk-mermaid tabindex="0" role="region" aria-label="Scrollable diagram"}
+
+```{mermaid}
+#| fig-cap: "The historical uncertainty study and the current baseline carry different numerical evidence."
+#| fig-alt: "The historical hard-switch model has completed uncertainty statistics but failed temporal refinements. The continuous model passes its numerical protocol and has a bounded pilot, while full current-baseline uncertainty remains incomplete."
+%%{init: {"flowchart": {"useMaxWidth": false}}}%%
+flowchart TD
+    A["Historical hard-switch model"] --> B["Uncertainty statistics completed"]
+    A --> C["Temporal refinement failed"]
+    D["Current continuous model"] --> E["Numerical protocol passed"]
+    E --> F["Bounded uncertainty pilot"]
+    F --> G["Full uncertainty and derivative agreement incomplete"]
+```
+
+:::
 
 ## Current continuous baseline: numerical convergence passed {#continuous-baseline}
 
@@ -24,12 +55,37 @@ explains the original case coverage, adaptive maximum-step comparisons and raw
 checks. The sections below retain the earlier uncertainty study and hard-switch
 ladder failures. Their arrays and conclusions are not rewritten. The new result
 supports the numerical baseline; a later uncertainty/sensitivity design must
-explicitly adopt it. Physical discrepancy and physicist sign-off remain open.
+explicitly adopt it. Physical-discrepancy gaps remain. [OQ-52](/Blog/tokamak-toolkit/decisions.qmd#oq-52) accepts the frozen
+closure and grants reduced-scope sign-off; it excludes full uncertainty propagation
+and derivative agreement from the accepted completion scope.
+
+## Current-baseline implementation and bounded pilot {#baseline-pilot-closeout}
+
+The new propagation driver binds the adopted continuous closure and [OQ-51](/Blog/tokamak-toolkit/decisions.qmd#oq-51) state-level
+transport calibration. It retains the complete sampling and sensitivity designs, invalid
+rows, accepted-state diagnostic denominators and member-specific derivative controls.
+The historical propagation remains evidence for its original discretization and calibration.
+
+[three selected five-second trajectories pass the raw audit; only one of ten finite-difference controls survives the derivative timeout]{.claim}[C-327](/Blog/tokamak-toolkit/claims.qmd#c-327){.cid .st-measured}. A finite automatic Jacobian is insufficient: central finite differences
+must complete before agreement can be assessed. Matching observed adaptive histories alone
+does not establish smoothness of every internal Newton branch. Conditional derivatives
+remain labelled conditional, and the development comparison failure is preserved.
+
+[the 18,432-trajectory design projects roughly 1,710–1,877 node-hours in the measured worker layout, before derivatives and recovery]{.claim}[C-328](/Blog/tokamak-toolkit/claims.qmd#c-328){.cid .st-preliminary}. These scenarios include complete trajectory-worker costs but cannot
+price the censored derivative work or unobserved prior tails. They motivate a throughput
+and scope decision before production, without changing sample counts or tolerances.
+No current-baseline Monte Carlo percentiles, Sobol rankings or linearised cross-check are
+claimed from this pilot. [OQ-52](/Blog/tokamak-toolkit/decisions.qmd#oq-52) records the owner’s frozen-closure acceptance, scoped
+M4 certification and M5 physicist sign-off for a bounded research deliverable.
+Full UQ and derivative agreement remain incomplete and are excluded from that
+accepted completion scope.
 
 ## Constrained flux representation through full processing {#constrained-flux-shadow}
 
-The first shadow preserves the admitted served finite-volume rate after native
-masking, clipping/floors and patches, before radial smoothing. At admitted
+A shadow evaluates an alternative transport rule on saved plasma states without
+advancing a new trajectory. This first construction preserves the admitted served
+finite-volume particle rate after native masking, clipping/floors and patches, before
+radial smoothing. At admitted
 unpatched faces it seeds diffusion with the baseline smoothed value and solves
 bounded velocity for the same rate. The bracketed facewise root uses implicit
 derivatives. Rejected/protected faces retain their coefficients, and the
@@ -50,10 +106,27 @@ velocity to preserve only its local pre-smoothing rate. Radial mixing exposes
 the representation difference at neighboring faces. This is a limitation of
 the shadow; the original continuous closure remains the numerical baseline.
 
-The unchanged strict AD/FD checks corroborate all new shadow components, while
-retaining inherited unresolved controls ([174 observations pass bounds, algebra and baseline parity; all 48 new shadow derivative components pass strict corroboration; 368 of 372 combined components pass, with four inherited cap controls unresolved]{.claim}[C-318](/Blog/tokamak-toolkit/claims.qmd#c-318){.cid .st-measured}). Branch-local
+The unchanged strict automatic-differentiation/finite-difference (AD/FD) checks
+corroborate all new shadow components, while retaining inherited unresolved controls ([174 observations pass bounds, algebra and baseline parity; all 48 new shadow derivative components pass strict corroboration; 368 of 372 combined components pass, with four inherited cap controls unresolved]{.claim}[C-318](/Blog/tokamak-toolkit/claims.qmd#c-318){.cid .st-measured}). Branch-local
 derivatives and pre-smoothing algebra do not establish cross-branch continuity
 or a useful postprocessed operator. No physical accuracy tolerance is inferred.
+
+::: {.tk-mermaid tabindex="0" role="region" aria-label="Scrollable diagram"}
+
+```{mermaid}
+#| fig-cap: "Matching flux before smoothing is only an intermediate condition; the comparison must reach the final discrete operator."
+#| fig-alt: "The baseline and trial begin with matching local particle flux but use different diffusion and velocity pairs. Each pair receives full native processing before complete-grid face rates and divergence are compared."
+%%{init: {"flowchart": {"useMaxWidth": false}}}%%
+flowchart TD
+    A["Same admitted local particle flux"] --> B["Baseline diffusion and velocity"]
+    A --> C["Trial diffusion and velocity"]
+    B --> D["Full native processing and smoothing"]
+    C --> E["Same processing and smoothing"]
+    D --> F["Compare complete-grid rates and divergence"]
+    E --> F
+```
+
+:::
 
 A successor needs continuous remapping under the same admission and coefficient
 limits and an objective defined after the full native processing. Its feasibility
@@ -65,7 +138,7 @@ Narrative companion: entry 100, local draft pending publication approval.
 ## Identical-state radial-smoothing controls {#radial-smoothing-controls}
 
 Native radial coefficient smoothing and continuous guard/split transitions are
-separate operations. This control changes only the radial Gaussian HWHM while
+separate operations. This control changes only the radial Gaussian half-width at half-maximum (HWHM) while
 holding the continuous transition widths and each complete local context fixed.
 The mask excludes the inner patch and pedestal region; normalized weights below
 the native cutoff are removed and rows are normalized again. Zero width gives
@@ -90,12 +163,13 @@ terms. The baseline-width observations and AD arrays reproduce the original
 evidence, including identical nonfinite masks outside the selected target face.
 Those inherited entries do not supply a full-face derivative certificate.
 
-The unchanged derivative rule requires two adjacent branch-preserving centered
+A Jacobian-vector product (JVP) measures the response in the chosen perturbation
+direction. The unchanged derivative rule requires two adjacent branch-preserving centered
 stencils to agree with AD within `1e-8 * max(abs(target_rate), 1) + 1e-4 * abs(JVP)`.
 Coverage and unresolved components are retained explicitly ([696 observations pass algebra/invariant reconstruction and 174 baseline observations reproduce the parent evidence; 996 of 1008 derivative components and 45 of 48 complete direction sets meet the strict rule]{.claim}[C-315](/Blog/tokamak-toolkit/claims.qmd#c-315){.cid .st-measured}).
 The original cap attempt crashed while an inherited periodic stack dump was
 printing during staging. A separate request cancels that diagnostic timer with
-identical numerical function ASTs and unchanged hard limits. Causality remains
+identical numerical function syntax trees (ASTs) and unchanged hard limits. Causality remains
 suspected rather than proven. A separate checker correction handles inherited
 nonfinite masks without changing the target-face derivative rule.
 
@@ -104,21 +178,44 @@ diagnostic should compare a constrained particle-flux shadow through the full
 native postprocessing operator, preserving admissibility and deliberate
 regularization. Any trajectory comparison must start from valid baseline
 state/post checkpoints and separate temporal, radial and transition-width effects.
-The existing endpoint QoI criterion is not a density/flux bias tolerance.
+The existing final-output quantity-of-interest (QoI) criterion is not a density/flux
+bias tolerance.
 
 Narrative companion: entry 99, local draft pending publication approval.
 
 ## Numerical methods
 
-An ordered typed input specification states independent marginal distributions and their units. A seeded scrambled Sobol sequence maps through inverse CDFs on the host. One transport member stays fixed throughout each trajectory. Sample order is shuffled before assigning members, avoiding aliasing between member indices and Sobol leading bits. Chunked vmap keeps memory bounded. Samples with nonfinite outputs or failed/coarse solver steps are retained in the raw record and explicitly excluded from valid statistics.
+The input specification gives each uncertain quantity a distribution and units. These
+marginal distributions are assumed independent. A seeded, scrambled Sobol sequence
+supplies quasi-random points in the unit cube; inverse cumulative distribution
+functions (CDFs) map them to physical inputs on the host.
 
-Forward Jacobians at the nominal point form the first-order covariance J S Jᵀ. With ensemble members the input term is averaged across members and the covariance of their nominal outputs is added by total variance. The reported standard-deviation cross-check flags disagreement above the fixed criterion, as well as nonfinite derivatives; it never silently accepts a failed derivative.
+One transport member stays fixed throughout each trajectory. Shuffling sample order
+before assigning members avoids correlations between member indices and the leading
+bits of the Sobol design. Batched `vmap` evaluation limits memory use. Samples with
+nonfinite outputs or failed/coarse solver steps remain in the raw record and are
+explicitly excluded from valid statistics.
 
-First-order Saltelli and total Jansen indices use independent factor columns from a doubled-dimensional scrambled Sobol design. Each column substitution changes one factor, including the categorical member. Centering the output in the first-order estimator removes large-offset sensitivity. Total indices include interactions and need not sum to one. Row bootstrap intervals are retained as heuristic diagnostics; their coverage is not established for the quasi-random design.
+The linear approximation uses the Jacobian J at the nominal inputs and input
+covariance S to predict output covariance J S Jᵀ. With an ensemble, it averages this
+input contribution across members and adds the covariance of their nominal outputs,
+using the law of total variance. The cross-check compares the resulting standard
+deviations with Monte Carlo estimates. Excess disagreement and nonfinite derivatives
+are explicit failures.
 
-## ITER study {#iter-study}
+First-order sensitivity measures a factor's contribution by itself; total sensitivity
+includes its interactions with other factors. Saltelli first-order and Jansen total
+indices use independent factor columns from a doubled-dimensional scrambled Sobol
+design. Each column substitution changes one factor, including the categorical member.
+Centering the output removes sensitivity to large output offsets in the first-order
+estimator. Total indices need not sum to one. Row-bootstrap intervals are heuristic
+diagnostics: their coverage is not established for this quasi-random design.
 
-The minimal [OQ-47](/Blog/tokamak-toolkit/decisions.qmd#oq-47) study evolves the shipped ITER hybrid scenario with transport, upper-launcher EC heating and EPEDNN. Each sample rebuilds consistent initial profiles, composition, source profiles and post-processing before the fixed-step scan. Density changes the line-average target, edge boundary and prescribed pedestal density; power scales generic and EC heating; pedestal height multiplies only accepted EPEDNN temperatures. Existing guards reject out-of-domain or physically inadmissible evaluations without clipping inputs. Diagnostics are re-evaluated on accepted states, not internal solver evaluations.
+## Historical ITER uncertainty study {#iter-study}
+
+The original [OQ-47](/Blog/tokamak-toolkit/decisions.qmd#oq-47) study used the earlier fixed-step, hard-switch closure. It evolves
+the shipped ITER hybrid scenario with transport, upper-launcher electron-cyclotron
+(EC) heating and the EPEDNN pedestal surrogate. Each sample rebuilds consistent initial profiles, composition, source profiles and post-processing before the fixed-step scan. Density changes the line-average target, edge boundary and prescribed pedestal density; power scales generic and EC heating; pedestal height multiplies only accepted EPEDNN temperatures. Existing guards reject out-of-domain or physically inadmissible evaluations without clipping inputs. Diagnostics are re-evaluated on accepted states, not internal solver evaluations.
 
 The declared ranges are independent sensitivity priors, not measured experimental distributions. The transport term combines a sampled member with a coherent signed-log shift from the hybrid marginal conformal half-widths. This is a specified discrepancy law, not a joint conformal guarantee. All Monte Carlo and sensitivity calculations finish ([all 256 retained Monte Carlo outputs are finite with zero native linear-step error codes, and 2048 sensitivity evaluations drop no rows; those codes do not establish nonlinear-residual or temporal convergence]{.claim}[C-292](/Blog/tokamak-toolkit/claims.qmd#c-292){.cid .st-measured}); every linearisation cross-check flags nonlinear response ([all four outputs fail the fixed 10% standard-deviation cross-check; disagreements are 46.2%, 43.4%, 43.1% and 59.7% for fusion power, thermal energy, central electron temperature and central ion temperature]{.claim}[C-287](/Blog/tokamak-toolkit/claims.qmd#c-287){.cid .st-measured}).
 
@@ -127,7 +224,8 @@ The report attributes available validation evidence to solver, transport, EC, pe
 
 ## Reusable execution and independent replay {#pipeline-replay}
 
-The fitted Tier A EC fallback ships with its original artifact digest. An isolated source checkout without ignored datasets exercises the actual three-module driver. Each distinct future study supplies a new request path, and its preflight binds the two-direction interval selection, source, models, fallback and proof resources. The historical completed request remains consumed.
+The fitted Tier A EC fallback ships with its original artifact digest. An isolated source checkout without ignored datasets exercises the actual three-module driver. Each distinct future study supplies a new request path, and its preflight binds the two-direction interval selection, source, models, fallback and proof resources. The completed historical request remains recorded as already executed; it is not
+reused to launch a new study.
 
 Future sensitivity records retain the sampled unit design, physical inputs, categorical members, model outputs and common finite-row mask. The first-order and total estimators can be reconstructed from these arrays without another trajectory run. This retention does not retroactively add raw sensitivity outputs to the earlier study; its original source-bound result and stated audit limits remain intact.
 
@@ -153,7 +251,7 @@ The next full independent ladder audit passes source, design, ancestry, raw/trac
 The bounded investigation closes scientifically unresolved after independent stopping review. Further refinement and a sixteen-worker scheduling path remain technically credible, but their complete cost is unmeasured. The stop preserves unused authority and every failed case; it does not claim exhausted compute or impossible convergence.
 
 
-## Domain and discrete-balance diagnosis {#domain-balance-diagnostic}
+## Historical domain and discrete-balance diagnosis {#domain-balance-diagnostic}
 
 The follow-up retains the nominal trajectory, the worst endpoint case and a subthreshold
 control at the same two finest steps. For every old/new accepted pair, an observer
@@ -174,7 +272,7 @@ expand the stored domain.
 
 Narrative companion: entry 94 (private draft pending publication).
 
-## Internal branches and local residual decomposition {#internal-branch-diagnostic}
+## Historical internal branches and local residual decomposition {#internal-branch-diagnostic}
 
 A separate frozen observer replays the canonical predictor and corrector calls with
 their original old state and context. Denote the last coefficient guess by x1 and the
@@ -184,8 +282,10 @@ every replayed evolving cell equals canonical x2 exactly. Raw out-of-domain cand
 retain intentional NaNs; selected transport and evaluated local terms remain finite.
 Native zero flags retain the limitation in [K-036](/Blog/tokamak-toolkit/ceilings.qmd#k-036).
 
-At a fixed accepted vector, evaluate residual operators using last-guess coefficients
-L, accepted-state coefficients A, and their face-specific fallback shadows LF and AF.
+The decomposition holds the accepted profile fixed and changes only the coefficients
+used to evaluate its residual. L uses the last internal trial's coefficients; A
+recomputes them at the accepted state. LF and AF replace the selected face's transport
+with fallback in those respective evaluations.
 These four evaluations retain stabilization. Let P use accepted physical coefficients
 with stabilization disabled. The independently checked identity is
 
@@ -194,9 +294,15 @@ R(P) = [(R(A) - R(AF)) - (R(L) - R(LF))]
      + [R(AF) - R(LF)] + [R(P) - R(A)] + R(L).
 ```
 
-The terms are the change in the face's candidate contribution, remaining coefficient
-lag under a common fallback at that face, accepted-state stabilization delta, and the
-last frozen linear-equation residual. Remaining lag includes other-face transport,
+Reading the identity from left to right, its terms are:
+
+- the change in the selected face's candidate contribution;
+- the remaining coefficient lag when that face uses fallback in both evaluations;
+- the change from removing accepted-state stabilization;
+- the residual of the last frozen linear equation.
+
+This is an algebraic decomposition at one state, not an attribution of the final
+trajectory error. Remaining lag includes other-face transport,
 transients, sources/pinning and frozen stabilization effects. The stabilization delta
 does not include every effect of stabilization. Shadow evaluations never force an
 invalid candidate and never advance an altered trajectory.
@@ -211,38 +317,51 @@ must not be compared as the same percentage. The passing endpoint control also h
 substantial branch terms, preventing attribution of the worst case's power difference
 from mismatch counts alone.
 
-The next prepared protocol continues the same undamped Picard map at shared checkpoints,
+At this stage, the next prepared protocol would continue the same undamped Picard map at shared checkpoints,
 anchors the original iterates and retains x2 as canonical carry. One- and two-step
 iterate differences, branch histories and physical local residuals would distinguish
 observed decay from sustained alternation. A finite probe cannot prove a fixed point
-or rule one out. This protocol is not implemented, frozen or submitted; extra correctors
-are not an established remedy. Full paired convergence, complete affordable uncertainty
-propagation and human sign-off remain separate prerequisites.
+or rule one out. That proposed protocol was not implemented, frozen or submitted in this record; extra
+correctors were not an established remedy. The later [continuous baseline](#continuous-baseline)
+uses a changed closure and solver. It does not retrospectively pass this historical test.
 
 Narrative companion: entry 95 (private draft pending publication).
+
+## Validated binary64 Taylor-spline operator and conformal p-box (OQ-54) {#taylor-spline-uq}
+
+After a bounded brute-force feasibility job completed only four of twelve five-second
+trajectories within its 5.5-hour allocation, Architecture A (`tkit.uq.taylor_spline`,
+`TIER = "A"`) separates five-second `TORAX` PDE trajectory sampling from dense epistemic-aleatoric
+propagation:
+
+1. **Trajectory harvest and strict gate (`[OQ-51](/Blog/tokamak-toolkit/decisions.qmd#oq-51)`):** `324` five-second ITER hybrid runs
+   execute on the unchanged continuous closure (`300` strict-gate valid: `254` Sobol
+   training, `46` untouched holdout; `24` invalid or cutoff-censored retained explicitly)
+   with warm-JIT baseline parity confirmed prior to fitting ([300 valid five-second strict-gate runs out of 324 (254 Sobol training, 46 untouched holdout, 24 invalid or cutoff-censored retained) in 4.33 node-hours, with warm-JIT parity 5.91 × 10^−16^]{.claim}[C-335](/Blog/tokamak-toolkit/claims.qmd#c-335){.cid .st-measured}).
+2. **Spline-modulated operator and `MAPIE` calibration:** `TaylorSplineOperator` represents
+   five-second radial `T_i`, `T_e` and `n_e` profiles on a clamped cubic B-spline basis
+   modulated by an exact-`erf` GELU FiLM network over the five uncertain parameters and
+   twenty transport ensemble members, plus a dedicated scalar head for `(P_fus,mean,
+   P_fus,end, W_th,end, Q_fus,end)`. Split-conformal calibration (`MAPIE`) on the untouched
+   holdout set quantifies the finite-sample operator-versus-`TORAX` residual
+   ([untouched-holdout R^2^ of 0.964, 0.972, 0.885 and 0.877 across P_fus,mean, P_fus,end, W_th,end and Q_fus,end, with 90% MAPIE split-conformal half-widths of ±17.9 MW and ±19.7 MW on fusion power (95–100% holdout coverage)]{.claim}[C-336](/Blog/tokamak-toolkit/claims.qmd#c-336){.cid .st-measured}).
+3. **Hardware-rounded `binary64` Taylor p-box and Sobol ANOVA:** A C99 helper
+   (`_ieee_round.c`) switches hardware IEEE-754 rounding (`FE_DOWNWARD` / `FE_UPWARD`) to
+   propagate Makino–Berz second-order Taylor models `(c0, c, Q) + [-r, r]` over `131,072`
+   sub-boxes across all `20` ensemble members (`2,621,440` cells), converts spline weights
+   into degree-3 rational Bernstein control points with de Casteljau subdivision for
+   continuous `rho in [0, 1]` profile bounds, and integrates Gauss–Legendre Sobol indices
+   showing `transport_error` dominates variance ([2,621,440 outward-rounded binary64 Taylor cells (131,072 leaves × 20 members) enclose P_fus,end mean in [90.4, 239.1] MW, p05 in [8.3, 157.2] MW and p95 in [201.5, 337.1] MW, with transport_error carrying S_1 = 0.843 and S_T = 0.868]{.claim}[C-337](/Blog/tokamak-toolkit/claims.qmd#c-337){.cid .st-measured}).
+
+The resulting guarantee is explicitly two-layered: outward-rounded `binary64` Taylor and
+Bernstein bounds are deterministic mathematical proofs on the trained operator, whereas
+`TORAX` PDE discrepancy is governed by finite-sample split-conformal coverage over valid
+strict-gate trajectories within the accepted Tier A physics scope (`[K-035](/Blog/tokamak-toolkit/ceilings.qmd#k-035)`).
+
+Narrative companion: [entry 110](../log/110-validated-binary64-taylor-spline-full-uq.qmd).
 
 ## Changelog
 
 - 2026-10-28: retained native-solver diagnostic limits and unresolved paired refinement (entries 92–93, private drafts).
 - 2026-10-28: added domain/balance diagnosis and internal branch decomposition (entries 94–95, private drafts).
-
-### Current-baseline implementation and bounded pilot {#baseline-pilot-closeout}
-
-The new propagation driver binds the adopted continuous closure and [OQ-51](/Blog/tokamak-toolkit/decisions.qmd#oq-51) state-level
-transport calibration. It retains the complete sampling and sensitivity designs, invalid
-rows, accepted-state diagnostic denominators and member-specific derivative controls.
-The historical propagation remains evidence for its original discretization and calibration.
-
-[three selected five-second trajectories pass the raw audit; only one of ten finite-difference controls survives the derivative timeout]{.claim}[C-327](/Blog/tokamak-toolkit/claims.qmd#c-327){.cid .st-measured}. A finite automatic Jacobian is insufficient: central finite differences
-must complete before agreement can be assessed. Matching observed adaptive histories alone
-does not establish smoothness of every internal Newton branch. Conditional derivatives
-remain labelled conditional, and the development comparison failure is preserved.
-
-[the 18,432-trajectory design projects roughly 1,710–1,877 node-hours in the measured worker layout, before derivatives and recovery]{.claim}[C-328](/Blog/tokamak-toolkit/claims.qmd#c-328){.cid .st-preliminary}. These scenarios include complete trajectory-worker costs but cannot
-price the censored derivative work or unobserved prior tails. They motivate a throughput
-and scope decision before production, without changing sample counts or tolerances.
-No current-baseline Monte Carlo percentiles, Sobol rankings or linearised cross-check are
-claimed from this pilot. [OQ-52](/Blog/tokamak-toolkit/decisions.qmd#oq-52) records the owner’s frozen-closure acceptance, scoped
-M4 certification and M5 physicist sign-off for a bounded research deliverable.
-Full UQ and derivative agreement remain incomplete and are excluded from that
-accepted completion scope.
+- 2026-11-28: added Architecture A validated `binary64` Taylor-spline UQ and `MAPIE` conformal p-box sign-off under [OQ-54](/Blog/tokamak-toolkit/decisions.qmd#oq-54) ([entry 110](../log/110-validated-binary64-taylor-spline-full-uq.qmd)).

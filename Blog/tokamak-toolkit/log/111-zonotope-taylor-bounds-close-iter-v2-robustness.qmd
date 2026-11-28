@@ -1,0 +1,67 @@
+---
+title: Zonotope-Taylor binary64 bounds close ITER v2 local robustness and tighten
+  EPEDNN
+date: '2026-11-28'
+categories:
+- built
+- measured
+- decision
+entry: 111
+milestone: M4
+---
+
+::: {.entry-meta}
+[new component]{.chip .built} [measurement]{.chip .measured} [decision]{.chip .decision} Entry 111 · milestone M4
+:::
+
+Following the M5 Taylor-model deployment, the owner approved testing validated `binary64`
+second-order Taylor arithmetic on the M4 neural surrogates ([OQ-55](/Blog/tokamak-toolkit/decisions.qmd#oq-55)). First-order `CROWN` bounds had
+left three gaps in M4: hundred-fold looseness on the nonlinear `EPEDNN` pedestal trajectory box,
+three inconclusive (`unknown`) local-robustness states on `ITER transport v2` ([12 states proved, three unknown and five outside domain under the actual local-robustness tolerance]{.claim}[C-326](/Blog/tokamak-toolkit/claims.qmd#c-326){.cid .st-measured}),
+and uncoupled per-member looseness on the structured electron-cyclotron (`EC`) ensemble
+([technical details](../technical/verification.qmd#zonotope-taylor-bounds)).
+
+## Correlation-preserving Taylor arithmetic
+
+Standard scalar-remainder Taylor models suffer from the wrapping effect on residual networks:
+whenever a remainder interval passes through a linear layer `W`, multiplying by `|W|` discards
+inter-neuron sign cancellations. In `tkit.verify.taylor_bounds` (`ZonotopeTaylor2`), we keep a
+second-order polynomial `(z0, a, H)` in input coordinates together with symbolic zonotope error
+generators `G * eps` propagated through signed `W` using C99 `FE_DOWNWARD` and `FE_UPWARD`
+outward rounding. High-dimensional quadratic forms are enclosed in `O(D^3)` operations via
+symmetric eigendecomposition, and positive `log10` transport coordinates use an exact monotone
+interval bijection before Taylor initialization.
+
+| surrogate & property | historical CROWN result | `ZonotopeTaylor2` (`binary64`) result |
+|---|---|---|
+| `EPEDNN` (`pedestal-iter/v1`) V5 | wide non-zero-excluding upper intervals | fortyfold-tighter trajectory bounds ([64-leaf outward-rounded binary64 Zonotope-Taylor bounds narrow GH0 pedestal pressure to [0.0442, 0.0584] MPa (41.0× tighter than CROWN) and width to [0.0348, 0.0413] psi_norm (44.7× tighter), cutting worst-case width/sample-span from 119.1× to 1.98×]{.claim}[C-338](/Blog/tokamak-toolkit/claims.qmd#c-338){.cid .st-tested}) |
+| `ITER transport v2` V6 local | twelve proved, three unknown ([12 states proved, three unknown and five outside domain under the actual local-robustness tolerance]{.claim}[C-326](/Blog/tokamak-toolkit/claims.qmd#c-326){.cid .st-measured}) | all in-domain states proved ([all 15 in-domain V6 states proved, zero unknown and five outside domain at one leaf, tightening previously unknown states 0, 3157 and 7893 from 1.71×, 1.63× and 1.39× of tolerance to 0.039×, 0.121× and 0.100× (13.4×–43.8× tighter)]{.claim}[C-339](/Blog/tokamak-toolkit/claims.qmd#c-339){.cid .st-tested}) |
+| `EC` (`ec/v1`) interior local | five uncoupled member passes | coupled ensemble tightening ([coupled five-member binary64 Zonotope-Taylor bounds tighten interior 1% and 2% EC boxes by 9.0× (40.5× to 4.49× sample span) and 16.6× while running about 5× faster than five uncoupled CROWN passes]{.claim}[C-340](/Blog/tokamak-toolkit/claims.qmd#c-340){.cid .st-tested}) |
+
+## Closing ITER v2 V6 and tightening V5
+
+Propagating a single input perturbation vector simultaneously across all twenty `ITER transport v2`
+ensemble members in training space before the monotone inverse signed-log transform eliminates
+inter-member dependency loss. Without splitting a single box, `ZonotopeTaylor2` proves every
+in-domain V6 state under the unchanged tolerance, resolving all three previously inconclusive test
+indices while keeping the five domain-crossing boxes explicitly excluded ([all 15 in-domain V6 states proved, zero unknown and five outside domain at one leaf, tightening previously unknown states 0, 3157 and 7893 from 1.71×, 1.63× and 1.39× of tolerance to 0.039×, 0.121× and 0.100× (13.4×–43.8× tighter)]{.claim}[C-339](/Blog/tokamak-toolkit/claims.qmd#c-339){.cid .st-tested}).
+
+On `EPEDNN`, sensitivity-guided binary partitioning with `ZonotopeTaylor2` captures cross-input
+curvatures across the power-law branch, `tanh`-GELU trunk, squaring map, and density scaling,
+tightening pedestal pressure and width certificates by more than fortyfold with negligible IEEE
+directed-rounding overhead ([64-leaf outward-rounded binary64 Zonotope-Taylor bounds narrow GH0 pedestal pressure to [0.0442, 0.0584] MPa (41.0× tighter than CROWN) and width to [0.0348, 0.0413] psi_norm (44.7× tighter), cutting worst-case width/sample-span from 119.1× to 1.98×]{.claim}[C-338](/Blog/tokamak-toolkit/claims.qmd#c-338){.cid .st-tested}). On `EC`, coupling all five ensemble members
+tightens interior local boxes substantially ([coupled five-member binary64 Zonotope-Taylor bounds tighten interior 1% and 2% EC boxes by 9.0× (40.5× to 4.49× sample span) and 16.6× while running about 5× faster than five uncoupled CROWN passes]{.claim}[C-340](/Blog/tokamak-toolkit/claims.qmd#c-340){.cid .st-tested}), whereas `CROWN` remains tighter
+on the full high-dimensional launcher domain.
+
+## Retained verification boundaries
+
+All historical `v1` and `fresh/` CROWN artifacts remain untouched. New `v2` output-bound records
+and `local-taylor-binary64.json` carry hash-checked provenance verified in CI ([OQ-55](/Blog/tokamak-toolkit/decisions.qmd#oq-55)). Deep
+five-block `Transport v1` global bare-network bounds (`[K-030](/Blog/tokamak-toolkit/ceilings.qmd#k-030)`, `[K-033](/Blog/tokamak-toolkit/ceilings.qmd#k-033)`) still require the served
+envelope (`[OQ-46](/Blog/tokamak-toolkit/decisions.qmd#oq-46)`), and coupled-loop `EC` states at domain boundaries retain their `[OQ-45](/Blog/tokamak-toolkit/decisions.qmd#oq-45)`
+exclusion.
+
+::: {.entry-links}
+**Technical details →** [Verification › zonotope taylor bounds](/Blog/tokamak-toolkit/technical/verification.qmd#zonotope-taylor-bounds)  
+**Decisions →** [OQ-46](/Blog/tokamak-toolkit/decisions.qmd#oq-46) · [OQ-52](/Blog/tokamak-toolkit/decisions.qmd#oq-52) · [OQ-55](/Blog/tokamak-toolkit/decisions.qmd#oq-55)
+:::

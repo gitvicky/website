@@ -1,3 +1,6 @@
+/* Let the explorer page fit Quarto's grid even when older diagrams need horizontal scrolling. */
+.page-layout-full main.content:has(#tk-explorer){width:100%;min-width:0}
+@media(max-width:991.98px){.page-layout-full main.content:has(#tk-explorer){padding-inline:0}}
 #tk-explorer{--ex-bg:#ffffff;--ex-panel:#f7f7f7;--ex-line:#dee2e6;--ex-ink:#000000;--ex-muted:#595959;--ex-accent:#000000;--ex-warm:#595959;--ex-active:#2780e3;--ex-soft:#f3f3f3;--ex-selected:#f3f3f3;box-sizing:border-box;background:var(--ex-bg);color:var(--ex-ink);font:16px/1.6 var(--bs-font-sans-serif,system-ui,sans-serif);padding:8px 0;margin:0 auto 3rem;max-width:1440px;isolation:isolate}
 #tk-explorer *{box-sizing:border-box}
 #tk-explorer [hidden]{display:none!important}
@@ -7,7 +10,7 @@
 #tk-explorer h3{font-size:clamp(22px,2.4vw,28px)}
 #tk-explorer a{color:var(--ex-accent);text-decoration:underline;text-underline-offset:4px}
 #tk-explorer button{font:inherit;cursor:pointer}
-#tk-explorer button:focus-visible,#tk-explorer a:focus-visible,#tk-explorer input:focus-visible{outline:3px solid var(--ex-warm);outline-offset:5px}
+#tk-explorer button:focus-visible,#tk-explorer a:focus-visible,#tk-explorer input:focus-visible,#tk-explorer select:focus-visible,#tk-explorer summary:focus-visible{outline:3px solid var(--ex-active);outline-offset:5px}
 #tk-explorer button:hover{border-color:var(--ex-accent)}
 #tk-explorer .ex-eyebrow{font:600 13px/1.6 var(--bs-font-sans-serif,system-ui,sans-serif);color:var(--ex-accent);margin-bottom:12px}
 #tk-explorer .ex-caption{font-size:12px;color:var(--ex-muted);line-height:1.65}
@@ -115,7 +118,7 @@
 @media(max-width:600px){#tk-explorer .ex-system-flow{flex-direction:column;gap:7px;align-items:stretch}
 #tk-explorer .ex-system-flow i{transform:rotate(90deg);align-self:center}
 #tk-explorer .ex-return{text-align:left}}
-#tk-explorer .ex-physics h4{font-size:13px;font-weight:600;color:var(--ex-accent);margin:18px 0 8px}
+#tk-explorer .ex-physics h5{font-size:13px;font-weight:600;color:var(--ex-accent);margin:18px 0 8px}
 #tk-explorer .ex-physics p{font-size:13px;line-height:1.75}
 #tk-explorer .ex-physics .ex-equation{font:14px/1.8 ui-monospace,monospace;background:var(--ex-soft);padding:14px;margin:16px 0;overflow-wrap:anywhere;border-left:2px solid var(--ex-accent)}
 #tk-explorer .ex-playback-controls{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
@@ -138,6 +141,74 @@
 #tk-explorer .ex-state-ledger{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 #tk-explorer .ex-state-ledger small{display:block;font:12px/1.5 var(--bs-font-sans-serif,system-ui,sans-serif);color:var(--ex-muted)}
 #tk-explorer .ex-state-ledger strong{font-size:13px;font-weight:500}
+#tk-explorer .ex-section-nav{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0}
+#tk-explorer .ex-section-nav button{background:var(--ex-bg);color:var(--ex-ink);border:1px solid var(--ex-line);border-radius:3px;padding:10px 14px;min-height:44px;font-size:13px}
+#tk-explorer [tabindex="-1"]{scroll-margin-top:24px}
+#tk-explorer .ex-scope{padding:24px 0 32px;border-top:1px solid var(--ex-line)}
+#tk-explorer .ex-scope-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 28px;margin:20px 0}
+#tk-explorer .ex-scope-grid>div{border-left:2px solid var(--ex-line);padding-left:14px}
+#tk-explorer .ex-scope-grid dt{font-size:14px;font-weight:600;margin-bottom:6px}
+#tk-explorer .ex-scope-grid dd{font-size:14px;line-height:1.7;margin:0;color:var(--ex-muted)}
+#tk-explorer .ex-notation,#tk-explorer .ex-evidence-guide{border-top:1px solid var(--ex-line);padding-top:16px;margin:20px 0;font-size:14px}
+#tk-explorer .ex-notation summary,#tk-explorer .ex-evidence-guide summary{margin-bottom:12px}
+#tk-explorer .ex-notation table{table-layout:fixed;margin-bottom:20px}
+#tk-explorer .ex-notation th:first-child{width:23%}
+#tk-explorer .ex-notation th:last-child{width:25%}
+#tk-explorer .ex-notation th,#tk-explorer .ex-notation td{overflow-wrap:anywhere;vertical-align:top}
+#tk-explorer .ex-notation caption{text-align:left;color:var(--ex-muted);padding:8px 0}
+#tk-explorer #ex-detail-title,#tk-explorer #ex-evidence-title{font-size:21px;line-height:1.4;font-weight:600;margin:0 0 16px}
+#tk-explorer .ex-machine-copy .ex-machine-outcome{font-size:12px;color:var(--ex-muted);border-top:1px solid var(--ex-line);padding-top:9px}
+#tk-explorer .ex-mission-head #ex-reset{align-self:flex-start;font-size:13px;min-height:44px;flex-shrink:0}
+#tk-explorer #ex-tour{scroll-margin-top:24px;margin:24px 0 32px;border:1px solid var(--ex-line);border-radius:6px;overflow:hidden}
+#tk-explorer .ex-tour-steps{display:flex;flex-wrap:wrap;border-bottom:1px solid var(--ex-line);background:var(--ex-panel)}
+#tk-explorer .ex-tour-steps button{flex:1 1 120px;min-height:56px;padding:12px 10px;border:0;border-bottom:3px solid transparent;background:transparent;color:var(--ex-muted);font-size:14px;white-space:nowrap}
+#tk-explorer .ex-tour-steps button span{display:inline-grid;place-items:center;border:1px solid currentColor;border-radius:50%;width:24px;height:24px;margin-right:6px;font-size:12px}
+#tk-explorer .ex-tour-steps button[aria-current=step]{color:var(--ex-ink);border-bottom-color:var(--ex-active);background:var(--ex-bg);font-weight:600}
+#tk-explorer .ex-tour-steps button[aria-current=step] span{background:var(--ex-ink);color:white;border-color:var(--ex-ink)}
+#tk-explorer .ex-tour-steps button:focus-visible{outline-offset:-4px}
+#tk-explorer .ex-tour-stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+#tk-explorer .ex-tour-figure{margin:0;padding:30px 24px;background:var(--ex-panel);align-self:stretch;display:flex;flex-direction:column;justify-content:center}
+#tk-explorer #ex-tour-visual svg{display:block;width:100%;height:auto;max-width:540px;margin:auto}
+#tk-explorer #ex-tour-visual text{fill:var(--ex-ink);font:600 20px system-ui,sans-serif}
+#tk-explorer #ex-tour-visual .ex-diagram-small{font-size:18px;font-weight:400;fill:var(--ex-muted)}
+#tk-explorer #ex-tour-visual rect{fill:var(--ex-bg);stroke:var(--ex-line);stroke-width:1.5}
+#tk-explorer #ex-tour-visual .ex-diagram-active{stroke:var(--ex-active);stroke-width:2}
+#tk-explorer #ex-tour-visual .ex-diagram-arrow,#tk-explorer #ex-tour-arrow path{fill:none;stroke:var(--ex-active);stroke-width:2}
+#tk-explorer #ex-tour-visual .ex-diagram-line{fill:none;stroke:var(--ex-muted);stroke-width:1.5}
+#tk-explorer #ex-tour-visual circle{fill:var(--ex-active);stroke:var(--ex-bg);stroke-width:3}
+#tk-explorer .ex-diagram-surfaces ellipse{fill:var(--ex-bg);stroke:var(--ex-active);stroke-width:2}
+#tk-explorer #ex-tour-caption{font-size:13px;line-height:1.65;color:var(--ex-muted);margin-top:20px;max-width:60ch}
+#tk-explorer .ex-tour-copy{padding:30px;min-width:0}
+#tk-explorer .ex-tour-copy h3{font-size:clamp(23px,2.2vw,30px);max-width:25ch}
+#tk-explorer #ex-tour-summary{font-size:16px;line-height:1.75}
+#tk-explorer .ex-tour-explanation{margin:24px 0;display:grid;gap:18px;font-size:14px}
+#tk-explorer .ex-tour-explanation dt{font-weight:600;margin-bottom:4px}
+#tk-explorer .ex-tour-explanation dd{margin:0;color:var(--ex-muted);line-height:1.7}
+#tk-explorer .ex-tour-takeaway{border-left:3px solid var(--ex-active);padding-left:14px;font-size:14px;line-height:1.7}
+#tk-explorer #ex-tour-more{background:none;border:0;padding:10px 0;min-height:44px;text-align:left;text-decoration:underline;text-underline-offset:4px;color:var(--ex-ink);font-size:14px}
+#tk-explorer .ex-tour-nav{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 24px;border-top:1px solid var(--ex-line)}
+#tk-explorer .ex-tour-nav button{min-height:44px;border:1px solid var(--ex-line);border-radius:4px;background:var(--ex-bg);color:var(--ex-ink);font-size:14px;padding:10px 16px;max-width:55%}
+#tk-explorer .ex-tour-nav #ex-tour-next{background:var(--ex-ink);border-color:var(--ex-ink);color:white}
+#tk-explorer .ex-tour-nav button:disabled{opacity:.45;cursor:default}
+#tk-explorer .ex-tour-nav span{font-size:12px;color:var(--ex-muted);text-align:center}
+#tk-explorer .ex-reference{border-top:1px solid var(--ex-line);margin:24px 0}
+#tk-explorer .ex-reference>summary{font-size:18px;font-weight:600;padding:20px 0;min-height:60px}
+#tk-explorer .ex-reference[open]>summary{margin-bottom:12px}
+@media(max-width:850px){#tk-explorer .ex-tour-stage{grid-template-columns:1fr}
+#tk-explorer .ex-tour-figure{padding:20px}
+#tk-explorer #ex-tour-visual svg{max-width:440px}
+#tk-explorer .ex-tour-copy{padding:24px}
+#tk-explorer .ex-tour-copy h3{max-width:none}}
+@media(max-width:480px){#tk-explorer .ex-tour-steps button{flex-basis:30%;font-size:12px;padding:10px 6px}
+#tk-explorer #ex-tour-visual text{font-size:22px}
+#tk-explorer #ex-tour-visual .ex-diagram-small{font-size:20px}
+#tk-explorer .ex-tour-steps button span{width:22px;height:22px;margin-right:4px}
+#tk-explorer .ex-tour-figure,#tk-explorer .ex-tour-copy{padding:18px 12px}
+#tk-explorer .ex-tour-nav{gap:10px;padding:16px 12px}
+#tk-explorer .ex-tour-nav span{display:none}
+#tk-explorer .ex-tour-nav button{font-size:13px;padding:10px}
+#tk-explorer .ex-reference>summary{font-size:16px}}
+@media(max-width:600px){#tk-explorer .ex-scope-grid{grid-template-columns:1fr;gap:16px}}
 @media(max-width:480px){#tk-explorer .ex-playback-controls button{min-height:44px;padding:8px 10px}
 #tk-explorer .ex-state-ledger{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){#tk-explorer *{transition:none!important;scroll-behavior:auto!important}}

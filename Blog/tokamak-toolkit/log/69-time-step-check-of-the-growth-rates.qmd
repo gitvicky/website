@@ -11,11 +11,11 @@ milestone: JOREK (alongside M4)
 [measurement]{.chip .measured} Entry 69 · milestone JOREK (alongside M4)
 :::
 
-Under the owner's convergence rule ([OQ-39](/Blog/tokamak-toolkit/decisions.qmd#oq-39), decision 7), a JOREK growth rate γ is quoted only
-if halving the time step Δt and doubling the radial and poloidal resolution each leave it within
-a fixed tolerance, with the mode staying where it was. This entry applies the rule to the case (a)
-modes of [entry 68](68-linear-n-scan-of-the-eqdsk-case.qmd): the pedestal modes n = 12 and 16,
-and the axis modes n = 8 and 20, to test whether the latter are numerical.
+The case (a) pedestal modes pass the time-step check, but the grid check did not run.
+Under [OQ-39](/Blog/tokamak-toolkit/decisions.qmd#oq-39), decision 7, an accepted JOREK growth rate γ needs both: halving time step
+Δt and doubling radial and poloidal resolution must each keep γ within tolerance and
+preserve the mode location. We checked the n = 12 and 16 pedestal modes and n = 8 and 20
+axis modes from [entry 68](68-linear-n-scan-of-the-eqdsk-case.qmd).
 
 ## What ran
 
@@ -27,7 +27,7 @@ The third and last job allowed under [OQ-39](/Blog/tokamak-toolkit/decisions.qmd
 
 The comparison uses the same energy-band fit as entry 68 and also requires the same location
 class. It reads both runs' saved energies, so it doesn't depend on how the runs were launched.
-It is still our own fit applied to our own runs.
+It is still our own analysis of our own runs, not an independent validation.
 
 ## Result
 
@@ -41,8 +41,8 @@ solver abort after it. The pedestal modes pass the time-step check. The axis mod
 which is consistent with a numerical origin.
 
 The doubled grid never got past its axisymmetric start ([about 126 s per step against 9.7 s on 80 x 128 (13x); timed out after 43 of 50 steps, so no doubled-grid linear run started]{.claim}[C-229](/Blog/tokamak-toolkit/claims.qmd#c-229){.cid .st-measured}). Scaled from that
-cost, each linear run on the doubled grid would take longer than one job allows. So no growth
-rate is quotable under decision 7: n = 12 and 16 are converged in time step only.
+cost, each linear run on the doubled grid would take longer than one job allows. No growth rate therefore qualifies as an accepted result under decision 7: n = 12
+and 16 have passed only the time-step check.
 
 The job also wasted compute ([about 290 of 1046 core-h: after the last run ended the script waited on its watchdog (an empty wait list became a bare wait); fixed in both job scripts]{.claim}[C-232](/Blog/tokamak-toolkit/claims.qmd#c-232){.cid .st-measured}). After the last run ended, the batch script
 kept waiting on its watchdog process: an empty list of process IDs turned the wait command
@@ -53,8 +53,7 @@ job scripts are fixed.
 
 The owner chose the recommended options of [OQ-41](/Blog/tokamak-toolkit/decisions.qmd#oq-41):
 - Case (a) is closed on the time-step check. n = 12 and 16 are reported as "converged in Δt,
-  grid not checked", not quotable. The other six n are "not measured: core or axis mode
-  faster".
+  grid not checked", not quotable. Pedestal growth at the other six n is "not measured: core or axis mode faster".
 - The full check, time step and grid, moves to case (b), the TORAX state.
 - Case (b) gets up to five one-node jobs of at most six hours, each announced before
   submission.

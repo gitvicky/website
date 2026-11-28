@@ -11,13 +11,55 @@ that aren't explained by a bug. When the agent reaches one, it writes the questi
 context and a recommended answer, carries on with whatever isn't blocked, and waits. Numbers
 (OQ-*n*) match the project's internal record. Newest first within each group.
 
+Read each decision with its date and scope. A later acceptance can close a reduced deliverable
+while retaining earlier failed checks. Start with [OQ-52](#oq-52) for accepted scope,
+[OQ-51](#oq-51) for the current transport calibration, and [OQ-42](#oq-42) for the
+MAST-U reference limitation. The [action plan](action-plan.qmd) brings those decisions together.
+
 ## Closeout accepted
 
-[OQ-52](/Blog/tokamak-toolkit/decisions.qmd#oq-52) resolves the remaining human gates for the bounded research deliverable.
-No further approval is needed to close that reduced scope. Full UQ, further research
-and publication require separate decisions if requested.
+[OQ-52](/Blog/tokamak-toolkit/decisions.qmd#oq-52) resolved the human gates for the initial bounded research deliverable;
+subsequent owner decisions completed dual-layer validated `binary64` full-UQ sign-off
+on the five-second ITER hybrid baseline ([OQ-54](#oq-54)) and packaged outward-rounded
+Zonotope-Taylor M4 certificates ([OQ-55](#oq-55)). Further research and public release
+require separate owner decisions.
 
 ## Settled
+
+### OQ-55 · Validated binary64 Zonotope-Taylor M4 certificates {#oq-55}
+
+*Decided 28 Nov 2026.* Following the Architecture B verification study, the owner packages
+IEEE-754 `binary64` outward-rounded (`FE_DOWNWARD`/`FE_UPWARD`) `ZonotopeTaylor2`
+certificates alongside the untouched historical CROWN records:
+`ITER transport v2` local robustness closes on every in-domain state ([all 15 in-domain V6 states proved, zero unknown and five outside domain at one leaf, tightening previously unknown states 0, 3157 and 7893 from 1.71×, 1.63× and 1.39× of tolerance to 0.039×, 0.121× and 0.100× (13.4×–43.8× tighter)]{.claim}[C-339](/Blog/tokamak-toolkit/claims.qmd#c-339){.cid .st-tested},
+superseding the inconclusive CROWN bounds in [12 states proved, three unknown and five outside domain under the actual local-robustness tolerance]{.claim}[C-326](/Blog/tokamak-toolkit/claims.qmd#c-326){.cid .st-measured} without altering its
+archived file), `EPEDNN` trajectory output bounds narrow by more than fortyfold
+([64-leaf outward-rounded binary64 Zonotope-Taylor bounds narrow GH0 pedestal pressure to [0.0442, 0.0584] MPa (41.0× tighter than CROWN) and width to [0.0348, 0.0413] psi_norm (44.7× tighter), cutting worst-case width/sample-span from 119.1× to 1.98×]{.claim}[C-338](/Blog/tokamak-toolkit/claims.qmd#c-338){.cid .st-tested}), and interior coupled `EC` bounds tighten by ninefold to
+seventeenfold ([coupled five-member binary64 Zonotope-Taylor bounds tighten interior 1% and 2% EC boxes by 9.0× (40.5× to 4.49× sample span) and 16.6× while running about 5× faster than five uncoupled CROWN passes]{.claim}[C-340](/Blog/tokamak-toolkit/claims.qmd#c-340){.cid .st-tested}). Deep `Transport v1` bare-network global bounds
+(`[K-033](/Blog/tokamak-toolkit/ceilings.qmd#k-033)`) and boundary-crossing coupled `EC` boxes (`[OQ-45](/Blog/tokamak-toolkit/decisions.qmd#oq-45)`/`[K-034](/Blog/tokamak-toolkit/ceilings.qmd#k-034)`) retain their stated
+dispositions.
+
+### OQ-54 · Architecture A validated binary64 Taylor-spline full-UQ sign-off {#oq-54}
+
+*Decided 28 Nov 2026.* After brute-force five-second feasibility timed out at four of
+twelve rows, the owner approves merging `tkit.uq.taylor_spline` into `main` and updating
+M5 sign-off to cover full five-second ITER hybrid (`[OQ-51](/Blog/tokamak-toolkit/decisions.qmd#oq-51)`) uncertainty propagation and
+Sobol sensitivity ([300 valid five-second strict-gate runs out of 324 (254 Sobol training, 46 untouched holdout, 24 invalid or cutoff-censored retained) in 4.33 node-hours, with warm-JIT parity 5.91 × 10^−16^]{.claim}[C-335](/Blog/tokamak-toolkit/claims.qmd#c-335){.cid .st-measured}, [untouched-holdout R^2^ of 0.964, 0.972, 0.885 and 0.877 across P_fus,mean, P_fus,end, W_th,end and Q_fus,end, with 90% MAPIE split-conformal half-widths of ±17.9 MW and ±19.7 MW on fusion power (95–100% holdout coverage)]{.claim}[C-336](/Blog/tokamak-toolkit/claims.qmd#c-336){.cid .st-measured}, [2,621,440 outward-rounded binary64 Taylor cells (131,072 leaves × 20 members) enclose P_fus,end mean in [90.4, 239.1] MW, p05 in [8.3, 157.2] MW and p95 in [201.5, 337.1] MW, with transport_error carrying S_1 = 0.843 and S_T = 0.868]{.claim}[C-337](/Blog/tokamak-toolkit/claims.qmd#c-337){.cid .st-measured}).
+Deterministic outward-rounded `binary64` Taylor/Bernstein operator bounds and finite-sample
+`MAPIE` split-conformal solver margins remain explicitly distinguished within the accepted
+Tier A physics scope (`[K-035](/Blog/tokamak-toolkit/ceilings.qmd#k-035)`).
+
+### OQ-53 · JOREK coupling sprint and L1 closeout {#oq-53}
+
+*Decided 27–28 Nov 2026.* The owner lifted the [OQ-52](/Blog/tokamak-toolkit/decisions.qmd#oq-52) JOREK compute hold under a bounded
+20.0 node-h cap to run doubled-grid checks (Option 0B case (a) n = 12, 16 and Option 0A
+Bezier-seeded case (b) n = 20), promote the J5 workflow into a reusable Tier A module, and
+test MAST-U and ITER EPEDNN scenario feasibility. Total spend was [11.04 of 20.0 node-h spent (2,827 core-h across 8 jobs; 8.96 node-h unused), with 160 x 256 runs costing roughly 850–960 core-h for 1–2 modes against the 500 core-h/state surrogate gate]{.claim}[C-334](/Blog/tokamak-toolkit/claims.qmd#c-334){.cid .st-reviewed}.
+Because doubled-grid runs returned not converged ([n = 12 shifts −25.4% (82.9 to 61.8 kHz, rms 0.0037) and n = 16 shifts −1.7% (70.6 to 69.4 kHz, rms 0.0017), with both flipping localization from edge to axis (psi_N = 0.01) in 3.34 node-h]{.claim}[C-330](/Blog/tokamak-toolkit/claims.qmd#c-330){.cid .st-measured}, [2,160 s^−1^ over 2,100 healthy steps (t = 22 to 2071, 1.08 decades growth, R^2^ = 0.9988 on [1600, 2071], 3.75 node-h), −60.2% below 80 x 128 (5,419 s^−1^) and still slowly settling]{.claim}[C-331](/Blog/tokamak-toolkit/claims.qmd#c-331){.cid .st-preliminary})
+and cost roughly 850–960 core-h for one to two modes — exceeding the pre-registered 500
+core-h/state surrogate gate — Owner Gate C closes JOREK coupling at **L1 offline stability
+auditing** (`tkit.physics.jorek_stability` and `tkit jorek-check`) and does not pursue an
+L3 JOREK-trained surrogate inside `lax.scan`.
 
 ### OQ-52 · Scoped certification and bounded project acceptance {#oq-52}
 

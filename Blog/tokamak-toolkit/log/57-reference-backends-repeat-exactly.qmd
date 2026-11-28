@@ -11,18 +11,18 @@ milestone: M4
 [measurement]{.chip .measured} Entry 57 · milestone M4
 :::
 
-A bounded diagnostic evaluated each selected local state twice in each solver
-backend, with unchanged inputs and a fresh process for every call. Every backend
-reproduced its own signed species energy flux exactly. The earlier differences
-between backends persisted, including the largest discrepancy in a control state.
+Each reference backend exactly repeats its own fluxes, but the two backends still
+disagree. The bounded diagnostic evaluated each selected local state twice per backend,
+using unchanged inputs and a fresh process for every call. The earlier differences
+persisted, including the largest discrepancy at a control state.
 
 | evidence | result |
 |---|---|
 | saved-output repeatability audit | [521 saved-output checks pass; every within-backend fresh-process repeat is exactly equal and agrees with its consumed output, while all four cross-backend discrepancies persist; native accounting completes within the reviewed bound and the offline archive copy matches its checksum]{.claim}[C-201](/Blog/tokamak-toolkit/claims.qmd#c-201){.cid .st-measured} |
 | reference physics and coupled acceptance | remain unresolved |
 
-This narrows the numerical investigation. The discrepancy is reproducible, so
-another identical collection would supply little new evidence. It still does
+The disagreement is reproducible rather than a difference between repeated calls.
+Another identical collection would therefore supply little new evidence. It still does
 not identify whether the difference comes from build arithmetic, internal inputs
 or eigenvalue search behavior. Numerical refinement and implementation comparison
 are needed before choosing a replacement reference.
@@ -34,8 +34,9 @@ and retained. This new successful diagnostic is also consumed and will not be
 submitted again.
 
 The literature-based signed reference specification stays conditional. Exact
-repeatability is distinct from numerical convergence, physical validity and the
-temperature acceptance gate. The current surrogate and guard remain selected,
+repeatability means the same calculation gives the same answer. It does not show that
+refinement leaves the answer unchanged, that the physics is valid, or that the coupled
+temperature criterion passes. The current surrogate and guard remain selected,
 and the uncovered-face ceiling stays open.
 
 **What's next.** Review numerical refinement and a conservative stable energy

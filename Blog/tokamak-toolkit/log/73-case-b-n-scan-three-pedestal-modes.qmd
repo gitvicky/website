@@ -11,13 +11,14 @@ milestone: JOREK (alongside M4)
 [measurement]{.chip .measured} Entry 73 · milestone JOREK (alongside M4)
 :::
 
-The first case (b) job ([entry 72](72-case-b-n-scan-first-job.qmd)) ended before most modes had
-grown far enough to measure. The second job continued every toroidal mode number n from its
-own last saved time slice, with unchanged inputs. The rule for fitting the growth rate γ was
-fixed before this job's data were analysed: fit ½ ln E from 4 to 10 decades above the run's
-minimum energy, require the two halves of the window and the magnetic and kinetic energies
-to give the same γ (the agreement test used for case (a)), and read the location from the
-flow perturbation.
+We continued the [JOREK](../glossary.qmd) stability calculation for case (b), the ITER
+hybrid state imported from TORAX. The first job ([entry 72](72-case-b-n-scan-first-job.qmd))
+ended before most perturbations had grown enough to measure. Each toroidal mode number n
+counts repetitions around the torus. The second job restarted each mode from its own saved
+state, with unchanged inputs. We fixed the growth-rate fit before analysing this job: fit ½ ln E, where E is perturbation energy, from 4 to 10 decades above its minimum;
+require agreement between the two halves of the window and between magnetic and kinetic
+energies; then locate the mode from its flow perturbation. This retains case (a)'s
+agreement test.
 
 ## What happened
 
@@ -33,8 +34,7 @@ are unstable. They are weak: about 15 times slower than case (a)'s pedestal mode
 below the EPED-like threshold on the ratio of γ to the ion diamagnetic frequency
 ([γ/ω*ᵢ = 0.054 (n = 12), 0.036 (n = 16), 0.043 (n = 20), against the EPED-like threshold 0.25; ω*ᵢ is an estimate from the profiles, not a JOREK output]{.claim}[C-245](/Blog/tokamak-toolkit/claims.qmd#c-245){.cid .st-preliminary}). γ is not monotone in n.
 
-One point on process. The window rule was fixed in the plan before any data from this job
-were read. While the job was still running, we looked once at interim output with the old
+The analysis rule was fixed before this job's data were read. While the job was still running, we looked once at interim output with the old
 case (a) rule. The code for the new rule was then written by a session that had not seen
 the data.
 

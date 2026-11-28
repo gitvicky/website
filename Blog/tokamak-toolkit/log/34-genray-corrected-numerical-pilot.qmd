@@ -11,8 +11,9 @@ milestone: M3
 [measurement]{.chip .measured} Entry 34 · milestone M3
 :::
 
-We need freshly generated electron-cyclotron (EC) profiles to inspect the
-reference's heating and current conventions before coupling or training. The
+The corrected GENRAY pilot produced native electron-cyclotron (EC) heating and current
+profiles. We can now inspect their conventions before converting them for transport or
+using them as training labels. The
 [Primer](../primer.qmd) explains source coupling; terminology is in the
 [Glossary](../glossary.qmd).
 
@@ -25,8 +26,7 @@ We retained separate electron, ion and collisional heating channels and
 each signed current definition. Heating volume integrals and the toroidal
 current area integral agree with their matching stored totals to floating-point
 precision. Other current definitions retain their upstream totals separately.
-The single ray stops
-when its remaining power reaches the deck's cutoff. Input hashes are unchanged,
+The single ray stops when its remaining power reaches the cutoff specified in the input deck. Input hashes are unchanged,
 stderr is empty, and raw outputs, snapshots and accounting records have bound
 provenance.
 

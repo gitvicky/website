@@ -11,11 +11,11 @@ milestone: M1
 [new component]{.chip .built} Entry 1 · milestone M1
 :::
 
-We are building a tokamak plasma simulation in which slow physics modules can be replaced by
-neural networks. Each network sits behind a guard that checks whether the current plasma state
-is inside the conditions it was trained on, and switches to a physics model when it is not. The
-[primer](../primer.qmd) describes the setting. This entry covers the nonlinear solver used
-inside each time step.
+We added a Newton-Raphson solver to handle the nonlinear equations inside each simulation
+time step. The challenge is feedback: temperatures determine heat fluxes, which in turn change
+the temperatures. The [primer](../primer.qmd) explains the wider simulation, where neural
+networks can replace slow physics modules. A guard checks each network's training domain
+and switches to a physics model outside it.
 
 ## The problem
 
@@ -40,7 +40,8 @@ computes the Picard update and keeps whichever of the two has the smaller residu
 solver therefore does no worse than Picard on any iteration, and Picard remains available as
 the fallback the owner asked for.
 
-The Jacobian is computed by automatic differentiation, not by hand.
+The Jacobian—the derivatives of the equations with respect to the unknown profiles—is
+computed by automatic differentiation.
 
 | toy scenario | Picard | Newton |
 |---|---|---|

@@ -9,8 +9,8 @@ date-modified: '2026-10-28'
 
 What each category of test is there to prove, and which claims rest on it. The suite is run in
 full and again with every gated code disabled (`TKIT_TIER_A_ONLY=1`); at the last publish,
-1177 tests passed in the first mode and 1177 in the
-second, at commit `6a13bde`. Tests that need an optional code (TORAX, FreeGSNKE,
+1235 tests passed in the first mode and 1235 in the
+second, at commit `42db6bc`. Tests that need an optional code (TORAX, FreeGSNKE,
 ASCOT5, Aurora) or a downloaded file skip cleanly when it is absent.
 
 The code now has a private hosted repository and the continuous-integration workflow runs on
@@ -18,6 +18,11 @@ every change ([OQ-3](/Blog/tokamak-toolkit/decisions.qmd#oq-3)). Until it has pa
 not from CI.
 
 ## Categories
+
+Read a passing test as evidence for its stated assertion and execution environment.
+A skipped optional-backend test supplies no result for that backend. The categories below
+complement one another: an interface test, a balance identity and a reference comparison
+cannot substitute for each other.
 
 | category | proves | examples | claims |
 |---|---|---|---|
@@ -42,7 +47,8 @@ pins (timings, study results) are `measured`, and say which run produced them.
 - The IMAS round trip is self-consistent by construction and missed [K-007](/Blog/tokamak-toolkit/ceilings.qmd#k-007); see
   [IMAS adapters](imas-adapters.qmd#post-mortem-export); it is now fixed and covered by
   tests that compare against the source codes' own values.
-- No physicist has reviewed the physics tests yet (M1 gate).
+- The [M1 physicist review](../milestones/M1.qmd) covers its recorded benchmark claims.
+  It is not a blanket review of every later test or model.
 
 ## Changelog
 

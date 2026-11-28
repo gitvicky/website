@@ -11,16 +11,17 @@ milestone: M4
 [new component]{.chip .built} Entry 50 · milestone M4
 :::
 
-The saved trapped gyro-Landau fluid (TGLF) reference cannot establish acceptance
-for the retained MAST Upgrade candidate. It rejects a face the candidate serves.
-Its saved profiles and final mask contain no raw coefficient or rejection-reason
-evidence that identifies the cause.
+A diagnostic runner is ready to explain why the trapped gyro-Landau fluid (TGLF)
+reference rejects a radial cell face used by the MAST Upgrade (MAST-U) candidate.
+At that face the reference uses fallback transport, so it cannot establish candidate
+acceptance. The saved profiles and final selection mask do not identify the rejection
+cause: raw coefficients and rejection reasons were not retained.
 
-A separate diagnostic runner is now prepared. It preserves the existing scenario,
+The runner preserves the existing scenario,
 solver settings, guards and every face. After stepping, it records inputs, raw
 reference and fallback coefficients, generic guard features and masks at every
-accepted state. Its report reconstructs the guard exactly, retains overlapping
-reasons and identifies the investigated face explicitly.
+accepted state. The report reconstructs each guard decision from those records, retains all applicable
+rejection reasons and explicitly identifies the investigated face.
 
 | preparation evidence | result |
 |---|---|
@@ -29,8 +30,8 @@ reasons and identifies the investigated face explicitly.
 
 The smoke uses a training equilibrium and synthetic worker responses. It forbids
 the physical TGLF solver and produces no physics labels or acceptance metrics.
-The immutable source package binds original inputs, the consumed candidate,
-full resolved configuration and dependency versions/bytes. Historical missing
+The fixed execution package records the original inputs, candidate model, complete
+configuration, dependency versions and dependency file contents. Historical missing
 dependency bytes remain missing; this preparation does not supply retrospective
 evidence.
 

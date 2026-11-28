@@ -13,9 +13,37 @@ contract makes "was this answer inside the model's domain?" part of every model'
 
 ## State objects
 
+This page defines the core interfaces established for the toy loop. The
+[backends](backends.qmd) describe how TORAX and equilibrium codes map onto them; trained
+model feature conventions are documented under [surrogates](surrogates.qmd).
+
 All state is immutable JAX pytrees (Equinox modules). Updating means building a new object;
 nothing is mutated. That is what lets the whole simulation be compiled, vectorised over
 ensemble members or samples with `vmap`, and differentiated.
+
+The cell/face distinction determines array shapes: a profile is stored inside each radial
+cell, while a transport coefficient acts at the boundary between cells. `Fluxes` is the
+interface name for those coefficients; it does not store the heat flow itself.
+
+::: {.tk-mermaid tabindex="0" role="region" aria-label="Scrollable diagram"}
+
+```{mermaid}
+#| fig-cap: "Core model interface: profiles and geometry produce coefficients, sources and validity masks. The solver uses them to update the profiles."
+#| fig-alt: "Cell-centred profiles and equilibrium geometry feed transport and source models. Transport returns face coefficients and a face mask; sources return cell sources and a cell mask. Both feed the profile solver, and their masks enter the trace."
+%%{init: {"flowchart": {"useMaxWidth": false}}}%%
+flowchart TD
+  state["Profiles and equilibrium"] --> transport["Transport model"]
+  state --> source["Source model"]
+  transport --> faces["Face coefficients and validity mask"]
+  source --> cells["Cell sources and validity mask"]
+  faces --> solve["Implicit profile solve"]
+  cells --> solve
+  solve --> next["Updated profiles"]
+  faces --> trace["Recorded trace"]
+  cells --> trace
+```
+
+:::
 
 | object | fields (unit) | lives on |
 |---|---|---|
@@ -31,8 +59,9 @@ Face values of cell quantities are linear interpolation with constant extrapolat
 $V'$ on faces is forced to zero on the axis, which is what makes the axis a zero-flux boundary
 in the [transport solver](transport-solver.qmd).
 
-**The equilibrium is quasi-static**: recomputed once per time step from the profiles, not
-evolved.
+**The core equilibrium interface is quasi-static**: evaluated once per time step, rather
+than evolved as an additional state equation. An implementation can return prescribed
+geometry; this interface does not imply a live free-boundary solve in every scenario.
 
 ### Uncertainty travels with the data, deliberately
 
@@ -98,7 +127,9 @@ guard and future surrogates:
 Gradients are differences between neighbouring cell centres; zero on the axis face, and the
 last interior value repeated on the boundary face.
 
-**Known issue ([K-008](/Blog/tokamak-toolkit/ceilings.qmd#k-008)): this is not QLKNN's convention.** QLKNN, as TORAX feeds it, takes
+**Historical feature-convention issue ([K-008](/Blog/tokamak-toolkit/ceilings.qmd#k-008)).** The following records the early
+demonstration guard; trained transport interfaces are described on the
+[surrogates page](surrogates.qmd#in-the-loop). QLKNN, as TORAX feeds it, takes
 $R/L_u = -R_0\,(\partial u/\partial r_\text{mid})/u$, with $r_\text{mid}$ the midplane minor radius
 of each flux surface. The two agree only for circular geometry. On the ITER hybrid scenario
 they differ from [+19%]{.claim}[C-032](/Blog/tokamak-toolkit/claims.qmd#c-032){.cid .st-measured} in the core to about a third at the edge. No published
@@ -115,7 +146,8 @@ modelling choice; the owner has deferred it to M3, when the first trained surrog
 by fitted means and standard deviations; a mask applies softplus to chosen output columns so
 positivity is structural rather than learned. It returns the member mean and standard
 deviation, which is exactly what the guard consumes. It exists and is tested for shapes and
-spread (`tests/unit/test_ensemble.py`), but nothing has been trained yet: that is M3.
+spread (`tests/unit/test_ensemble.py`). This is the original generic ensemble component;
+the later [trained ensembles](surrogates.qmd) have their own architectures and evidence.
 
 ## Changelog
 

@@ -12,17 +12,15 @@ milestone: M4
 [measurement]{.chip .measured} [negative result]{.chip .negative} Entry 52 · milestone M4
 :::
 
-We reviewed the completed reference diagnostic without running another physics
-solver. Its raw negative heat diffusivities already explain why the guard uses
-fallback. The next question is whether their signs arise when heat flux is
-converted to diffusivity.
+The saved coefficients imply inward heat flux at the rejected MAST-U face. A read-only
+review found that conversion from flux to diffusivity does not reverse their signs.
+This narrows the diagnosis of the guard rejection without another physics-solver run.
 
 We reconstructed temperatures and geometry from the saved trajectory and inverted
-the recorded conversion. All negative channels have temperatures decreasing
-outward. The conversion's denominator correction changes none of their signs.
+the recorded conversion. In every channel with negative diffusivity, temperature decreases outward. The conversion's denominator correction changes none of their signs.
 The resulting fluxes are algebraically inferred values, not independently saved
-solver outputs. Their magnitudes are below the floor used by the offline flux
-accuracy gate, which supplies no guarantee in this region.
+solver outputs. Their magnitudes fall below the minimum flux used to score offline accuracy. Passing
+that accuracy test therefore provides no guarantee for these small fluxes.
 
 | evidence | result |
 |---|---|
@@ -30,12 +28,13 @@ accuracy gate, which supplies no guarantee in this region.
 | conversion and software checks | [33 focused checks pass in each mode, including 14 new sign/units/history tests; all 80 native heat-converter round trips meet the mixed 1e-12 parity criterion (maximum absolute difference 8.88e-16 m²/s), 32 numerical source files match the diagnostic bindings, and all 78 source modules pass typing]{.claim}[C-196](/Blog/tokamak-toolkit/claims.qmd#c-196){.cid .st-tested} |
 | formal candidate temperature comparison | remains not evaluable |
 
-The guard checks raw transport before the diffusivity floor is applied. Moving
+The guard checks raw transport coefficients before a lower bound is applied to diffusivity. Moving
 clipping before that check would change the reference model. The current
 nonnegative surrogate heat outputs also cannot reproduce inward heat flux.
 Neither observation establishes a physically justified replacement closure.
 
-The installed in-memory solver wrapper does not expose mode spectra. Another
+The installed in-memory solver wrapper does not expose the contributions from individual
+modes and wavenumbers. Another
 unchanged trajectory replay would therefore leave the mode evidence missing.
 A richer local-state diagnostic is proposed; its output route and compute
 request remain to be prepared and reviewed. No new solver, training or cluster

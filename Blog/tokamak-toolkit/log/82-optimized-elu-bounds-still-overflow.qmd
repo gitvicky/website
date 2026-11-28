@@ -16,9 +16,10 @@ The transport output proof remains open. A small follow-up to the direct-ELU
 pilot narrowed its intervals, but they are still too wide to
 convert from signed-log training units to finite physical flux bounds.
 
-The previous pilot used a fixed lower tangent for each ELU activation. The
+The previous pilot used a fixed lower tangent for each exponential linear unit (ELU)
+activation, a nonlinear function inside the network. The
 new version optimizes the tangent's slope and includes the limiting constant
-lower bound. It keeps the endpoint secant above the activation and intersects
+lower bound as another choice. It keeps the line joining the interval endpoints above the activation and intersects
 the optimized result with the original bounds. The model and its input box
 stay fixed.
 
@@ -44,9 +45,11 @@ validation, with no fresh full-suite claim.
 
 The other 38 members were not attempted. V5 and the physical-bound ceiling remain
 open; the guards receive no new output domain. Transport robustness still needs
-a certified physical range. EC robustness and preparation of the EC reference
+a certified physical range. Electron-cyclotron (EC) robustness and preparation of the EC reference
 comparison can proceed independently. The limited MAST-U reference scope remains
 as recorded by the owner.
+
+Technical details → [optimized ELU bounds](../technical/verification.qmd#optimized-direct-elu).
 
 ::: {.entry-links}
 **Technical details →** [Verification › optimized direct elu](/Blog/tokamak-toolkit/technical/verification.qmd#optimized-direct-elu)  

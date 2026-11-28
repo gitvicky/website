@@ -13,11 +13,11 @@ milestone: M3
 
 We need to read electron-cyclotron (EC) heating and driven current before coupling
 them to transport. The [Primer](../primer.qmd) explains this source coupling;
-terminology is in the [Glossary](../glossary.qmd). The selected reference writes
-profiles with different averages in centimetre–gram–second (CGS) units. Their
+terminology is in the [Glossary](../glossary.qmd). GENRAY, the selected reference, writes profiles with different averaging conventions in
+centimetre–gram–second (CGS) units. Their
 units, radial coordinate and physical meaning must be explicit.
 
-We added a host-side reader that preserves those distinctions. It converts units to SI,
+We added a reader outside the compiled transport loop that preserves those distinctions. It converts units to SI,
 retains the native bins and reduced-boundary flag, and hashes the exact bytes
 read. Missing channels, ambiguous units, invalid grids and missing or nonfinite
 values fail explicitly. Current signs are preserved.
@@ -35,6 +35,22 @@ The transport solver expects the surface average of current dotted with magnetic
 field for its EC current source. The reference's current-density profiles need
 an explicit field/sign and geometry conversion before coupling. Its native bins
 also need mapping to the transport grid. Neither conversion is inferred here.
+
+::: {.tk-mermaid tabindex="0" role="region" aria-label="Scrollable diagram"}
+
+```{mermaid}
+#| fig-cap: "Conceptual EC data boundary. Reading and accounting checks precede the still-pending transport conversion."
+#| fig-alt: "GENRAY native output is validated and converted to SI while retaining native bins and signed channels. Integral diagnostics are available. Current-definition conversion and radial remapping for TORAX remain future work."
+%%{init: {"flowchart": {"useMaxWidth": false}}}%%
+flowchart TD
+    N["GENRAY native output"] --> V["Validate units, channels and grid"]
+    V --> S["SI profiles with native bins and signs"]
+    S --> D["Compare integrals with stored totals"]
+    S -. "not yet implemented" .-> C["Current convention and radial conversion"]
+    C -.-> T["TORAX source inputs"]
+```
+
+:::
 
 Two upstream ITER regression decks are prepared for the owner's baseline choice.
 At this reader checkpoint, no reference execution, EC labels or training are claimed. The independent ITER

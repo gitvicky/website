@@ -22,9 +22,10 @@ Every original case and member remains in the design. The transition widths and
 radial coefficient smoothing stay fixed across this comparison. The completed
 sentinels were re-audited alongside the remaining fresh trajectories.
 
-Each case has three adaptive maximum-step settings. Both adjacent comparisons
+Each case runs with three caps on the adaptive time step. The solver may use smaller
+steps, but cannot exceed the chosen cap. Both adjacent comparisons
 must pass for fusion power, stored thermal energy, and axis electron and ion
-temperature. A finer-cap result supplies each relative-error denominator.
+temperature. Each relative difference uses the result with the finer cap as its denominator.
 [the largest changes are 0.219% for coarse-to-middle and 0.0423% for middle-to-fine, both below the 1% acceptance limit]{.claim}[C-306](/Blog/tokamak-toolkit/claims.qmd#c-306){.cid .st-measured}. No case is discarded to obtain the pass.
 
 ![Every case lies below the dashed acceptance limit for both adjacent maximum-step comparisons. Each marker is the largest change across the four quantities of interest; the vertical axis is logarithmic. [the largest changes are 0.219% for coarse-to-middle and 0.0423% for middle-to-fine, both below the 1% acceptance limit]{.claim}[C-306](/Blog/tokamak-toolkit/claims.qmd#c-306){.cid .st-measured}.](../figures/m5_convergence.svg)
@@ -52,10 +53,9 @@ proposals rather than hiding them: [372,141 accepted proposals and 2,659 rejecte
 
 The audit is separate from the integration's acceptance decision. Source and
 input hashes, scheduler completion and both adjacent comparisons are required
-for the combined pass. Successful process exit alone never supplies convergence.
+for the combined pass. Successful process exit alone does not establish convergence.
 
-This is a substantial change from the earlier unresolved numerical baseline.
-It is also a precisely scoped result: the successful continuous closure differs
+The earlier numerical baseline remained unresolved. This pass has a specific scope: the successful continuous closure differs
 from the earlier hard-switch closure. These adaptive-cap comparisons establish
 neither a fixed-step convergence order nor experimental physical validity.
 Smoothing-width robustness and a direct particle-flux formulation remain separate

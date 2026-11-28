@@ -11,8 +11,8 @@ milestone: M3
 [new component]{.chip .built} Entry 29 · milestone M3
 :::
 
-We need a pedestal boundary that can run inside the differentiable transport
-loop. The [Primer](../primer.qmd) explains why the boundary and core evolve
+We ported the selected ITER pedestal network to JAX so it can supply an edge boundary
+inside the differentiable transport loop. The [Primer](../primer.qmd) explains why the boundary and core evolve
 together; terminology is in the [Glossary](../glossary.qmd).
 
 The owner has selected an electron-cyclotron (EC) heating and current-drive reference and a pretrained
@@ -23,8 +23,8 @@ ion-cyclotron work is deferred too.
 We ported the selected pedestal model to JAX. Its loader checks the exact
 checkpoint digest and reads numeric data without executing Julia objects. Loaded
 inference uses JAX only. The port preserves the model's preprocessing, neural layers,
-power-law correction and pressure/width outputs. All pedestal solutions remain available;
-no boundary branch is selected implicitly.
+power-law correction and pressure/width outputs. All predicted pedestal solutions remain available. The port does not silently choose
+which solution becomes the transport boundary.
 
 The port reproduces the pinned upstream regression values: [12 upstream scalar regression values agree within relative tolerance 1e-12]{.claim}[C-149](/Blog/tokamak-toolkit/claims.qmd#c-149){.cid .st-measured}.
 Focused domain, solution-selection, compilation, batch and derivative checks pass in
@@ -36,6 +36,21 @@ no independent physicist review of the coupled boundary.
 This is a numerical port of a trained model. It does not establish agreement with full
 EPED or with a coupled physical trajectory. The selected single network provides no
 ensemble spread, so no uncertainty estimate is inferred from it.
+
+::: {.tk-mermaid tabindex="0" role="region" aria-label="Scrollable diagram"}
+
+```{mermaid}
+#| fig-cap: "Conceptual pedestal-port boundary. Numerical parity is checked; the transport-boundary prescription remains open."
+#| fig-alt: "A verified checkpoint is read as numeric data. JAX reproduces preprocessing and inference to return pressure and width for all solutions. Choosing and converting one solution for TORAX remains pending."
+%%{init: {"flowchart": {"useMaxWidth": false}}}%%
+flowchart TD
+    W["Pinned checkpoint and digest check"] --> J["JAX preprocessing and inference"]
+    J --> O["Pressure and width for all solutions"]
+    O --> P["Compare with upstream regression values"]
+    O -. "pending conventions" .-> B["Choose solution and convert to TORAX boundary"]
+```
+
+:::
 
 Coupled ITER integration still needs the pedestal solution, supplied density and
 composition, temperature partition, and conversion from the model's poloidal-flux width

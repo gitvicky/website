@@ -12,6 +12,12 @@ external code; they also serve as the fallbacks in toy runs. None of them is a p
 about a real plasma. The one model meant for real scenarios, the Gaussian RF source, is at the
 end.
 
+Read the equations as test models with explicit assumptions. Circular geometry defines the
+grid factors, the critical-gradient model supplies diffusivities, and Gaussian sources
+supply volume-normalised heating or particles. Together they exercise the
+[transport solver](transport-solver.qmd). Real-code interfaces are documented under
+[backends](backends.qmd).
+
 ## Circular equilibrium
 
 Large-aspect-ratio circular flux surfaces with a prescribed parabolic safety factor, independent
@@ -54,8 +60,8 @@ TORAX's sawtooth model where the scenario enables one (neither ITER hybrid scena
 
 ## Gaussian RF heating {#gaussian-rf}
 
-M1 asks for an analytic Gaussian radio-frequency deposition model. It will be the trusted
-fallback for an RF-deposition surrogate at M3, so it is a named model rather than a one-off
+M1 introduced an analytic Gaussian radio-frequency deposition model as a declared
+fallback for later RF-deposition surrogates, so it is a named model rather than a one-off
 config. TORAX already has one (its electron-cyclotron source: a Gaussian in $\rho$ of chosen
 centre and width, normalised to the requested power, all to electrons, with optional co-located
 current drive), so the Tokamak Toolkit's model is a typed wrapper over it, not a second implementation:

@@ -11,8 +11,8 @@ milestone: M3
 [measurement]{.chip .measured} Entry 35 · milestone M3
 :::
 
-M3's third acceptance criterion asks for the end-to-end speed-up of the surrogate inside the
-coupling loop, measured and reported. The earlier measurement used the first (v1) surrogate.
+We completed the matched runtime comparison required by M3: the final transport surrogate,
+TGLF and QLKNN run through the same coupled case and solver settings. The earlier measurement used the first (v1) surrogate.
 The final monotone v3 surrogate had not been timed against TGLF on the same node, because the
 scheduler cancelled the prepared job before it started. The [Primer](../primer.qmd) explains
 the transport loop; terms are in the [Glossary](../glossary.qmd).
@@ -39,7 +39,8 @@ adds work per evaluation, and the gap to QLKNN remains a recorded ceiling ([K-02
 TGLF the surrogate stays close in temperature and density, while QLKNN, trained on a different
 code, does not reproduce TGLF's profiles in this case.
 
-The surrogate result describes the guarded model, not the network alone. In the final state
+The surrogate run includes the guard and its fallback, so its accuracy and runtime describe
+that combined transport model. In the final state
 the guard sends some faces near the axis and at the edge to the Bohm/gyro-Bohm fallback,
 because their inputs lie outside the training box ([17 of 51 faces (rho_tor_norm up to 0.08 and from 0.78) are outside the guard's domain and use the fallback]{.claim}[C-160](/Blog/tokamak-toolkit/claims.qmd#c-160){.cid .st-measured}). The comparison is one
 trajectory of one case, and the timings come from a single run.

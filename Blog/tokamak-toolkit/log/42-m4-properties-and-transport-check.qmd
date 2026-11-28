@@ -13,18 +13,19 @@ milestone: M4
 [measurement]{.chip .measured} [decision]{.chip .decision} [negative result]{.chip .negative} Entry 42 · milestone M4
 :::
 
-M4 asks three different questions: what the networks can be proved to do throughout an
-input box, whether calibrated intervals cover held-out reference outputs, and how closely
-the coupled simulation follows the physics code. The owner has chosen the properties and
-tolerances. This continuation writes those contracts and checks the existing transport runs.
+The first M4 coupled transport comparison passes for ITER and fails for MAST-U at the
+owner's chosen limits. M4 also asks whether network properties hold throughout specified
+input ranges and whether calibrated uncertainty intervals cover held-out reference outputs.
+This step records those requirements and checks the existing transport runs.
 
 **Making proofs reproducible.** The owner approved storing the selected models and explicit
-input boxes with the code, so CI can access them. A hash manifest checks the stored files;
+input boxes with the code, so continuous integration (CI) can access them. A hash manifest checks the stored files;
 it is not a proof certificate. The owner also approved auto_LiRPA, the bounding engine, with
 input-box splitting. The full alpha,beta-CROWN package remains a fallback if needed.
 
-**Copies for the verifier.** The new PyTorch exporters reproduce preprocessing, each member
-network and the physical output transforms. Two averaging details matter: transport averages
+**Copies for the verifier.** The bounding engine uses PyTorch, while the simulation uses
+JAX. The exporters reproduce preprocessing, each ensemble member and the output transforms
+in PyTorch so the verifier can assess the model used by the simulation. Two averaging details matter: transport averages
 in signed-log space before mapping back to flux; EC averages raw outputs before applying its
 physical clamps. Strict relative-only comparison exposed rounding near zero, also present
 between eager and compiled JAX. The owner approved an explicit mixed floating-point
@@ -37,7 +38,8 @@ their statements have been proved.
 
 **The coupled transport check.** The saved matched runs provide a result without a new
 compute job. Temperatures live at cell centres; the guard says which faces the surrogate
-serves. Both profiles are interpolated onto those same served faces before comparing them.
+serves. Both temperature profiles are interpolated onto those same faces before comparison.
+A "served" face is one where the guard selects the surrogate.
 The full-profile errors and a conservative cell restriction are also retained.
 
 | machine | served-face comparison with TGLF | result |
@@ -46,8 +48,8 @@ The full-profile errors and a conservative cell restriction are also retained.
 | MAST-U | [served-face T_e 35.33%, T_i 49.15%, both failing 15%; whole profile 41.51/62.39%; cells with both adjacent faces served give 11.86/23.24%, still failing T_i; 13 of 26 final-state faces served]{.claim}[C-179](/Blog/tokamak-toolkit/claims.qmd#c-179){.cid .st-measured} | fails the chosen limit |
 
 The MAST-U result becomes ceiling [K-030](/Blog/tokamak-toolkit/ceilings.qmd#k-030). Selecting only cells with two served adjacent faces
-still leaves ion temperature outside the limit. The final-state mask does not count every
-fallback call during the run. No tolerance was changed.
+still leaves ion temperature outside the limit. This mask records selection at the final state; it does not count every fallback call
+during the run. No tolerance was changed.
 
 The owner prioritized MAST-U remediation before further proofs and calibration. The failed
 accuracy criterion remains explicit, with its tolerance unchanged. The

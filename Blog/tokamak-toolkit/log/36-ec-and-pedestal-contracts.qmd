@@ -14,16 +14,17 @@ milestone: M3
 
 Two surrogates remain for M3: electron-cyclotron (EC) heating and current drive, learned from
 the GENRAY ray-tracing code, and the ITER pedestal, taken from a pretrained EPED neural network
-(EPEDNN). Both had been selected ([OQ-21](/Blog/tokamak-toolkit/decisions.qmd#oq-21)), but not how their outputs become TORAX inputs. The
-[Primer](../primer.qmd) explains sources and the pedestal; terms are in the
+(EPEDNN). [OQ-21](/Blog/tokamak-toolkit/decisions.qmd#oq-21) selected both references. The remaining decision was how to convert each reference's
+outputs into TORAX inputs. The [Primer](../primer.qmd) explains sources and the pedestal; terms are in the
 [Glossary](../glossary.qmd).
 
-We wrote one recommendation per open convention, and the owner accepted all of them as written.
+The owner accepted the proposed conversions and fallback rules for both interfaces.
 
 **EC labels.** The current-drive calculation stays the one in the upstream ITER deck (an
 adjoint method). A second method with momentum conservation is run on a few cases as a check
 only. Electron heating keeps GENRAY's two channels, wave-particle and collisional, separately.
-The current label is GENRAY's flux-surface average of $j \cdot B$ divided by $B_0$. We read
+The current label is GENRAY's flux-surface average of $j \cdot B$ divided by $B_0$, where
+$j$ is current density and $B$ is magnetic field. We read
 the GENRAY source to find which $B_0$ this is: the vacuum toroidal field at the geometric
 centre stored in the equilibrium file, which is also TORAX's definition. TORAX's input is the
 same average without the division, so the coupling multiplies by TORAX's own $B_0$. Current is
@@ -43,6 +44,23 @@ the half-width in poloidal flux; the upstream source documents the width as a ha
 equilibrium maps that point to TORAX's toroidal-flux coordinate. Where the network's inputs
 leave its training box, or an output is not finite, the prescribed pedestal is used instead.
 MAST-U keeps its prescribed pedestal.
+
+::: {.tk-mermaid tabindex="0" role="region" aria-label="Scrollable diagram"}
+
+```{mermaid}
+#| fig-cap: "Conceptual conversion contracts. EC profiles and pedestal outputs enter TORAX through separate interfaces."
+#| fig-alt: "EC heating and signed current are converted using the agreed field convention and conservative radial remap. EPEDNN pressure and width are converted after solution selection using density, composition and equilibrium. Invalid pedestal inputs or outputs use the prescribed fallback."
+%%{init: {"flowchart": {"useMaxWidth": false}}}%%
+flowchart TD
+    E["GENRAY heating and signed current"] --> C["Field convention and conservative remap"]
+    C --> S["TORAX heating and current sources"]
+    P["EPEDNN pressure and half-width"] --> B["Select solution; convert temperature and radius"]
+    B --> G{"Pedestal validity checks pass?"}
+    G -- "yes" --> T["Converted ITER pedestal"]
+    G -- "no" --> F["Prescribed pedestal fallback"]
+```
+
+:::
 
 The pedestal conversion is now code: pure JAX, compiled and differentiable, with the fallback
 selected per call. On the upstream ITER example it gives [pedestal pressure 0.0772 MPa, T_ped 3.59 keV at n_e,ped 7e19 m^-3, top at psi_norm 0.935]{.claim}[C-162](/Blog/tokamak-toolkit/claims.qmd#c-162){.cid .st-measured}. The checks are

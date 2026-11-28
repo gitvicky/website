@@ -9,4 +9,14 @@ is true, why, and a link to the log entry that found it. The claim concerned is 
 *retracted* or *superseded* in the [claims register](claims.qmd), and the affected page gets a
 note at the top pointing here. Typos and wording are fixed without an erratum.
 
-*No errata yet.*
+An unsuccessful experiment is not itself an erratum. Failed or incomplete checks stay in
+the dated log and claims register. A later result applies to its own stated method and scope.
+
+## 11 Nov 2026: IMAS geometric-factor notation {#gm3-notation}
+
+The [technical notation table](technical/index.qmd#notation) described $G$ as IMAS `gm3`
+multiplied by the squared boundary toroidal-flux radius. The correct conversion is
+$G = \texttt{gm3}/\rho_{t,b}^2$, as already stated in the
+[adapter mapping](technical/imas-adapters.qmd). The import implementation uses division;
+the export uses the inverse conversion. This correction changes the notation table, not
+the conversion code or recorded numerical results.

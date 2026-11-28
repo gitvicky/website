@@ -12,16 +12,17 @@ milestone: JOREK (alongside M4)
 [decision]{.chip .decision} [new component]{.chip .built} Entry 63 · milestone JOREK (alongside M4)
 :::
 
-JOREK is a nonlinear extended magnetohydrodynamics (MHD) code for edge-localised modes
-(ELMs), disruptions and tearing modes in realistic X-point geometry. The toolkit's
-transport loop has no MHD stability model: its pedestal is prescribed or predicted by
-EPEDNN, and the sawtooth model is a reduced trigger. JOREK has been open source since
-this year, so it can be used as an independent open (Tier A) reference for those parts.
+We built JOREK as an external reference for stability questions that the transport
+loop does not resolve. JOREK is a nonlinear extended magnetohydrodynamics (MHD) code for
+edge-localised modes (ELMs), disruptions and tearing modes in X-point geometry. The
+toolkit instead prescribes the pedestal or predicts it with EPEDNN, and uses a reduced
+sawtooth trigger. JOREK's open-source release this year makes it available as a Tier A
+reference for those models.
 
 The owner chose the scope ([OQ-37](/Blog/tokamak-toolkit/decisions.qmd#oq-37)). JOREK is an external reference code. It runs
 outside the JAX loop, never inside compiled code, and is never a runtime dependency of
-a surrogate. The first use is linear pedestal-stability scans over toroidal mode
-number on the ITER hybrid case, then an internal-kink check for the sawtooth model,
+a surrogate. The first use is linear pedestal-stability scans over toroidal mode number, which
+labels variation around the torus, on the ITER hybrid case, then an internal-kink check for the sawtooth model,
 then MAST-U. Nonlinear ELM runs are later reference runs only. Disruption studies are
 outside the brief.
 
@@ -35,8 +36,23 @@ in the current code, and fixing it would mean changing physics inputs.
 
 A single one-hour CPU job then repeated the regression cases on the compute nodes and
 measured the cost of an implicit time step on the MAST-U X-point grid
-([all three regression cases pass on a 256-core AMD node; one implicit step on the MAST-U X-point grid (8050 elements, toroidal modes n = 0 and 1) takes 5.8 s at 2 ranks x 16 threads, 6.7 s at 4 x 32 and 8.1 s at 2 x 64; the whole job used 22.4 core-hours]{.claim}[C-211](/Blog/tokamak-toolkit/claims.qmd#c-211){.cid .st-measured}). That cost sets the size of the compute request for the
-stability scans.
+([all three regression cases pass on a 256-core AMD node; one implicit step on the MAST-U X-point grid (8050 elements, toroidal modes n = 0 and 1) takes 5.8 s at 2 ranks x 16 threads, 6.7 s at 4 x 32 and 8.1 s at 2 x 64; the whole job used 22.4 core-hours]{.claim}[C-211](/Blog/tokamak-toolkit/claims.qmd#c-211){.cid .st-measured}). That measured cost determines the resources requested for the stability scans.
+
+::: {.tk-mermaid tabindex="0" role="region" aria-label="Scrollable diagram"}
+
+```{mermaid}
+#| fig-cap: "JOREK is an offline reference branch, separate from the evolving transport loop."
+#| fig-alt: "A saved toolkit equilibrium and plasma profiles become explicit JOREK inputs. JOREK solves the equilibrium, which must be checked before stability scans can assess the toolkit's reduced models."
+%%{init: {"flowchart": {"useMaxWidth": false}}}%%
+flowchart TD
+  State["Saved equilibrium and profiles"] --> Inputs["Explicit JOREK inputs"]
+  Inputs --> Equilibrium["JOREK equilibrium solve"]
+  Equilibrium --> Check["Check equilibrium agreement"]
+  Check --> Scan["Offline stability scans"]
+  Scan --> Evidence["Evidence for reduced models"]
+```
+
+:::
 
 Where this stands: build and regression checks done; physics settings for the first
 stability runs await the owner ([OQ-39](/Blog/tokamak-toolkit/decisions.qmd#oq-39)).

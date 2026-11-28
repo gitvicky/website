@@ -18,14 +18,15 @@ before their time-step comparison could support uncertainty analysis. The
 guard and a physics fallback.
 
 Earlier trajectories could finish with finite outputs and a zero solver flag
-while retaining substantial physical residuals. Continuing the same iteration,
+while retaining substantial physical residuals: mismatches in the discrete transport
+equations. Continuing the same iteration,
 adding damping and learning a damping choice did not establish a remedy. A
 discrete operator audit also found that stabilization changed the equation being
-iterated. A small linearized update was insufficient evidence of a physical root.
+iterated. A small linearized update did not establish that those equations were satisfied.
 
 We changed the experimental integration in three places. A strict Newton solve
-uses the unstabilized native residual and retains the previous iterate if its
-line search fails. A continuous transition blends the admissible surrogate with
+tests the original transport equation, without the added stabilization terms, and
+keeps the previous iterate if its line search finds no acceptable update. A continuous transition blends the admissible surrogate with
 fallback near guard boundaries and smooths the particle diffusion/convection
 switch. An invalid proposed time step restores the complete previous state and
 auxiliary data before trying a smaller step ([the new research baseline uses a continuous guarded closure, Newton trials accepted only after residual decrease, and adaptive rollback of the complete state and auxiliary data]{.claim}[C-304](/Blog/tokamak-toolkit/claims.qmd#c-304){.cid .st-measured}).
@@ -36,7 +37,24 @@ converged, and the historical failed runs stay failed. Existing production
 defaults are unchanged; the validated acceptance protocol is carried by frozen
 research adapters.
 
-The final adapters check channelwise physical residuals, the exact native
+::: {.tk-mermaid tabindex="0" role="region" aria-label="Scrollable diagram"}
+
+```{mermaid}
+#| fig-cap: "A trial advances the trajectory only after the physical checks pass; a rejected time step restores all saved state."
+#| fig-alt: "A saved accepted state starts a trial solve using continuous transport. Passing physical checks accepts the new state. A failed proposed time step restores profiles and auxiliary data, reduces the step, and retries."
+%%{init: {"flowchart": {"useMaxWidth": false}}}%%
+flowchart TD
+    A["Saved accepted state"] --> B["Trial solve with continuous transport"]
+    B --> C{"Physical acceptance checks pass?"}
+    C -->|Yes| D["Accept new state"]
+    C -->|No| E["Restore profiles and auxiliary data"]
+    E --> F["Reduce proposed time step"]
+    F --> B
+```
+
+:::
+
+The final adapters check each channel's physical residual, the exact native
 residual, global balances, positivity and finiteness before accepting a step.
 An explicit crash stops this study. The residual gates pass across the complete
 ensemble ([maximum accepted physical-channel L1 is 1.76 × 10^−9^ against a 10^−8^ gate, and native mean L1 is 1.01 × 10^−14^ against 10^−10^; no crash occurs]{.claim}[C-307](/Blog/tokamak-toolkit/claims.qmd#c-307){.cid .st-measured}). Failed trials remain visible:
@@ -50,7 +68,7 @@ additionally checked in the source and synthetic controls.
 
 The accompanying [full-ensemble result](98-full-iter-ensemble-passes-convergence.qmd)
 reports both adjacent maximum-step comparisons. M5 now has a passing numerical
-baseline for this closure. Physical-model review and any later uncertainty study
+baseline for this transport closure, the rule that supplies fluxes from the plasma state. Physical-model review and any later uncertainty study
 remain separate work.
 
 Technical details → [continuous closure](../technical/solver-learning.qmd#continuous-closure)

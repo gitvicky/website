@@ -12,11 +12,13 @@ milestone: M4
 [measurement]{.chip .measured} [enforced rule]{.chip .hardened} Entry 44 · milestone M4
 :::
 
-We completed the owner-approved feedback label collection for MAST-U remediation.
-The collection uses training equilibria and excludes both test equilibria. The
-surrogate, guard and closed-loop acceptance limit remain unchanged.
+We collected new reference labels at MAST-U states reached by the surrogate-driven loop.
+The owner approved this collection to address the failed temperature comparison. It uses
+training equilibria and excludes both test equilibria; the surrogate, guard and acceptance
+limit remain unchanged.
 
-We reviewed the finished local artifacts before considering training. The review
+Before training, we checked that the saved labels matched the requested cases and could
+be traced back to their inputs. The review
 checks the allocation against the approved resource and time limits, verifies
 checksums and provenance, and compares every label input row with its selected
 case and source trajectory. It also checks the case budget, unique coordinates,
@@ -29,8 +31,8 @@ labels: [eight local checks pass for approved allocation/time, hashes and lineag
 | artifact synchronization | awaiting explicit approval |
 | training and coupled revalidation | pending |
 
-The new evidence establishes that the collected labels retain their full solver
-inputs and their source lineage. It does not establish held-out model accuracy or
+These checks establish data integrity: each label retains its full solver inputs and
+a record of the trajectory that supplied them. It does not establish held-out model accuracy or
 an improved temperature trajectory. The existing failed MAST-U acceptance result
 remains open ([K-030](/Blog/tokamak-toolkit/ceilings.qmd#k-030)).
 

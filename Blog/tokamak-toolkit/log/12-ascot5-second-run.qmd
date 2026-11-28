@@ -21,8 +21,9 @@ sample at a tolerance ten times tighter as the check.
 
 ## What happened
 
-The tolerance check worked. The production run did not. ASCOT5 stops any alpha that has used
-more than a set amount of computing time, as a guard against runaway markers. We set that limit
+The tighter-tolerance check completed, but a misconfigured time limit cut the production
+run short. ASCOT5 can stop a marker, a sampled alpha particle, after a computing-time limit
+to prevent a runaway calculation. We set that limit
 from the average cost per alpha in the first job. ASCOT5, however, advances alphas in batches
 and charges every alpha the time of its whole batch, so the limit stopped
 [2823 of 6400 markers, 18% of the birth power]{.claim}[C-057](/Blog/tokamak-toolkit/claims.qmd#c-057){.cid .st-measured}. The heating they had not yet delivered is missing from the profiles, so
@@ -45,8 +46,8 @@ the orbit tolerance, and the technical page now says so.
 | effect on TORAX after two seconds, heating held fixed | [+0.03% in stored energy (central T_e +0.5%, T_e and T_i profiles 0.6%)]{.claim}[C-060](/Blog/tokamak-toolkit/claims.qmd#c-060){.cid .st-reviewed} |
 | alphas stopped by the time limit in the discarded production run | [2823 of 6400 markers, 18% of the birth power]{.claim}[C-057](/Blog/tokamak-toolkit/claims.qmd#c-057){.cid .st-measured} |
 
-The total heating and its split between electrons and ions agree with TORAX's simpler model to
-a few percent. Where in radius the heat lands is still not resolved: the heating's centre moved
+The totals and electron/ion split agree with TORAX's simpler model to a few percent.
+That agreement does not resolve the radial profile: the heating's centre moved
 from slightly inside TORAX's to slightly outside it between the two samples, which is sampling
 noise. Resolving it needs the production run.
 

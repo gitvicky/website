@@ -12,6 +12,10 @@ versioned datasets with provenance. The brief requires the sampling to cover sph
 conditions: the transport network used in M1, QLKNN, was trained at a fixed aspect ratio of 3
 and does not.
 
+The deliverable is a traceable set of reference inputs and outputs. Dataset integrity and
+sampling coverage are checked here; learning accuracy is assessed in [M3](M3.qmd), and
+behaviour in coupled trajectories is assessed separately.
+
 ## Acceptance criteria (fixed in the brief before work started)
 
 1. The dataset loads.

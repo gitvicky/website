@@ -126,9 +126,11 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#what-the-visuals-mean" id="toc-what-the-visuals-mean" class="nav-link active" data-scroll-target="#what-the-visuals-mean">What the visuals mean</a></li>
+  <li><a href="#reading-structure" id="toc-reading-structure" class="nav-link active" data-scroll-target="#reading-structure">Reading structure</a></li>
+  <li><a href="#what-the-visuals-mean" id="toc-what-the-visuals-mean" class="nav-link" data-scroll-target="#what-the-visuals-mean">What the visuals mean</a></li>
   <li><a href="#animated-information-flow" id="toc-animated-information-flow" class="nav-link" data-scroll-target="#animated-information-flow">Animated information flow</a></li>
   <li><a href="#export-and-checks" id="toc-export-and-checks" class="nav-link" data-scroll-target="#export-and-checks">Export and checks</a></li>
+  <li><a href="#changelog" id="toc-changelog" class="nav-link" data-scroll-target="#changelog">Changelog</a></li>
   </ul>
 </nav>
     </div>
@@ -160,10 +162,17 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>The landing page uses the website typography, plain section headings and a machine choice and explains modelling through plain-language questions. Each module shows the information received, the problem solved, and the information passed onward. Technical names and recorded claims sit behind an expandable evidence panel. An additional physics panel provides the governing relation, exchanged quantities and units, and coupling assumptions for graduate readers. Its open state carries between modules. It separates schematic balance equations from the actual audited numerical protocol, and distinguishes the historical hard guard from the current continuous ITER closure.</p>
+<p>The landing page uses the website typography, plain section headings and a machine choice and explains modelling through plain-language questions. Each module shows the information received, the problem solved, and the information passed onward. Module headings pair technical names with plain-language questions; recorded claims sit behind an expandable evidence panel. An additional physics panel provides the governing relation, exchanged quantities and units, and coupling assumptions for graduate readers. It starts expanded; its open state carries between modules. It separates schematic balance equations from the actual audited numerical protocol, and distinguishes the historical hard guard from the current continuous ITER closure.</p>
+<section id="reading-structure" class="level2">
+<h2 class="anchored" data-anchor-id="reading-structure">Reading structure</h2>
+<p>Each machine follows the same sequence: establish the scenario, follow a coupled time step, inspect a physics module, understand surrogate selection, and read the evidence. Section buttons move keyboard focus to the corresponding heading while retaining the machine/module URL. They also work in the portable preview, whose base URL points to the public reading links.</p>
+<p>The scenario summary distinguishes initial data, evolving quantities, prescribed inputs or coupled responses, and work outside the demonstrated scope. MAST refers here to the MAST-U modelling route. The MAST-U summary retains static imported geometry, prescribed sources and boundaries, and the failed transport accuracy comparison. The ITER summary distinguishes current-diffusion evolution from a new free-boundary equilibrium solve.</p>
+<p>An expandable reference defines symbols, units, cell/face locations, accepted-state and nonlinear-iteration notation, and model names. Equilibrium, heating and boundary interface descriptions change with the selected machine: reading prescribed CHEASE geometry is not described as computing a free-boundary solution, and prescribed MAST-U edge settings are not described as a predictive pedestal calculation. Shared physics panels retain the broader coupling explanation and link to technical methods.</p>
+<p>The guard demonstration labels its binary routing and assumed finite inputs explicitly. Its machine-specific note distinguishes the current ITER continuous closure from the hard-switch example. The evidence guide distinguishes numerical convergence, comparison against a reference, and formal local robustness; none substitutes for the other checks.</p>
+</section>
 <section id="what-the-visuals-mean" class="level2">
 <h2 class="anchored" data-anchor-id="what-the-visuals-mean">What the visuals mean</h2>
-<p>The machine drawings and dependency map are schematic, not equilibria, device engineering drawings or evidence of completed coupling. The route labels distinguish implemented work, limited evidence and planned work. The topics-viewed count records reading progress only.</p>
+<p>The machine drawings and dependency map are schematic, not equilibria, device engineering drawings or evidence of completed coupling. The route labels distinguish implemented work, limited evidence and planned work. The topics-viewed count records reading progress only. The offline JOREK stability branch is hidden from the map and module traversal while it is outside the active coupling route. Its <a href="../../../Blog/tokamak-toolkit/technical/jorek.html">technical documentation</a> remains available. Existing stability bookmarks open the selected machine’s core solver instead.</p>
 <p>The guard switches demonstrate routing: acceptable inputs and outputs use a fast response; a failed check uses a fallback. They do not execute a surrogate, a plasma solver or a formal proof. The <a href="../../../Blog/tokamak-toolkit/technical/guard.html">guard contract</a> describes the actual implementation.</p>
 </section>
 <section id="animated-information-flow" class="level2">
@@ -177,7 +186,13 @@ ul.task-list li input[type="checkbox"] {
 <h2 class="anchored" data-anchor-id="export-and-checks">Export and checks</h2>
 <p>The exporter embeds the explorer in the home page and retains a standalone HTML version for preview. Styles are scoped to the explorer. Browser code needs no external libraries, network services, cookies or local storage. Hash links restore a selected machine and module. The remaining build log and technical pages stay accessible without JavaScript.</p>
 <p>The evidence asset is generated from an explicit allowlist of public claim fields and the public convergence CSV. Private evidence paths and reproduction commands are not exported into that asset. Missing claims or nonfinite chart values fail generation. The disclosure scrub covers browser scripts as well as prose; link checks cover literal HTML and script links.</p>
-<p>Focused export tests check source parity, missing claims, link handling and disclosure checks. The browser check exercises both machines, module traversal, guard fallback, chart controls, deep links, per-machine reading progress and narrow-screen layout. The preview does not replace the owner’s Quarto render and publication review.</p>
+<p>Focused export tests check source parity, missing claims, link handling and disclosure checks. The browser check exercises both machines, module traversal, guard fallback, chart controls, deep links, section focus without navigation away from the portable preview, machine-specific interfaces, persistent physics-panel state, per-machine reading progress and narrow-screen layout with the notation and evidence guides expanded. The preview does not replace the owner’s Quarto render and publication review. The browser check also accepts a rendered landing-page path as its final argument. The explorer stylesheet lets that page fit Quarto’s grid on narrow screens while older static diagrams keep their own horizontal scrolling.</p>
+</section>
+<section id="changelog" class="level2">
+<h2 class="anchored" data-anchor-id="changelog">Changelog</h2>
+<ul>
+<li>2026-11-04: <a href="../../../Blog/tokamak-toolkit/log/107-structured-machine-explorer.html">Structured machine explorer</a> separates scenario scope, interfaces, guard policy and evidence interpretation.</li>
+</ul>
 
 
 </section>

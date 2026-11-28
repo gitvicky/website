@@ -15,7 +15,7 @@ milestone: M3
 
 The M2 datasets fill a 17-dimensional box of TGLF inputs uniformly, and most of the box lies
 far above the instability threshold, where turbulent fluxes are large ([entry 17](17-tglf-datasets-mastu-iter.qmd)).
-A transport solver is most sensitive near the threshold, where the flux turns on. The brief
+Near the instability threshold, a small input change can turn transport on or off. The brief
 asks for active learning there; the owner moved it to after the first surrogates ([OQ-18](/Blog/tokamak-toolkit/decisions.qmd#oq-18)), so
 the ensemble of [entry 18](18-tglf-surrogates-baseline.qmd) could choose the points.
 
@@ -23,9 +23,9 @@ the ensemble of [entry 18](18-tglf-surrogates-baseline.qmd) could choose the poi
 
 For each machine we drew a pool of 10^6^ points from the same approved region as v1, with new
 seeds, and scored every point with the TGLF-NN ensemble:
-$s = \sigma\,\exp\!\left(-|\mathrm{symlog}(\hat Q_e + \hat Q_i)|/2\right)$, where $\sigma$ is
-the members' disagreement on $Q_e$ and $Q_i$ and the exponential is largest where the predicted
-heat flux is near zero. The selected batch (v2-al) is 10^5^ points drawn with probability
+$s = \sigma\,\exp\!\left(-|\mathrm{symlog}(\hat Q_e + \hat Q_i)|/2\right)$, where $\sigma$ measures ensemble disagreement, $\hat Q_e+\hat Q_i$ is predicted total heat
+flux, and symlog is the signed-log transform from entry 18. The exponential favours near-zero
+flux. The selected batch (v2-al) is 10^5^ points drawn with probability
 proportional to $s$; a control batch (v2-random) is 10^5^ other pool points drawn uniformly. A
 first score, $\sigma(1 + \text{proximity})$, was dropped before any TGLF run: on a test pool
 its picks followed $\sigma$ alone, which is largest far above threshold. TGLF labelled both
@@ -55,8 +55,8 @@ bootstrap intervals over test cases: [on the selected batch's holdout 0.000 (-0.
 shows no resolved difference and $Q_i$ favours the uniform batch ([MAST-U Q_e 0.77 against 0.78, Q_i 0.74 against 0.73; ITER Q_e 0.58 against 0.57, Q_i 0.54 against 0.52]{.claim}[C-100](/Blog/tokamak-toolkit/claims.qmd#c-100){.cid .st-measured}). Round 1
 of active learning did not beat uniform sampling.
 
-Every model does worst on the selected holdout: those cases are harder, and concentrating
-data there did not pay for what it took from elsewhere. The disagreement $\sigma$ is a weak
+Every model does worst on the selected holdout. Concentrating training data on those harder
+cases did not compensate for the reduced coverage elsewhere. The disagreement $\sigma$ is a weak
 guide to the actual error (rank correlation [0.39-0.51 for the MLP ensemble and 0.53-0.62 for the TGLF-NN network]{.claim}[C-089](/Blog/tokamak-toolkit/claims.qmd#c-089){.cid .st-measured}). The check does not depend on
 the selecting ensemble: the outcomes are TGLF's fluxes on held-out cases.
 

@@ -1,3 +1,6 @@
+/* Let the explorer page fit Quarto's grid even when older diagrams need horizontal scrolling. */
+.page-layout-full main.content:has(#tk-explorer){width:100%;min-width:0}
+@media(max-width:991.98px){.page-layout-full main.content:has(#tk-explorer){padding-inline:0}}
 #tk-explorer{--ex-bg:#ffffff;--ex-panel:#f7f7f7;--ex-line:#dee2e6;--ex-ink:#000000;--ex-muted:#595959;--ex-accent:#000000;--ex-warm:#595959;--ex-active:#2780e3;--ex-soft:#f3f3f3;--ex-selected:#f3f3f3;box-sizing:border-box;background:var(--ex-bg);color:var(--ex-ink);font:16px/1.6 var(--bs-font-sans-serif,system-ui,sans-serif);padding:8px 0;margin:0 auto 3rem;max-width:1440px;isolation:isolate}
 #tk-explorer *{box-sizing:border-box}
 #tk-explorer [hidden]{display:none!important}
@@ -115,7 +118,7 @@
 @media(max-width:600px){#tk-explorer .ex-system-flow{flex-direction:column;gap:7px;align-items:stretch}
 #tk-explorer .ex-system-flow i{transform:rotate(90deg);align-self:center}
 #tk-explorer .ex-return{text-align:left}}
-#tk-explorer .ex-physics h4{font-size:13px;font-weight:600;color:var(--ex-accent);margin:18px 0 8px}
+#tk-explorer .ex-physics h5{font-size:13px;font-weight:600;color:var(--ex-accent);margin:18px 0 8px}
 #tk-explorer .ex-physics p{font-size:13px;line-height:1.75}
 #tk-explorer .ex-physics .ex-equation{font:14px/1.8 ui-monospace,monospace;background:var(--ex-soft);padding:14px;margin:16px 0;overflow-wrap:anywhere;border-left:2px solid var(--ex-accent)}
 #tk-explorer .ex-playback-controls{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
@@ -138,6 +141,23 @@
 #tk-explorer .ex-state-ledger{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 #tk-explorer .ex-state-ledger small{display:block;font:12px/1.5 var(--bs-font-sans-serif,system-ui,sans-serif);color:var(--ex-muted)}
 #tk-explorer .ex-state-ledger strong{font-size:13px;font-weight:500}
+#tk-explorer .ex-section-nav{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0}
+#tk-explorer .ex-section-nav button{background:var(--ex-bg);color:var(--ex-ink);border:1px solid var(--ex-line);border-radius:3px;padding:10px 14px;min-height:44px;font-size:13px}
+#tk-explorer [tabindex="-1"]{scroll-margin-top:24px}
+#tk-explorer .ex-scope{padding:24px 0 32px;border-top:1px solid var(--ex-line)}
+#tk-explorer .ex-scope-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 28px;margin:20px 0}
+#tk-explorer .ex-scope-grid>div{border-left:2px solid var(--ex-line);padding-left:14px}
+#tk-explorer .ex-scope-grid dt{font-size:14px;font-weight:600;margin-bottom:6px}
+#tk-explorer .ex-scope-grid dd{font-size:14px;line-height:1.7;margin:0;color:var(--ex-muted)}
+#tk-explorer .ex-notation,#tk-explorer .ex-evidence-guide{border-top:1px solid var(--ex-line);padding-top:16px;margin:20px 0;font-size:14px}
+#tk-explorer .ex-notation summary,#tk-explorer .ex-evidence-guide summary{margin-bottom:12px}
+#tk-explorer .ex-notation table{table-layout:fixed;margin-bottom:20px}
+#tk-explorer .ex-notation th:first-child{width:23%}
+#tk-explorer .ex-notation th:last-child{width:25%}
+#tk-explorer .ex-notation th,#tk-explorer .ex-notation td{overflow-wrap:anywhere;vertical-align:top}
+#tk-explorer .ex-notation caption{text-align:left;color:var(--ex-muted);padding:8px 0}
+#tk-explorer #ex-detail-title,#tk-explorer #ex-evidence-title{font-size:21px;line-height:1.4;font-weight:600;margin:0 0 16px}
+@media(max-width:600px){#tk-explorer .ex-scope-grid{grid-template-columns:1fr;gap:16px}}
 @media(max-width:480px){#tk-explorer .ex-playback-controls button{min-height:44px;padding:8px 10px}
 #tk-explorer .ex-state-ledger{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){#tk-explorer *{transition:none!important;scroll-behavior:auto!important}}

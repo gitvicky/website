@@ -14,6 +14,27 @@ used at that point, and the decision is returned so the loop can record it.
 
 ## The decision
 
+This section describes binary selection: each evaluation point uses either the surrogate
+or its fallback. The later ITER research baseline uses a
+[continuous handover inside the admissible region](solver-learning.qmd#continuous-closure).
+The two policies share rejection limits but define different transport closures.
+
+::: {.tk-mermaid tabindex="0" role="region" aria-label="Scrollable diagram"}
+
+```{mermaid}
+#| fig-cap: "Binary guard policy at one evaluation point. The diagram shows selection logic; compiled implementations can evaluate both branches."
+#| fig-alt: "Input features and surrogate prediction enter checks for domain, finiteness, spread when available, and output bounds. Passing selects the surrogate and its spread. Failure selects the fallback and clears unused surrogate spread. Both routes record the guard decision."
+%%{init: {"flowchart": {"useMaxWidth": false}}}%%
+flowchart TD
+  input["Features and surrogate prediction"] --> gate{"Domain, finite values, spread and bounds pass?"}
+  gate -->|"Yes"| surrogate["Select surrogate and spread"]
+  gate -->|"No"| fallback["Select fallback; clear surrogate spread"]
+  surrogate --> record["Return response and decision mask"]
+  fallback --> record
+```
+
+:::
+
 At each face, with features $x$ (see [core state](core-state.qmd#transport-features)), ensemble
 mean $y$ and spread $\sigma$:
 
@@ -32,6 +53,9 @@ $$y_\text{out} = \begin{cases} y & \text{ok} \\ y_\text{fallback} & \text{otherw
 The spread is zeroed where the fallback is used, deliberately: the fallback is a physics model
 with no ensemble, and carrying the rejected surrogate's spread would attach an uncertainty to a
 number that didn't produce it.
+
+That zero is a bookkeeping choice, not a claim that the fallback has zero physical error.
+Likewise, agreement between ensemble members is not calibrated reference accuracy.
 
 ```python
 # tkit/core/guard.py (GuardedTransportSurrogate.evaluate)

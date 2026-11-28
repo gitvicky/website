@@ -22,7 +22,8 @@ M3 has no human gate in the brief. The brief left the accuracy target to the con
 owner chose to set it after a first baseline ([OQ-18](/Blog/tokamak-toolkit/decisions.qmd#oq-18)). It was set on 3 Oct 2026 ([OQ-19](/Blog/tokamak-toolkit/decisions.qmd#oq-19)): median
 relative error of the ensemble mean at most 0.30 on Q~e~ and on Q~i~ (cases with |Q| above 1
 gyro-Bohm unit), on each machine's held-out split of dataset v3. The final monotone transport
-ensembles now pass that target: [MAST-U: Q_e 17.8%, Q_i 25.2%; ITER: Q_e 7.2%, Q_i 10.8%; all meet the 30% target]{.claim}[C-129](/Blog/tokamak-toolkit/claims.qmd#c-129){.cid .st-measured}. The milestone remains in progress.
+ensembles pass that target: [MAST-U: Q_e 17.8%, Q_i 25.2%; ITER: Q_e 7.2%, Q_i 10.8%; all meet the 30% target]{.claim}[C-129](/Blog/tokamak-toolkit/claims.qmd#c-129){.cid .st-measured}. The closure section below records the
+later acceptance of the complete M3 package.
 
 ## Tasks
 
@@ -39,7 +40,7 @@ ensembles now pass that target: [MAST-U: Q_e 17.8%, Q_i 25.2%; ITER: Q_e 7.2%, Q
 | monotone surrogate, departure from TGLF measured ([OQ-20](/Blog/tokamak-toolkit/decisions.qmd#oq-20) 1) | built; sampled checks pass, departure recorded | |
 | surrogate inside the M1 loop, behind the guard | ITER: RAPTOR and hybrid validated; MAST-U: linear-solver loop, balance and gradients on a converging Newton case ([K-029](/Blog/tokamak-toolkit/ceilings.qmd#k-029)) | entry 26, [40](../log/40-mastu-loop-and-m3-audit.qmd) |
 | end-to-end speed-up | measured for final v3 against TGLF and QLKNN at matched settings ([K-022](/Blog/tokamak-toolkit/ceilings.qmd#k-022) for the QLKNN gap) | [entry 35](../log/35-matched-comparison-tglf-v3-qlknn.qmd) |
-| compute request and saved-trace review | cancellation traced to a recurring node start-up failure; resubmission ran; trace component attribution unresolved | entries 28, [35](../log/35-matched-comparison-tglf-v3-qlknn.qmd) |
+| compute request and saved-trace review | accounting suggested a recurring node start-up failure, without operator confirmation; resubmission ran; trace component attribution unresolved | entries 28, [35](../log/35-matched-comparison-tglf-v3-qlknn.qmd) |
 | RF deposition and pedestal surrogates | EC surrogate meets the owner's targets and runs in TORAX with its fallback; ITER EPEDNN pedestal runs in TORAX; MAST-U predictive pedestal and IC deferred ([OQ-21](/Blog/tokamak-toolkit/decisions.qmd#oq-21)) | entries 24–25, 29–34, [36](../log/36-ec-and-pedestal-contracts.qmd)–[39](../log/39-ec-and-pedestal-surrogates-in-torax.qmd) |
 
 ## Against the criteria
@@ -74,6 +75,11 @@ All three criteria have evidence for every required surrogate
   test splits are reported, not gated.
 
 Technical details → [Surrogates](../technical/surrogates.qmd).
+
+## Historical EC pilot checkpoint
+
+The following notes record the pilot before the production contracts were settled. They
+explain the sequence leading to closure, rather than listing current blockers.
 
 The corrected original ITER numerical pilot completes with readable native
 heating and signed-current profiles ([the corrected EC reference completes in 83.16 s with readable native profiles]{.claim}[C-156](/Blog/tokamak-toolkit/claims.qmd#c-156){.cid .st-measured}). Native accounting

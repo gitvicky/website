@@ -16,7 +16,7 @@ existing amber disclosure review. -->
 
 The version 1 datasets fill a uniform box of TGLF inputs, most of it far from the plasmas the
 coupled simulation produces ([entry 19](19-active-learning-round-1.qmd)). [OQ-19](/Blog/tokamak-toolkit/decisions.qmd#oq-19) decided that
-dataset v3 samples where the loop goes: TGLF inputs taken from TORAX states along simulated
+dataset v3 should sample the states visited by the coupled simulation: TGLF inputs taken from TORAX states along simulated
 trajectories, one family of scenarios per machine. The accuracy target, a median relative
 error of 0.30 on $Q_e$ and $Q_i$, is measured on v3's held-out split.
 
@@ -45,7 +45,8 @@ surrogate trained on it does not cover them either.
 
 ## Held-out runs and perturbation
 
-The test split is made of whole runs that training never sees. For MAST-U these are all runs on
+We split by whole run before making perturbed copies, so related states cannot leak into
+the test set. For MAST-U these are all runs on
 two of the eight equilibria, so the test shapes are new. Test points are the held-out states as
 they are, because the target is to be met on the distribution the loop produces. Training points
 are a quarter unperturbed states and three quarters copies of states with their kinetic inputs
@@ -54,6 +55,24 @@ log-normal factors, the density gradient and $Z_\mathrm{eff}$ shifted, and the f
 TORAX's TGLF-type models set to zero, drawn from its approved range in half of the copies. The
 geometry of a copy is never perturbed. Copies outside the region are redrawn:
 [90000 training points (22500 unperturbed) and 10000 test points per machine; more than 99.99% of perturbed copies fell inside the region at the first draw]{.claim}[C-127](/Blog/tokamak-toolkit/claims.qmd#c-127){.cid .st-measured}.
+
+::: {.tk-mermaid tabindex="0" role="region" aria-label="Scrollable diagram"}
+
+```{mermaid}
+#| fig-cap: "Conceptual v3 sampling flow. Whole runs are separated before training inputs are perturbed."
+#| fig-alt: "TORAX trajectories yield local TGLF inputs. Approved-region filtering precedes a split by whole run. Training states include perturbed copies; held-out states remain unperturbed. TGLF supplies labels for both."
+%%{init: {"flowchart": {"useMaxWidth": false}}}%%
+flowchart TD
+    R["TORAX trajectories"] --> I["Local TGLF inputs on cell faces"]
+    I --> A["Keep approved kinetic and radial region"]
+    A --> S{"Split by whole run"}
+    S --> T["Training states and kinetic perturbations"]
+    S --> H["Held-out states unchanged"]
+    T --> L["TGLF labels"]
+    H --> L
+```
+
+:::
 
 ## TGLF labels
 

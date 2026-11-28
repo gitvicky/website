@@ -27,34 +27,86 @@ listing:
 
 <section id="tk-explorer" aria-label="Interactive integrated modelling explorer">
   <div class="ex-intro">
-    <h2>Integrated modelling for MAST-U and ITER</h2>
-    <p>A tokamak confines a hot, electrically charged gas called plasma using magnetic fields. To calculate how that plasma changes, we need models for its magnetic shape, heating, transport of heat and particles, and edge conditions. Each model depends on quantities calculated by the others.</p>
-    <p>Here I’ve brought together the modelling work on MAST-U and ITER, including what has been connected, what has been checked, and what remains unresolved. Choose a machine to see how the models exchange data. The physics panels give the equations and assumptions behind each part.</p>
+    <p class="ex-eyebrow">Start here · An interactive introduction</p>
+    <h2>How do we model a plasma?</h2>
+    <p>A tokamak uses magnetic fields to confine plasma: a hot, electrically charged gas. This project connects models of its shape, heating and heat loss to calculate how the plasma changes over time.</p>
+    <p>Choose MAST-U or ITER. Follow one plasma update, see where fast learned models fit, and discover what the results establish. No plasma physics background needed.</p>
     <p class="ex-caption"><a href="primer.html">An introduction to the plasma physics</a></p>
   </div>
   <div class="ex-choices" role="group" aria-label="Choose a tokamak">
-    <button type="button" class="ex-machine" data-machine="mastu" aria-pressed="false"><span class="ex-machine-art" data-art="mastu" aria-hidden="true"></span><span class="ex-machine-copy"><strong>MAST-U</strong><span>Equilibrium and transport in a spherical tokamak geometry.</span><span class="ex-enter">Explore MAST-U</span></span></button>
-    <button type="button" class="ex-machine" data-machine="iter" aria-pressed="false"><span class="ex-machine-art" data-art="iter" aria-hidden="true"></span><span class="ex-machine-copy"><strong>ITER</strong><span>Coupled heating, transport and edge models in an ITER benchmark.</span><span class="ex-enter">Explore ITER</span></span></button>
+    <button type="button" class="ex-machine" data-machine="mastu" aria-pressed="false"><span class="ex-machine-art" data-art="mastu" aria-hidden="true"></span><span class="ex-machine-copy"><strong>MAST-U</strong><span>Start with a simulated spherical tokamak. Connect its magnetic shape to heat transport.</span><span class="ex-machine-outcome">Static geometry · Accuracy gap remains</span><span class="ex-enter">Explore MAST-U · Start walkthrough</span></span></button>
+    <button type="button" class="ex-machine" data-machine="iter" aria-pressed="false"><span class="ex-machine-art" data-art="iter" aria-hidden="true"></span><span class="ex-machine-copy"><strong>ITER</strong><span>Follow a benchmark linking heating, heat transport and the plasma edge.</span><span class="ex-machine-outcome">Coupled benchmark · Numerical check passed</span><span class="ex-enter">Explore ITER · Start walkthrough</span></span></button>
   </div>
-  <p class="ex-caption">The drawings are schematic. The MAST-U cases use simulated MAST-U-like geometry; the ITER cases are modelling benchmarks.</p>
+  <p class="ex-caption">MAST here refers to the MAST Upgrade (MAST-U) modelling route. The drawings are schematic. The MAST-U cases use simulated MAST-U-like geometry; the ITER cases are modelling benchmarks.</p>
   <noscript><p>Enable JavaScript for the interactive map. Read the <a href="technical/backends.html">machine backends</a>, <a href="technical/verification.html">verification results</a>, or <a href="technical/index.html">technical guide</a> without it.</p></noscript>
   <div id="ex-mission" hidden>
-    <div class="ex-mission-head"><div><p class="ex-caption" id="ex-machine-label"></p><h3 id="ex-mission-title" tabindex="-1">How the models fit together</h3></div><div class="ex-progress"><span id="ex-progress-text" role="status"></span><button type="button" id="ex-reset">Start again</button></div></div>
+    <div class="ex-mission-head"><div><p class="ex-eyebrow" id="ex-machine-label"></p><h3 id="ex-mission-title" tabindex="-1">One plasma update, explained</h3></div><button type="button" id="ex-reset">Start again</button></div>
     <p id="ex-machine-summary"></p>
+    <section id="ex-tour" aria-label="Guided machine walkthrough">
+      <nav class="ex-tour-steps" aria-label="Walkthrough steps">
+        <button type="button" data-tour-step="0"><span>1</span> Set up</button>
+        <button type="button" data-tour-step="1"><span>2</span> Connect</button>
+        <button type="button" data-tour-step="2"><span>3</span> Speed up</button>
+        <button type="button" data-tour-step="3"><span>4</span> Update</button>
+        <button type="button" data-tour-step="4"><span>5</span> Check</button>
+      </nav>
+      <div class="ex-tour-stage">
+        <figure class="ex-tour-figure"><div id="ex-tour-visual"></div><figcaption id="ex-tour-caption"></figcaption></figure>
+        <div class="ex-tour-copy">
+          <p class="ex-eyebrow" id="ex-tour-position" role="status"></p>
+          <h3 id="ex-tour-title" tabindex="-1"></h3>
+          <p id="ex-tour-summary"></p>
+          <dl class="ex-tour-explanation" id="ex-tour-explanation"></dl>
+          <p class="ex-tour-takeaway" id="ex-tour-takeaway"></p>
+          <button type="button" id="ex-tour-more" aria-controls="ex-reference">Explore this step in detail</button>
+        </div>
+      </div>
+      <div class="ex-tour-nav"><button type="button" id="ex-tour-back">Previous step</button><span>Read at your own pace</span><button type="button" id="ex-tour-next">Next step</button></div>
+    </section>
+    <details id="ex-reference" class="ex-reference">
+    <summary>Explore the model, equations and recorded evidence</summary>
+    <p class="ex-caption">Go deeper: inspect each module, play the data exchanges, try the guard, or read the recorded results.</p>
+    <p id="ex-progress-text" class="ex-caption" role="status"></p>
+    <nav class="ex-section-nav" aria-label="Explorer sections">
+      <button type="button" data-section="ex-scope-title">1. Scenario</button>
+      <button type="button" data-section="ex-coupling-title">2. Coupling</button>
+      <button type="button" data-section="ex-module-title">3. Modules</button>
+      <button type="button" data-section="ex-lab-title">4. Guard</button>
+      <button type="button" data-section="ex-evidence-heading">5. Evidence</button>
+    </nav>
+    <section class="ex-scope" aria-labelledby="ex-scope-title">
+      <h3 id="ex-scope-title" tabindex="-1">1. Establish the scenario</h3>
+      <dl id="ex-scope-content" class="ex-scope-grid"></dl>
+      <details class="ex-notation"><summary>Notation, units and model names</summary>
+        <p>These are toolkit interface conventions. Backend adapters must convert native units and coordinates before exchanging quantities.</p>
+        <table class="ex-data-table"><caption>Quantities used in the map and physics panels</caption><thead><tr><th scope="col">Quantity</th><th scope="col">Meaning and location</th><th scope="col">Unit</th></tr></thead><tbody>
+          <tr><th scope="row">ρ</th><td>Normalised toroidal-flux radius; axis 0, boundary 1. Not a geometric distance.</td><td>Dimensionless</td></tr>
+          <tr><th scope="row">T<sub>e</sub>, T<sub>i</sub>; n<sub>e</sub></th><td>Electron/ion temperatures and electron density, on cell centres.</td><td>eV; m⁻³</td></tr>
+          <tr><th scope="row">ψ; q; V′</th><td>Poloidal flux, safety factor, and dV/dρ from the geometry interface.</td><td>Wb; dimensionless; m³</td></tr>
+          <tr><th scope="row">Q<sub>e</sub>, Q<sub>i</sub>; s<sub>n</sub></th><td>Volumetric heating and particle source, on cell centres.</td><td>W m⁻³; m⁻³ s⁻¹</td></tr>
+          <tr><th scope="row">χ<sub>e</sub>, χ<sub>i</sub>, D<sub>e</sub>; v<sub>e</sub></th><td>Heat/particle diffusivities and particle convection, on cell faces. Negative convection is inward.</td><td>m² s⁻¹; m s⁻¹</td></tr>
+          <tr><th scope="row">uⁿ; u⁽ᵏ⁾; Δt</th><td>Accepted state at time index n; trial at nonlinear iteration k; proposed time step.</td><td>State variables; s for Δt</td></tr>
+        </tbody></table>
+        <p><strong>Model names:</strong> TORAX advances core profiles; CHEASE supplies the ITER equilibrium; FreeGSNKE computes the MAST-U-like equilibrium; IMAS provides the data interface. TGLF supplies turbulence responses used to train a surrogate, EPEDNN supplies a learned pedestal response, and JOREK supports the offline stability branch. EC means electron-cyclotron heating and current drive.</p>
+        <a href="technical/index.html#notation">Full notation and technical guide</a>
+      </details>
+    </section>
+    <h3 id="ex-coupling-title" tabindex="-1">2. Follow a coupled time step</h3>
     <div class="ex-system-flow" aria-label="How an integrated model advances"><div><b>Describe the plasma</b><span>Shape, temperature, density</span></div><i aria-hidden="true">→</i><div><b>Evaluate the models</b><span>Heating, losses, edge conditions</span></div><i aria-hidden="true">→</i><div><b>Update the profiles</b><span>Updated plasma, balance, model limits</span></div></div>
     <p class="ex-return">The updated plasma becomes the input to the next time step.</p>
     <div class="ex-workbench">
       <div class="ex-map-panel">
         <div class="ex-playback"><p class="ex-eyebrow">Data exchange during a time step</p><div class="ex-playback-controls" role="group" aria-label="Information flow playback"><button type="button" id="ex-flow-back" aria-label="Previous exchange">← Back</button><button type="button" id="ex-flow-play" aria-pressed="false">Play exchanges</button><button type="button" id="ex-flow-next" aria-label="Next exchange">Next →</button><button type="button" id="ex-flow-restart">Restart</button></div><p id="ex-flow-position" class="ex-caption"></p></div>
-        <div class="ex-map" id="ex-map"><svg class="ex-connectors" viewBox="0 0 600 560" aria-hidden="true"><defs><marker id="ex-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10" fill="none" stroke="currentColor"/></marker><marker id="ex-transfer-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10" fill="none"/></marker></defs><path d="M300 85 L300 215 M145 185 L245 250 M455 185 L355 250 M145 365 L245 310 M455 365 L355 310 M300 475 L300 345"/><g id="ex-transfer-layer"><path id="ex-transfer-path"/><circle id="ex-transfer-dot" r="5"/></g></svg><div class="ex-map-core" aria-hidden="true"><span id="ex-core-art"></span><span>INTEGRATED<br>MODELLING</span></div></div>
+        <div class="ex-map" id="ex-map"><svg class="ex-connectors" viewBox="0 0 600 560" aria-hidden="true"><defs><marker id="ex-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10" fill="none" stroke="currentColor"/></marker><marker id="ex-transfer-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10" fill="none"/></marker></defs><path d="M300 85 L300 215 M145 185 L245 250 M455 185 L355 250 M145 365 L245 310 M455 365 L355 310"/><g id="ex-transfer-layer"><path id="ex-transfer-path"/><circle id="ex-transfer-dot" r="5"/></g></svg><div class="ex-map-core" aria-hidden="true"><span id="ex-core-art"></span><span>INTEGRATED<br>MODELLING</span></div></div>
         <div class="ex-exchange" role="status" aria-live="polite" aria-atomic="true"><p class="ex-eyebrow" id="ex-flow-route"></p><h4 id="ex-flow-title"></h4><p id="ex-flow-explanation"></p><p class="ex-payload"><strong>Data in transit</strong><span id="ex-flow-payload"></span></p><div class="ex-state-ledger"><div><small>Accepted plasma</small><strong id="ex-flow-accepted"></strong></div><div><small>Trial profiles</small><strong id="ex-flow-trial"></strong></div></div></div>
         <p class="ex-caption" id="ex-flow-scope"></p>
         <p class="ex-caption">An explanatory sequence, not a numerical run or a literal solver call trace. Modules may be reevaluated during each nonlinear solve. Stability remains a separate offline branch.</p>
         <p class="ex-caption">Select a module to read about its inputs, outputs and current implementation.</p><div class="ex-legend"><span>● Implemented / measured</span><span>◐ Limited / incomplete</span><span>○ Planned / outside scope</span></div></div>
-      <article class="ex-detail" id="ex-detail" aria-labelledby="ex-detail-title"><h3 id="ex-detail-title" tabindex="-1">Choose a module</h3><div id="ex-detail-content"></div><div class="ex-step-nav"><button type="button" id="ex-prev">← Previous</button><button type="button" id="ex-next">Next module →</button></div></article>
+      <article class="ex-detail" id="ex-detail" aria-labelledby="ex-module-title"><h3 id="ex-module-title" tabindex="-1">3. Inspect a physics module</h3><p class="ex-caption">Select a map node or use Previous / Next. Equations describe the model; implementation status describes the selected machine.</p><h4 id="ex-detail-title" tabindex="-1">Choose a module</h4><div id="ex-detail-content"></div><div class="ex-step-nav"><button type="button" id="ex-prev">← Previous</button><button type="button" id="ex-next">Next module →</button></div></article>
     </div>
-    <section class="ex-lab" aria-labelledby="ex-lab-title"><div><h3 id="ex-lab-title">When to use the surrogate</h3><p>A surrogate is a model trained to approximate a more expensive calculation. Before using its prediction, the guard checks the inputs and outputs against specified limits. Change a check below to see when the fallback is used.</p><p class="ex-caption">Conceptual demonstration only. These switches do not run a physics model or reproduce a certified domain.</p></div><div class="ex-guard-demo"><div class="ex-toggles"><label><input type="checkbox" id="ex-domain" checked> Input inside the model domain</label><label><input type="checkbox" id="ex-agreement" checked> Ensemble agreement acceptable</label><label><input type="checkbox" id="ex-physical" checked> Output passes physical checks</label></div><div class="ex-guard-route" aria-hidden="true"><span>Plasma state</span><b>→</b><span>Guard</span><b>→</b><span id="ex-route">Surrogate</span></div><p id="ex-guard-result" role="status"></p><a href="technical/guard.html">How the guard is implemented</a></div></section>
-    <section class="ex-evidence" aria-labelledby="ex-evidence-title"><div class="ex-evidence-head"><div><h3 id="ex-evidence-title"></h3></div></div><div id="ex-evidence-content"></div></section>
+    <section class="ex-lab" aria-labelledby="ex-lab-title"><div><h3 id="ex-lab-title" tabindex="-1">4. Understand surrogate selection</h3><p>A surrogate is a model trained to approximate a more expensive calculation. Before using its prediction, the guard checks the inputs and outputs against specified limits. Change a check below to see when the fallback is used.</p><p id="ex-guard-scope" class="ex-limit"></p><p class="ex-caption">Conceptual hard-switch demonstration only; finite values are assumed. These switches do not run a physics model or reproduce a certified domain. Ensemble agreement is not a calibrated uncertainty interval.</p></div><div class="ex-guard-demo"><div class="ex-toggles"><label><input type="checkbox" id="ex-domain" checked> Input inside the model domain</label><label><input type="checkbox" id="ex-agreement" checked> Ensemble agreement acceptable</label><label><input type="checkbox" id="ex-physical" checked> Output passes physical checks</label></div><div class="ex-guard-route" aria-hidden="true"><span>Plasma state</span><b>→</b><span>Guard</span><b>→</b><span id="ex-route">Surrogate</span></div><p id="ex-guard-result" role="status"></p><a href="technical/guard.html">How the guard is implemented</a></div></section>
+    <section class="ex-evidence" aria-labelledby="ex-evidence-heading"><h3 id="ex-evidence-heading" tabindex="-1">5. Read the evidence and its limits</h3><p>Implementation status is not a validation verdict. Read each result with its recorded scenario, acceptance criterion and claim status.</p><details class="ex-evidence-guide"><summary>What the different checks establish</summary><dl class="ex-scope-grid"><div><dt>Numerical convergence</dt><dd>Refining the time step tests sensitivity to the numerical protocol. It does not establish agreement with an experiment or remove model bias.</dd></div><div><dt>Reference comparison</dt><dd>Comparing profiles with a declared reference tests accuracy in that case. A failed or non-evaluable comparison cannot support a validation claim.</dd></div><div><dt>Formal local robustness</dt><dd>A proof bounds a stated property inside a specified input region. An unresolved proof is not a counterexample; an out-of-domain input is outside that contract.</dd></div></dl></details><div class="ex-evidence-head"><div><h4 id="ex-evidence-title"></h4></div></div><div id="ex-evidence-content"></div></section>
+    </details>
     <section class="ex-impact"><h3 id="ex-impact-title"></h3><p id="ex-impact-text"></p><div class="ex-reading"><a href="technical/index.html">Technical notes</a><a href="claims.html">Results and evidence</a><a href="action-plan.html">Remaining work</a></div></section>
   </div>
   <footer class="ex-footer"><a href="about.html">Methods and authorship</a></footer>
@@ -74,8 +126,11 @@ The current continuous baseline passes the stated time-step refinement criterion
 [Read the full result](log/98-full-iter-ensemble-passes-convergence.qmd) ·
 [What changed in the solver and closure](log/97-strict-physical-residuals-and-continuous-transport.qmd) ·
 [Reproduce the numerical argument](technical/solver-learning.qmd#full-ensemble-convergence).
-The owner accepts the frozen closure and grants M5 sign-off for the bounded research
-deliverable ([OQ-52](/Blog/tokamak-toolkit/decisions.qmd#oq-52)). Full current-baseline uncertainty propagation remains incomplete.
+The owner accepts the frozen closure ([OQ-52](/Blog/tokamak-toolkit/decisions.qmd#oq-52)), approves dual-layer validated `binary64`
+Taylor-spline full uncertainty propagation for the five-second ITER hybrid scenario
+([OQ-54](/Blog/tokamak-toolkit/decisions.qmd#oq-54): [300 valid five-second strict-gate runs out of 324 (254 Sobol training, 46 untouched holdout, 24 invalid or cutoff-censored retained) in 4.33 node-hours, with warm-JIT parity 5.91 × 10^−16^]{.claim}[C-335](/Blog/tokamak-toolkit/claims.qmd#c-335){.cid .st-measured}; [2,621,440 outward-rounded binary64 Taylor cells (131,072 leaves × 20 members) enclose P_fus,end mean in [90.4, 239.1] MW, p05 in [8.3, 157.2] MW and p95 in [201.5, 337.1] MW, with transport_error carrying S_1 = 0.843 and S_T = 0.868]{.claim}[C-337](/Blog/tokamak-toolkit/claims.qmd#c-337){.cid .st-measured}), and packages outward-rounded
+Zonotope-Taylor M4 certificates that close all in-domain ITER v2 local-robustness states
+and tighten pedestal bounds ([OQ-55](/Blog/tokamak-toolkit/decisions.qmd#oq-55): [64-leaf outward-rounded binary64 Zonotope-Taylor bounds narrow GH0 pedestal pressure to [0.0442, 0.0584] MPa (41.0× tighter than CROWN) and width to [0.0348, 0.0413] psi_norm (44.7× tighter), cutting worst-case width/sample-span from 119.1× to 1.98×]{.claim}[C-338](/Blog/tokamak-toolkit/claims.qmd#c-338){.cid .st-tested}; [all 15 in-domain V6 states proved, zero unknown and five outside domain at one leaf, tightening previously unknown states 0, 3157 and 7893 from 1.71×, 1.63× and 1.39× of tolerance to 0.039×, 0.121× and 0.100× (13.4×–43.8× tighter)]{.claim}[C-339](/Blog/tokamak-toolkit/claims.qmd#c-339){.cid .st-tested}).
 
 
 
@@ -109,11 +164,11 @@ and the owner's responsibility for physics, licensing and publication decisions.
 | | |
 |---|---|
 | milestone | M5 |
-| log entries | 88 |
-| tests passing | 1177 recorded full-mode results, 1177 with gated codes disabled |
-| source | 25603 lines + 15387 lines of tests |
-| baseline commit | `6a13bde`; continuation source retained with its evidence |
-| updated | 2026-11-04 |
+| log entries | 94 |
+| tests passing | 1235 recorded full-mode results, 1235 with gated codes disabled |
+| source | 31407 lines + 17709 lines of tests |
+| baseline commit | `42db6bc`; continuation source retained with its evidence |
+| updated | 2026-11-28 |
 
 Counts aggregate retained execution reports for the displayed code revision, with
 affected files rerun after code changes. The full suite has
@@ -123,16 +178,23 @@ Source size is counted from the current checkout; continuation artifacts bind th
 
 ### Where to start
 
-- [Primer](primer.qmd): no physics background assumed.
-- [Action plan](action-plan.qmd): current work, dependencies and completion criteria.
-- [The log](#the-log), read from the bottom up.
-- [Technical internals](technical/index.qmd), the [claims register](claims.qmd) and the
-  [decisions](decisions.qmd), for the details.
+- New to the project: read the [primer](primer.qmd), then the
+  [technical reading guide](technical/index.qmd). Use the [glossary](glossary.qmd) for unfamiliar terms.
+- Checking the present result: read the [accepted scope and limitations](action-plan.qmd),
+  then follow its links to evidence.
+- Following the development: read [the log](#the-log) from the bottom up. Each entry records
+  what was known at its date; later entries may resolve an earlier blocker.
+- Auditing a statement: follow its claim ID to the [claims register](claims.qmd), and its
+  OQ number to the [owner's decision](decisions.qmd).
 :::
 ::::
 
 
 ## How the physics fits together
+
+The overview below shows interfaces across the project. Some routes are offline or planned;
+their presence in the diagram does not mean every module runs inside each coupled time step.
+The machine explorer above gives the scenario-specific route.
 
 ::: {.tk-flow}
 ```{=html}
@@ -506,11 +568,12 @@ compiled transport loop. [Run wrapper](technical/jorek.qmd#runner).
 :::
 ::: {.tk-note data-node="jorek-analysis"}
 **Stability analysis.** Fits growth rates from magnetic and kinetic energies, locates the
-perturbations, and compares time-step and grid checks. The ITER hybrid pedestal modes have
-passed the time-step check; grid convergence remains open, so the growth rates are not yet
-accepted under the full convergence criterion. There is no feedback into TORAX and no trained
-JOREK surrogate; the later role remains a decision for the owner.
-[Checks and limits](technical/jorek.qmd#ceilings).
+perturbations, and compares time-step and grid checks. The ITER hybrid pedestal modes
+passed the time-step check, while doubled-grid checks returned not converged under Decision
+7. Under [OQ-53](/Blog/tokamak-toolkit/decisions.qmd#oq-53), JOREK coupling closes at L1 offline stability auditing
+(`tkit.physics.jorek_stability` and `tkit jorek-check`), with no feedback into TORAX and no
+L3 JOREK-trained surrogate.
+[Checks and limits](technical/jorek.qmd#l1-coupling-and-closeout).
 :::
 ::::
 
@@ -792,8 +855,9 @@ result. A local copy is always written; [Simvue](https://simvue.io) receives a m
 </text>
 </svg>
 <!-- tracking-svg:end -->
-<figcaption>What each run records and where the record goes. Training runs do not exist yet;
-they are shown where they will join. Hover over a box for details.</figcaption>
+<figcaption>What each run records and where the record goes. This overview retains the original
+tracking design; the notes below describe dataset and training records added at M2 and M3.
+Hover over a box for details.</figcaption>
 </figure>
 ```
 :::
@@ -807,7 +871,8 @@ and the output file with its provenance. Alert if TORAX does not complete.
 ::: {.tk-note data-node="rt-loop"}
 **torax-loop.** The Tokamak Toolkit's fixed-step loop over TORAX. Per step: axis T~e~, T~i~ and n~e~,
 thermal energy, solver error flag, inner iterations, sawtooth crashes, and the fraction of faces
-where the guard used the fallback. Alert if the solver stalls.
+rejected by the guard when re-evaluated on the accepted state. This post-step diagnostic does
+not count internal solver fallback calls. Alert if the solver stalls.
 :::
 ::: {.tk-note data-node="rt-bench"}
 **benchmark-raptor.** The ITER L-mode benchmark against RAPTOR. Records the deviation of each
@@ -958,7 +1023,7 @@ human expert, not by the agent that built the code.
 ## The log
 
 <details class="tk-log">
-<summary>Show all 88 entries, newest first</summary>
+<summary>Show all 94 entries, newest first</summary>
 
 ::: {#log}
 :::
@@ -972,9 +1037,9 @@ human expert, not by the agent that built the code.
 
 The [action plan](action-plan.qmd) gives dependencies and completion criteria.
 
-- **M4: verification.** ITER version 2 is packaged beside the original model. [12 states proved, three unknown and five outside domain under the actual local-robustness tolerance]{.claim}[C-326](/Blog/tokamak-toolkit/claims.qmd#c-326){.cid .st-measured}. The records, guard integration and cheap CI re-proof retain the EC-robustness and MAST-U limitations. Exact proof boxes remain separate from ordinary guard margins ([all four verified input boxes match the previous loaders; 48 of 48 retained pedestal states keep identical predictions and decisions; none of the 57 EC states is inside the exact proof boxes, so no EC certificate-based output check applies there]{.claim}[C-284](/Blog/tokamak-toolkit/claims.qmd#c-284){.cid .st-measured}). The revised report-only fallback alert policy is adopted under [OQ-50](/Blog/tokamak-toolkit/decisions.qmd#oq-50); M4 certification is granted within the stated limits under [OQ-52](/Blog/tokamak-toolkit/decisions.qmd#oq-52).
-- **JOREK stability (alongside M4).** The time-step checks pass, but the doubled-grid checks remain incomplete and the existing resource projection rule stops further links ([all three selected fine-grid checks remain incomplete; the measured-cost projection exceeds the existing compute envelope and further submissions stop]{.claim}[C-291](/Blog/tokamak-toolkit/claims.qmd#c-291){.cid .st-preliminary}). No fine-grid growth rate or stability verdict follows.
-- **M5: the full ensemble numerical gate passes.** [all 33 original cases reach five seconds at all three maximum-step settings: 99 of 99 valid trajectories and 264 of 264 passing endpoint comparisons]{.claim}[C-305](/Blog/tokamak-toolkit/claims.qmd#c-305){.cid .st-measured}. The successful opt-in method combines the continuous closure, strict solve and rejected-step rollback ([the new research baseline uses a continuous guarded closure, Newton trials accepted only after residual decrease, and adaptive rollback of the complete state and auxiliary data]{.claim}[C-304](/Blog/tokamak-toolkit/claims.qmd#c-304){.cid .st-measured}), with explicit physical residual checks ([maximum accepted physical-channel L1 is 1.76 × 10^−9^ against a 10^−8^ gate, and native mean L1 is 1.01 × 10^−14^ against 10^−10^; no crash occurs]{.claim}[C-307](/Blog/tokamak-toolkit/claims.qmd#c-307){.cid .st-measured}). The [new result](log/98-full-iter-ensemble-passes-convergence.qmd) supersedes the unresolved numerical status for this baseline. Historical prior results retain their original scope. The complete current-baseline driver and design are implemented. [three selected five-second trajectories pass the raw audit; only one of ten finite-difference controls survives the derivative timeout]{.claim}[C-327](/Blog/tokamak-toolkit/claims.qmd#c-327){.cid .st-measured}. [the 18,432-trajectory design projects roughly 1,710–1,877 node-hours in the measured worker layout, before derivatives and recovery]{.claim}[C-328](/Blog/tokamak-toolkit/claims.qmd#c-328){.cid .st-preliminary}. [OQ-52](/Blog/tokamak-toolkit/decisions.qmd#oq-52) accepts the frozen closure and closes M5 as a bounded research deliverable with physicist sign-off. Full UQ remains incomplete; pedestal/equilibrium discrepancy remains unquantified ([K-035](/Blog/tokamak-toolkit/ceilings.qmd#k-035)).
+- **M4: verification.** ITER version 2 is packaged beside the original model; historical per-member CROWN local robustness gives [12 states proved, three unknown and five outside domain under the actual local-robustness tolerance]{.claim}[C-326](/Blog/tokamak-toolkit/claims.qmd#c-326){.cid .st-measured}, and coupled outward-rounded `binary64` Zonotope-Taylor verification ([OQ-55](/Blog/tokamak-toolkit/decisions.qmd#oq-55)) proves all fifteen in-domain states ([all 15 in-domain V6 states proved, zero unknown and five outside domain at one leaf, tightening previously unknown states 0, 3157 and 7893 from 1.71×, 1.63× and 1.39× of tolerance to 0.039×, 0.121× and 0.100× (13.4×–43.8× tighter)]{.claim}[C-339](/Blog/tokamak-toolkit/claims.qmd#c-339){.cid .st-tested}) while tightening `EPEDNN` trajectory bounds ([64-leaf outward-rounded binary64 Zonotope-Taylor bounds narrow GH0 pedestal pressure to [0.0442, 0.0584] MPa (41.0× tighter than CROWN) and width to [0.0348, 0.0413] psi_norm (44.7× tighter), cutting worst-case width/sample-span from 119.1× to 1.98×]{.claim}[C-338](/Blog/tokamak-toolkit/claims.qmd#c-338){.cid .st-tested}) and interior `EC` local bounds ([coupled five-member binary64 Zonotope-Taylor bounds tighten interior 1% and 2% EC boxes by 9.0× (40.5× to 4.49× sample span) and 16.6× while running about 5× faster than five uncoupled CROWN passes]{.claim}[C-340](/Blog/tokamak-toolkit/claims.qmd#c-340){.cid .st-tested}). Exact proof boxes remain separate from ordinary guard margins ([all four verified input boxes match the previous loaders; 48 of 48 retained pedestal states keep identical predictions and decisions; none of the 57 EC states is inside the exact proof boxes, so no EC certificate-based output check applies there]{.claim}[C-284](/Blog/tokamak-toolkit/claims.qmd#c-284){.cid .st-measured}), and [OQ-50](/Blog/tokamak-toolkit/decisions.qmd#oq-50)/OQ-52/OQ-55 record certification within the stated EC-boundary and MAST-U limits.
+- **JOREK stability (closed at L1, [OQ-53](/Blog/tokamak-toolkit/decisions.qmd#oq-53)).** Doubled-grid checks ran within budget ([11.04 of 20.0 node-h spent (2,827 core-h across 8 jobs; 8.96 node-h unused), with 160 x 256 runs costing roughly 850–960 core-h for 1–2 modes against the 500 core-h/state surrogate gate]{.claim}[C-334](/Blog/tokamak-toolkit/claims.qmd#c-334){.cid .st-reviewed}) and returned not converged ([n = 12 shifts −25.4% (82.9 to 61.8 kHz, rms 0.0037) and n = 16 shifts −1.7% (70.6 to 69.4 kHz, rms 0.0017), with both flipping localization from edge to axis (psi_N = 0.01) in 3.34 node-h]{.claim}[C-330](/Blog/tokamak-toolkit/claims.qmd#c-330){.cid .st-measured}, [2,160 s^−1^ over 2,100 healthy steps (t = 22 to 2071, 1.08 decades growth, R^2^ = 0.9988 on [1600, 2071], 3.75 node-h), −60.2% below 80 x 128 (5,419 s^−1^) and still slowly settling]{.claim}[C-331](/Blog/tokamak-toolkit/claims.qmd#c-331){.cid .st-preliminary}). Reusable Tier A offline auditing (`tkit.physics.jorek_stability`, `tkit jorek-check`) is tested ([75 of 75 JOREK unit tests and 4 of 4 independent regression tests pass in standard and TKIT_TIER_A_ONLY=1 modes]{.claim}[C-332](/Blog/tokamak-toolkit/claims.qmd#c-332){.cid .st-tested}), MAST-U axisymmetric feasibility is demonstrated ([0.95× contraction and m <= 8 Fourier smoothing remove X-point Jacobian inversion (Z = ±1.05 m), pass check_grid, and complete 50 axisymmetric steps (t = 21.11) with positive density and temperature]{.claim}[C-333](/Blog/tokamak-toolkit/claims.qmd#c-333){.cid .st-measured}), and no L3 surrogate inside `lax.scan` is pursued.
+- **M5: numerical convergence and validated `binary64` full UQ.** [all 33 original cases reach five seconds at all three maximum-step settings: 99 of 99 valid trajectories and 264 of 264 passing endpoint comparisons]{.claim}[C-305](/Blog/tokamak-toolkit/claims.qmd#c-305){.cid .st-measured}. The continuous closure, strict solve and rejected-step rollback ([the new research baseline uses a continuous guarded closure, Newton trials accepted only after residual decrease, and adaptive rollback of the complete state and auxiliary data]{.claim}[C-304](/Blog/tokamak-toolkit/claims.qmd#c-304){.cid .st-measured}, [maximum accepted physical-channel L1 is 1.76 × 10^−9^ against a 10^−8^ gate, and native mean L1 is 1.01 × 10^−14^ against 10^−10^; no crash occurs]{.claim}[C-307](/Blog/tokamak-toolkit/claims.qmd#c-307){.cid .st-measured}, [result](log/98-full-iter-ensemble-passes-convergence.qmd)) pass temporal refinement on the baseline ([three selected five-second trajectories pass the raw audit; only one of ten finite-difference controls survives the derivative timeout]{.claim}[C-327](/Blog/tokamak-toolkit/claims.qmd#c-327){.cid .st-measured}, [the 18,432-trajectory design projects roughly 1,710–1,877 node-hours in the measured worker layout, before derivatives and recovery]{.claim}[C-328](/Blog/tokamak-toolkit/claims.qmd#c-328){.cid .st-preliminary}). Under [OQ-54](/Blog/tokamak-toolkit/decisions.qmd#oq-54), `tkit.uq.taylor_spline` completes five-second ITER hybrid uncertainty propagation and Sobol sensitivity via outward-rounded `binary64` Taylor/Bernstein p-boxes and `MAPIE` split-conformal calibration ([300 valid five-second strict-gate runs out of 324 (254 Sobol training, 46 untouched holdout, 24 invalid or cutoff-censored retained) in 4.33 node-hours, with warm-JIT parity 5.91 × 10^−16^]{.claim}[C-335](/Blog/tokamak-toolkit/claims.qmd#c-335){.cid .st-measured}, [untouched-holdout R^2^ of 0.964, 0.972, 0.885 and 0.877 across P_fus,mean, P_fus,end, W_th,end and Q_fus,end, with 90% MAPIE split-conformal half-widths of ±17.9 MW and ±19.7 MW on fusion power (95–100% holdout coverage)]{.claim}[C-336](/Blog/tokamak-toolkit/claims.qmd#c-336){.cid .st-measured}, [2,621,440 outward-rounded binary64 Taylor cells (131,072 leaves × 20 members) enclose P_fus,end mean in [90.4, 239.1] MW, p05 in [8.3, 157.2] MW and p95 in [201.5, 337.1] MW, with transport_error carrying S_1 = 0.843 and S_T = 0.868]{.claim}[C-337](/Blog/tokamak-toolkit/claims.qmd#c-337){.cid .st-measured}). Pedestal/equilibrium reference discrepancy remains unquantified ([K-035](/Blog/tokamak-toolkit/ceilings.qmd#k-035)).
 - **Profile Newton separately** ([K-022](/Blog/tokamak-toolkit/ceilings.qmd#k-022)), distinguishing compilation, ensemble evaluation and
   Jacobian cost. Historical speed-up belongs to v1.
 - **ASCOT5 follow-ups, before neutral-beam ions**: the alphas' mean birth energy ([K-011](/Blog/tokamak-toolkit/ceilings.qmd#k-011)) and the

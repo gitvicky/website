@@ -2,22 +2,73 @@
 title: Interactive modelling explorer
 toc: true
 toc-depth: 3
-date-modified: '2026-11-04'
+date-modified: '2026-11-11'
 ---
 
-The landing page uses the website typography, plain section headings and a machine choice and explains modelling through plain-language
-questions. Each module shows the information received, the problem solved, and the information
-passed onward. Technical names and recorded claims sit behind an expandable evidence panel.
-An additional physics panel provides the governing relation, exchanged quantities and units,
-and coupling assumptions for graduate readers. Its open state carries between modules.
-It separates schematic balance equations from the actual audited numerical protocol, and
-distinguishes the historical hard guard from the current continuous ITER closure.
+The landing-page explorer begins with a guided introduction to MAST-U and ITER modelling.
+After choosing a machine, readers follow the setup, connected physics, fast learned models,
+profile update and interpretation of the evidence. Each step pairs a labelled schematic with
+what goes in, what the toolkit does and a short takeaway. The walkthrough assumes no plasma
+physics background.
+
+The module map, equations, guard demonstration and recorded results remain in a collapsed
+reference section. Module headings pair technical names with plain-language questions;
+recorded claims sit behind expandable evidence panels. Physics panels provide governing
+relations, exchanged quantities and coupling assumptions. They start collapsed and retain
+the reader's expanded or collapsed preference between modules. Schematic balance equations
+remain distinct from the audited numerical protocol, and the historical hard guard remains
+distinct from the current continuous ITER closure.
+
+## Reading structure
+
+The walkthrough uses the same sequence for both machines: Set up, Connect, Speed up,
+Update and Check. Previous/Next controls and named step buttons let readers move at their
+own pace. The current step is identified in text and with an accessible current-step state.
+Changing machines resets the walkthrough to its setup and closes the reference section.
+Walkthrough progress is separate from the count of physics modules viewed.
+
+Each step offers a direct route into the relevant reference section. Its controls open that
+section and move keyboard focus to the requested heading. Existing machine/module bookmarks
+also open the reference section, preserving access to the detailed explorer. Reference section
+buttons retain the machine/module URL and work in the portable preview, whose base URL points
+to public reading links.
+
+The reference follows scenario, coupled time step, physics modules, surrogate selection and
+evidence. It retains the existing playback, module navigation, guard switches and evidence
+controls below the introductory walkthrough.
+
+The scenario summary distinguishes initial data, evolving quantities, prescribed inputs or
+coupled responses, and work outside the demonstrated scope. MAST refers here to the MAST-U
+modelling route. The MAST-U summary retains static imported geometry, prescribed sources and
+boundaries, and the failed transport accuracy comparison. The ITER summary distinguishes
+current-diffusion evolution from a new free-boundary equilibrium solve.
+
+An expandable reference defines symbols, units, cell/face locations, accepted-state and
+nonlinear-iteration notation, and model names. Equilibrium, heating and boundary interface
+descriptions change with the selected machine: reading prescribed CHEASE geometry is not
+described as computing a free-boundary solution, and prescribed MAST-U edge settings are not
+described as a predictive pedestal calculation. Shared physics panels retain the broader
+coupling explanation and link to technical methods.
+
+The guard demonstration labels its binary routing and assumed finite inputs explicitly.
+Its machine-specific note distinguishes the current ITER continuous closure from the
+hard-switch example. The evidence guide distinguishes numerical convergence, comparison
+against a reference, and formal local robustness; none substitutes for the other checks.
 
 ## What the visuals mean
+
+The walkthrough uses schematic SVG diagrams for magnetic layers, model dependencies,
+surrogate routing, trial acceptance and the evidence summary. Captions identify these as
+explanations rather than computed equilibria, numerical trajectories or performance scales.
+No new simulation values are introduced. Diagram labels and accompanying text carry the
+meaning without depending on colour or motion.
 
 The machine drawings and dependency map are schematic, not equilibria, device engineering
 drawings or evidence of completed coupling. The route labels distinguish implemented work,
 limited evidence and planned work. The topics-viewed count records reading progress only.
+The offline JOREK stability branch is hidden from the map and module traversal while it is
+outside the active coupling route. Its [technical documentation](jorek.qmd) remains available.
+Existing stability bookmarks open the selected machine's core solver instead.
 
 The guard switches demonstrate routing: acceptable inputs and outputs use a fast response;
 a failed check uses a fallback. They do not execute a surrogate, a plasma solver or a formal
@@ -47,9 +98,13 @@ primary accent for the active exchange.
 The ITER convergence chart reads the same public CSV as the existing convergence figure.
 It shows maximum endpoint change across the checked quantities for each original ensemble case,
 with adjacent maximum-step comparisons selectable. [C-305](/Blog/tokamak-toolkit/claims.qmd#c-305) and [C-306](/Blog/tokamak-toolkit/claims.qmd#c-306) define the result and scope.
-The proof tiles use [C-326](/Blog/tokamak-toolkit/claims.qmd#c-326) directly, including the unresolved and out-of-domain states.
-MAST-U's evidence route preserves the static equilibrium result ([C-019](/Blog/tokamak-toolkit/claims.qmd#c-019)), failed closed-loop
-comparison ([C-179](/Blog/tokamak-toolkit/claims.qmd#c-179)), and [later scope limitation](verification.qmd#mastu-scope).
+The proof tiles use [C-326](/Blog/tokamak-toolkit/claims.qmd#c-326) directly, including the unresolved and out-of-domain states, for
+the separately packaged ITER version 2 study. MAST-U's evidence route preserves the static
+equilibrium result ([C-019](/Blog/tokamak-toolkit/claims.qmd#c-019)), the original model's failed closed-loop comparison ([C-179](/Blog/tokamak-toolkit/claims.qmd#c-179)), and
+[later scope limitation](verification.qmd#mastu-scope). That original comparison is not a
+coupled accuracy result for the retrained candidate. The introductory evidence summary keeps
+failed accuracy, non-evaluable reference comparisons and numerical convergence distinct;
+scientific claims and generated evidence remain unchanged.
 
 ## Export and checks
 
@@ -64,6 +119,19 @@ into that asset. Missing claims or nonfinite chart values fail generation. The d
 scrub covers browser scripts as well as prose; link checks cover literal HTML and script links.
 
 Focused export tests check source parity, missing claims, link handling and disclosure checks.
-The browser check exercises both machines, module traversal, guard fallback, chart controls,
-deep links, per-machine reading progress and narrow-screen layout. The preview does not replace
+The browser check exercises all walkthrough steps, accessible diagram names, step focus,
+machine resets and detail links. It also covers both machines, module traversal, guard fallback, chart controls,
+deep links, section focus without navigation away from the portable preview, machine-specific
+interfaces, persistent physics-panel state, per-machine reading progress and narrow-screen
+layout with the notation and evidence guides expanded. The preview does not replace
 the owner's Quarto render and publication review.
+The browser check also accepts a rendered landing-page path as its final argument. The
+explorer stylesheet lets that page fit Quarto's grid on narrow screens while older static
+diagrams keep their own horizontal scrolling.
+
+## Changelog
+
+- 2026-11-11: Added a guided machine walkthrough with labelled schematic visuals, plain-language
+  inputs and actions, and an optional detailed reference. Scientific evidence is unchanged.
+- 2026-11-04: [Structured machine explorer](../log/107-structured-machine-explorer.qmd)
+  separates scenario scope, interfaces, guard policy and evidence interpretation.

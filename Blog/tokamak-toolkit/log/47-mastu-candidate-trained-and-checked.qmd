@@ -12,20 +12,21 @@ milestone: M4
 [new component]{.chip .built} [measurement]{.chip .measured} Entry 47 · milestone M4
 :::
 
-The owner approved one bounded MAST-U training experiment. Its single submitted job
-completed within the approved allocation and retained each ensemble member's selected
-checkpoint, along with the training and validation history.
+The new MAST-U candidate passes the existing held-out flux criteria, but its coupled
+temperature accuracy is still untested. The owner-approved training job completed within
+its allocation and saved each ensemble member's selected checkpoint, along with training
+and validation histories.
 
-The completion audit binds the saved model to the reviewed source snapshot and frozen
-data manifest. It verifies original split indices and feedback-row lineage, checks the
+The completion audit verifies which code snapshot and fixed dataset manifest produced
+the saved model. It verifies original split indices and feedback-row lineage, checks the
 actual sampling counts and compares the resulting normalization and physical box with
 the preparation. The saved parameters and tested predictions are finite:
 [164 completion checks pass, binding the saved candidate to the reviewed snapshot and frozen data/splits, with finite parameters/history and tested member/served predictions]{.claim}[C-186](/Blog/tokamak-toolkit/claims.qmd#c-186){.cid .st-measured}. The candidate stays in a separate directory.
 
 The local offline comparison keeps validation, existing holdouts and refresh training
 states separate. Results are mixed: the existing held-out flux gates pass, one flux
-median improves and the other regresses slightly. Refresh training medians improve
-modestly while their tails worsen. Those training scores do not measure generalization,
+median improves and the other regresses slightly. On the new training states, median errors improve modestly while the largest errors
+worsen. Those training scores do not measure generalization,
 and passing the flux gates does not establish coupled temperature accuracy.
 
 | check | recorded outcome |
@@ -36,8 +37,8 @@ and passing the flux gates does not establish coupled temperature accuracy.
 | monotonicity | saved-parameter and sampled derivative diagnostics pass; formal proofs pending |
 | coupled comparison | candidate replay pending; [K-030](/Blog/tokamak-toolkit/ceilings.qmd#k-030) open |
 
-Every exported member and the served ensemble pass the unchanged mixed numerical
-parity tolerance. Sampled physical derivatives have no negative values for the required
+Every exported member and the ensemble used by the simulation agree with the original
+implementation within the unchanged mixed absolute and relative tolerance. Sampled physical derivatives have no negative values for the required
 monotone pairs. This checks the implementation and saved parameters; it does not replace
 the formal M4 proof.
 

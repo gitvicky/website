@@ -18,8 +18,8 @@ network outputs in their signed-log training units, but converting those interva
 back to flux overflowed. A [guard](../primer.qmd) needs finite physical
 limits before it can use these certificates.
 
-The follow-up uses alpha-CROWN, which optimizes the linear relaxations used to bound
-the network. On each input box, we intersect its interval with ordinary CROWN and
+The follow-up uses alpha-CROWN. It optimizes linear upper and lower approximations,
+called relaxations, that enclose the network's nonlinear activations. On each input box, we intersect its interval with ordinary CROWN and
 interval propagation. Each interval encloses the same network, so their intersection
 retains that enclosure while taking the tightest available endpoint. Interval
 propagation also preserves the nonnegative range of the heat-flux heads.
@@ -37,8 +37,8 @@ These are comparisons of two budgeted runs: the optimized calculation used one l
 whereas the original CROWN calculation used four. The reductions therefore describe
 the retained calculations, rather than isolating the effect of optimization.
 
-Every member still has an upper or lower bound too large for the inverse signed-log
-transform. The reports preserve the finite training-space bounds and explicitly mark
+Every member still has an endpoint too large for the inverse signed-log transform,
+which converts the network's training units back to physical flux. The reports preserve the finite training-space bounds and explicitly mark
 the physical result unknown. The larger numerical values are bounds produced by
 relaxation; we have no counterexample showing that the network actually reaches them.
 
@@ -46,15 +46,17 @@ Before bounding, each member export is compared with JAX on random-box and held-
 inputs. The evidence audit checks the saved hashes, complete boxes, member outcomes
 and overflow reasons. These checks share the toolkit's export and audit machinery;
 they are not an independent implementation of the proof. The calculation concerns
-real-valued networks represented by saved parameters, with float64 arithmetic and no
-directed-rounding guarantee.
+real-valued networks represented by saved parameters. It uses float64 arithmetic without
+directed rounding, so it does not certify enclosure of floating-point round-off.
 
 ## What's next
 
 V5 remains incomplete. Tighter physical transport bounds are still required for
 certificate-bound guards. EC and pedestal keep their earlier finite enclosures, and
 MAST-U's accepted certification limitation remains in force. Local robustness, the
-EC coupled comparison and the owner's certification review remain ahead.
+electron-cyclotron (EC) coupled comparison and the owner's certification review remain ahead.
+
+Technical details → [optimized output bounds](../technical/verification.qmd#optimized-output-bounds).
 
 ::: {.entry-links}
 **Technical details →** [Verification › optimized output bounds](/Blog/tokamak-toolkit/technical/verification.qmd#optimized-output-bounds)  

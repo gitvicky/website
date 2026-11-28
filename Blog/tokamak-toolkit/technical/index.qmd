@@ -9,6 +9,10 @@ The bar for these pages: a competent reader should be able to re-implement any c
 its section and expect to reproduce the published numbers to the stated tolerance. Where a
 section falls short of that, it says what is missing.
 
+**Notation correction:** the conversion from IMAS `gm3` to $G$ below uses division by
+$\rho_{t,b}^2$. The earlier table said multiplication. See the
+[erratum](../errata.qmd#gm3-notation).
+
 Code excerpts are real, at most 15 lines, and labelled with their file and the commit they
 were copied from. The Python package is called `tkit`. Every number links to its row in the
 [claims register](../claims.qmd); deliberate shortcuts are listed under
@@ -22,6 +26,18 @@ now passes the complete ensemble ([all 33 original cases reach five seconds at a
 :::
 
 ## Sections
+
+For a first pass, read [core state](core-state.qmd), [coupling loop](coupling-loop.qmd),
+then [guard and fallback](guard.qmd). These explain what moves through the simulation and
+when a learned response is used. Use the routes below for a specific question.
+
+| Reading goal | Route | Distinction to keep in mind |
+|---|---|---|
+| Reconstruct a time step | [Transport solver](transport-solver.qmd), [coupling loop](coupling-loop.qmd), [backends](backends.qmd) | The toy core and TORAX have separate solver paths. |
+| Understand learned physics | [Datasets](datasets.qmd), [surrogates](surrogates.qmd), [guard](guard.qmd) | Held-out accuracy does not establish coupled trajectory accuracy. |
+| Assess the evidence | [Verification](verification.qmd), [solver protocol](solver-learning.qmd), [uncertainty](uncertainty.qmd) | Proofs, numerical convergence and uncertainty coverage answer different questions. |
+| Trace a reported result | [Provenance](provenance.qmd), [tests](tests.qmd), [claims register](../claims.qmd) | A retained result applies to its recorded model, settings and source revision. |
+| Follow edge-stability work | [JOREK](jorek.qmd) | This is an offline study, with its own convergence limits. |
 
 The [interactive modelling explorer](explorer.qmd) describes the landing-page map,
 its graduate-level physics panels and the provenance of its visual evidence.
@@ -44,10 +60,11 @@ In roughly the order you would build the system:
 11. [Datasets](datasets.qmd): TGLF, the sampling space per machine, the version 1 datasets
     and their domain against the measured equilibria.
 12. [Surrogates](surrogates.qmd): the baseline ensembles, the recreated TGLF-NN network, output
-    scaling, learning curves, active learning round 1, and the heat-flux sign (M3, in progress).
+    scaling, learning curves, active learning round 1, and the heat-flux sign; later sections
+    record M3 closure and M4 feedback work.
 
 13. [Verification](verification.qmd): checked exports, property contracts and saved-run
-    closed-loop comparison. Proof certificates and calibrated intervals are recorded with their limits; certification review remains pending.
+    closed-loop comparison. The scoped certification and the unresolved properties are recorded separately.
 
 14. [Uncertainty propagation](uncertainty.qmd): actual ITER prior propagation, linearisation cross-check, sensitivity and conditional reference-label calibration; physical validation limits.
 
@@ -65,7 +82,7 @@ In roughly the order you would build the system:
 | $T_e, T_i$ | electron and ion temperature | eV |
 | $n_e$ | electron density | m⁻³ |
 | $V$, $V' = \partial V/\partial\rho$ | enclosed volume and its derivative with respect to $\rho$ | m³ |
-| $G = \langle\lvert\nabla\rho\rvert^2\rangle$ | flux-surface average (IMAS `gm3` times $\rho_{t,b}^2$) | m⁻² |
+| $G = \langle\lvert\nabla\rho\rvert^2\rangle$ | flux-surface average (IMAS `gm3` divided by $\rho_{t,b}^2$) | m⁻² |
 | $\chi_e, \chi_i$ | heat diffusivities | m² s⁻¹ |
 | $D_e$, $v_e$ | particle diffusivity, pinch velocity (negative inward) | m² s⁻¹, m s⁻¹ |
 | $q_e, q_i$, $s_n$ | heating densities, particle source | W m⁻³, m⁻³ s⁻¹ |

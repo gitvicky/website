@@ -11,7 +11,11 @@ disclosure:
 
 ## Current position
 
-M4 has its verification records, guard integration and cheap CI re-proof. ITER version 2 is packaged separately; its actual local-robustness result is [12 states proved, three unknown and five outside domain under the actual local-robustness tolerance]{.claim}[C-326](/Blog/tokamak-toolkit/claims.qmd#c-326){.cid .st-measured}. The earlier negative proof investigation remains historical evidence ([both full-box pilots retain nonfinite physical enclosures after all final objectives run; independent graph, constraint and corrected-dual replay passes, with no finite physical candidate]{.claim}[C-297](/Blog/tokamak-toolkit/claims.qmd#c-297){.cid .st-preliminary}); the owner grants certification within the stated limits under [OQ-52](/Blog/tokamak-toolkit/decisions.qmd#oq-52). [OQ-42](/Blog/tokamak-toolkit/decisions.qmd#oq-42), [OQ-45](/Blog/tokamak-toolkit/decisions.qmd#oq-45) and [OQ-46](/Blog/tokamak-toolkit/decisions.qmd#oq-46) retain the stated limits. No failed proof or out-of-domain robustness box is relabelled as a pass. The guard artifact audit is [all four verified input boxes match the previous loaders; 48 of 48 retained pedestal states keep identical predictions and decisions; none of the 57 EC states is inside the exact proof boxes, so no EC certificate-based output check applies there]{.claim}[C-284](/Blog/tokamak-toolkit/claims.qmd#c-284){.cid .st-measured}.
+Start here for the accepted deliverable. The [M3 work record](#m3-record) and later
+investigation notes retain earlier plans in their original sequence; their future-tense
+instructions describe what was next at that time.
+
+M4 has its verification records, guard integration and cheap CI re-proof. ITER version 2 is packaged separately; its historical per-member CROWN local-robustness result is [12 states proved, three unknown and five outside domain under the actual local-robustness tolerance]{.claim}[C-326](/Blog/tokamak-toolkit/claims.qmd#c-326){.cid .st-measured}, and coupled outward-rounded `binary64` Zonotope-Taylor verification ([OQ-55](/Blog/tokamak-toolkit/decisions.qmd#oq-55)) now proves every in-domain state ([all 15 in-domain V6 states proved, zero unknown and five outside domain at one leaf, tightening previously unknown states 0, 3157 and 7893 from 1.71×, 1.63× and 1.39× of tolerance to 0.039×, 0.121× and 0.100× (13.4×–43.8× tighter)]{.claim}[C-339](/Blog/tokamak-toolkit/claims.qmd#c-339){.cid .st-tested}) while tightening `EPEDNN` trajectory bounds ([64-leaf outward-rounded binary64 Zonotope-Taylor bounds narrow GH0 pedestal pressure to [0.0442, 0.0584] MPa (41.0× tighter than CROWN) and width to [0.0348, 0.0413] psi_norm (44.7× tighter), cutting worst-case width/sample-span from 119.1× to 1.98×]{.claim}[C-338](/Blog/tokamak-toolkit/claims.qmd#c-338){.cid .st-tested}) and interior `EC` local bounds ([coupled five-member binary64 Zonotope-Taylor bounds tighten interior 1% and 2% EC boxes by 9.0× (40.5× to 4.49× sample span) and 16.6× while running about 5× faster than five uncoupled CROWN passes]{.claim}[C-340](/Blog/tokamak-toolkit/claims.qmd#c-340){.cid .st-tested}). The earlier negative proof investigation remains historical evidence ([both full-box pilots retain nonfinite physical enclosures after all final objectives run; independent graph, constraint and corrected-dual replay passes, with no finite physical candidate]{.claim}[C-297](/Blog/tokamak-toolkit/claims.qmd#c-297){.cid .st-preliminary}); the owner grants certification within the stated limits under [OQ-52](/Blog/tokamak-toolkit/decisions.qmd#oq-52) and [OQ-55](/Blog/tokamak-toolkit/decisions.qmd#oq-55). [OQ-42](/Blog/tokamak-toolkit/decisions.qmd#oq-42), [OQ-45](/Blog/tokamak-toolkit/decisions.qmd#oq-45) and [OQ-46](/Blog/tokamak-toolkit/decisions.qmd#oq-46) retain their stated limits. No failed proof or out-of-domain robustness box is relabelled as a pass. The guard artifact audit is [all four verified input boxes match the previous loaders; 48 of 48 retained pedestal states keep identical predictions and decisions; none of the 57 EC states is inside the exact proof boxes, so no EC certificate-based output check applies there]{.claim}[C-284](/Blog/tokamak-toolkit/claims.qmd#c-284){.cid .st-measured}.
 
 The full original ITER ensemble now passes the numerical convergence gate
 under a new continuous transport closure ([all 33 original cases reach five seconds at all three maximum-step settings: 99 of 99 valid trajectories and 264 of 264 passing endpoint comparisons]{.claim}[C-305](/Blog/tokamak-toolkit/claims.qmd#c-305){.cid .st-measured}, [the largest changes are 0.219% for coarse-to-middle and 0.0423% for middle-to-fine, both below the 1% acceptance limit]{.claim}[C-306](/Blog/tokamak-toolkit/claims.qmd#c-306){.cid .st-measured}).
@@ -23,53 +27,59 @@ state its limits. Historical hard-switch ladder failures ([C-295](/Blog/tokamak-
 remain historical results rather than being relabelled as passing.
 
 The earlier uncertainty study retains its prior definitions, nonlinear flags
-([C-287](/Blog/tokamak-toolkit/claims.qmd#c-287)) and calibration evidence ([C-285](/Blog/tokamak-toolkit/claims.qmd#c-285)). The complete current-baseline design and
-driver now use [OQ-51](/Blog/tokamak-toolkit/decisions.qmd#oq-51). [three selected five-second trajectories pass the raw audit; only one of ten finite-difference controls survives the derivative timeout]{.claim}[C-327](/Blog/tokamak-toolkit/claims.qmd#c-327){.cid .st-measured}. [the 18,432-trajectory design projects roughly 1,710–1,877 node-hours in the measured worker layout, before derivatives and recovery]{.claim}[C-328](/Blog/tokamak-toolkit/claims.qmd#c-328){.cid .st-preliminary}. Full execution and
-complete derivative validation remain incomplete and are excluded from the accepted
-bounded completion scope. [OQ-52](/Blog/tokamak-toolkit/decisions.qmd#oq-52) records closure acceptance and reduced-scope M5
-physicist sign-off, retaining unquantified pedestal/equilibrium discrepancy ([K-035](/Blog/tokamak-toolkit/ceilings.qmd#k-035)).
-Any extension needs a separate scope/resource decision.
+([C-287](/Blog/tokamak-toolkit/claims.qmd#c-287)) and calibration evidence ([C-285](/Blog/tokamak-toolkit/claims.qmd#c-285)). On the adopted continuous baseline (`[OQ-51](/Blog/tokamak-toolkit/decisions.qmd#oq-51)`),
+the pilot established the cost of brute-force trajectory sampling ([three selected five-second trajectories pass the raw audit; only one of ten finite-difference controls survives the derivative timeout]{.claim}[C-327](/Blog/tokamak-toolkit/claims.qmd#c-327){.cid .st-measured};
+[the 18,432-trajectory design projects roughly 1,710–1,877 node-hours in the measured worker layout, before derivatives and recovery]{.claim}[C-328](/Blog/tokamak-toolkit/claims.qmd#c-328){.cid .st-preliminary}). Under [OQ-54](/Blog/tokamak-toolkit/decisions.qmd#oq-54), the owner approved Architecture A
+(`tkit.uq.taylor_spline`), completing five-second ITER hybrid uncertainty propagation and
+Sobol sensitivity via outward-rounded `binary64` second-order Taylor models and `MAPIE`
+split-conformal calibration ([300 valid five-second strict-gate runs out of 324 (254 Sobol training, 46 untouched holdout, 24 invalid or cutoff-censored retained) in 4.33 node-hours, with warm-JIT parity 5.91 × 10^−16^]{.claim}[C-335](/Blog/tokamak-toolkit/claims.qmd#c-335){.cid .st-measured}; [untouched-holdout R^2^ of 0.964, 0.972, 0.885 and 0.877 across P_fus,mean, P_fus,end, W_th,end and Q_fus,end, with 90% MAPIE split-conformal half-widths of ±17.9 MW and ±19.7 MW on fusion power (95–100% holdout coverage)]{.claim}[C-336](/Blog/tokamak-toolkit/claims.qmd#c-336){.cid .st-measured}; [2,621,440 outward-rounded binary64 Taylor cells (131,072 leaves × 20 members) enclose P_fus,end mean in [90.4, 239.1] MW, p05 in [8.3, 157.2] MW and p95 in [201.5, 337.1] MW, with transport_error carrying S_1 = 0.843 and S_T = 0.868]{.claim}[C-337](/Blog/tokamak-toolkit/claims.qmd#c-337){.cid .st-measured}),
+while retaining unquantified pedestal/equilibrium discrepancy ([K-035](/Blog/tokamak-toolkit/ceilings.qmd#k-035)).
 
 ## Accepted package and retained limitations {#m4}
 
 | work | state | next decision |
 |---|---|---|
-| M4 model-bound evidence and four records | v2 packaged; robustness limitations retained | owner-approved within stated limits ([OQ-52](/Blog/tokamak-toolkit/decisions.qmd#oq-52)) |
+| M4 model-bound evidence and certificates | v2 Zonotope-Taylor certificates packaged ([C-338](/Blog/tokamak-toolkit/claims.qmd#c-338), [C-339](/Blog/tokamak-toolkit/claims.qmd#c-339), [C-340](/Blog/tokamak-toolkit/claims.qmd#c-340)); [K-033](/Blog/tokamak-toolkit/ceilings.qmd#k-033)/K-034 limits retained | owner-approved under [OQ-52](/Blog/tokamak-toolkit/decisions.qmd#oq-52) and [OQ-55](/Blog/tokamak-toolkit/decisions.qmd#oq-55) |
 | guard artifacts and fallback monitor | implemented; no proof box expanded; revised [OQ-50](/Blog/tokamak-toolkit/decisions.qmd#oq-50) alert policy adopted | no threshold decision is outstanding |
-| cheap CI re-proof | implemented and checked | no additional compute |
-| hybrid calibration and Bayesian reference-label audit | computed; conditional assumptions stated | conditional assumptions retained under reduced-scope acceptance |
-| ITER numerical baseline | full ensemble convergence passed ([C-305](/Blog/tokamak-toolkit/claims.qmd#c-305), [C-306](/Blog/tokamak-toolkit/claims.qmd#c-306)) | frozen closure accepted ([OQ-52](/Blog/tokamak-toolkit/decisions.qmd#oq-52)); full UQ excluded from bounded completion |
-| ITER Monte Carlo, linearisation and sensitivity | historical study retained | full current-baseline execution remains incomplete; separate future scope/resource decision |
+| cheap CI re-proof | implemented and checked (including [OQ-55](/Blog/tokamak-toolkit/decisions.qmd#oq-55) binary64 certificates) | no additional compute |
+| hybrid calibration and Bayesian reference-label audit | computed; conditional assumptions stated | conditional assumptions retained |
+| ITER numerical baseline | full ensemble convergence passed ([C-305](/Blog/tokamak-toolkit/claims.qmd#c-305), [C-306](/Blog/tokamak-toolkit/claims.qmd#c-306)) | frozen closure accepted ([OQ-52](/Blog/tokamak-toolkit/decisions.qmd#oq-52)) |
+| ITER five-second full UQ and sensitivity | certified via dual-layer binary64 Taylor-spline + MAPIE conformal p-box ([C-335](/Blog/tokamak-toolkit/claims.qmd#c-335), [C-336](/Blog/tokamak-toolkit/claims.qmd#c-336), [C-337](/Blog/tokamak-toolkit/claims.qmd#c-337)) | full-UQ sign-off granted under [OQ-54](/Blog/tokamak-toolkit/decisions.qmd#oq-54) |
 | internal predictor/corrector diagnosis | completed with parent-trajectory parity; internal branch mismatch and a local residual contribution established | historical checkpoint protocol superseded by the passing continuous baseline |
-| pedestal/equilibrium physical discrepancy | unquantified | accepted as unquantified within the reduced scope |
+| pedestal/equilibrium physical discrepancy | unquantified | accepted as unquantified within Tier A scope |
 | public draft entries | prepared locally | owner publication decision |
 
-## JOREK: finish J5, then decide its role {#jorek}
+## JOREK: fine-grid checks and L1 closeout {#jorek}
 
 1. Done: the second case (b) job is analysed with the pre-registered window rule. n = 12, 16
    and 20 grow at the pedestal, weakly; n = 1–8 show no measurable growth by the end
    ([entry 73](log/73-case-b-n-scan-three-pedestal-modes.qmd)).
 2. Done: the time-step check. Each of n = 12, 16 and 20 restarted from the same snapshot at
    Δt = 1 and Δt = 0.5; halving the step changes γ by about one part in ten thousand
-   ([entry 75](log/75-time-step-check-of-the-case-b-pedestal-modes.qmd)). The doubled grid's
-   axisymmetric state is ready.
-3. Incomplete: the grid check ([OQ-43](/Blog/tokamak-toolkit/decisions.qmd#oq-43), the owner chose the full check). All listed chains have ended. The measured-cost projection invokes the existing stop rule; unused job slots do not permit continued links ([all three selected fine-grid checks remain incomplete; the measured-cost projection exceeds the existing compute envelope and further submissions stop]{.claim}[C-291](/Blog/tokamak-toolkit/claims.qmd#c-291){.cid .st-preliminary}).
-4. Retain the unchanged-rule incomplete result and resource decision. Do not quote a fine-grid growth rate or infer stability from insufficient growth.
-5. The owner then decides what JOREK becomes in the toolkit: a surrogate of a JOREK quantity,
-   reference runs only, or neither. One case (b) n-scan costs about two six-hour node-jobs
-   before any convergence check, which bears on that choice.
+   ([entry 75](log/75-time-step-check-of-the-case-b-pedestal-modes.qmd)).
+3. Done (not converged): under [OQ-53](/Blog/tokamak-toolkit/decisions.qmd#oq-53), Option 0B (case (a) n = 12, 16 at 160 × 256) failed
+   Decision 7 ([n = 12 shifts −25.4% (82.9 to 61.8 kHz, rms 0.0037) and n = 16 shifts −1.7% (70.6 to 69.4 kHz, rms 0.0017), with both flipping localization from edge to axis (psi_N = 0.01) in 3.34 node-h]{.claim}[C-330](/Blog/tokamak-toolkit/claims.qmd#c-330){.cid .st-measured}) and Option 0A (Bezier-seeded case (b) n = 20 at
+   160 × 256) ran 2,100 healthy steps but dropped −60.2% below 80 × 128
+   ([2,160 s^−1^ over 2,100 healthy steps (t = 22 to 2071, 1.08 decades growth, R^2^ = 0.9988 on [1600, 2071], 3.75 node-h), −60.2% below 80 x 128 (5,419 s^−1^) and still slowly settling]{.claim}[C-331](/Blog/tokamak-toolkit/claims.qmd#c-331){.cid .st-preliminary}). Coarse 80 × 128 high-n pedestal rates are not grid-converged.
+4. Done: the J5 workflow is promoted to reusable Tier A coupling
+   (`tkit.physics.jorek_stability`, IMAS DD 4.1.1 export, and `tkit jorek-check`,
+   [75 of 75 JOREK unit tests and 4 of 4 independent regression tests pass in standard and TKIT_TIER_A_ONLY=1 modes]{.claim}[C-332](/Blog/tokamak-toolkit/claims.qmd#c-332){.cid .st-tested}), with MAST-U axisymmetric feasibility demonstrated after boundary
+   smoothing ([0.95× contraction and m <= 8 Fourier smoothing remove X-point Jacobian inversion (Z = ±1.05 m), pass check_grid, and complete 50 axisymmetric steps (t = 21.11) with positive density and temperature]{.claim}[C-333](/Blog/tokamak-toolkit/claims.qmd#c-333){.cid .st-measured}).
+5. Closed at L1 ([OQ-53](/Blog/tokamak-toolkit/decisions.qmd#oq-53)): total campaign spend was [11.04 of 20.0 node-h spent (2,827 core-h across 8 jobs; 8.96 node-h unused), with 160 x 256 runs costing roughly 850–960 core-h for 1–2 modes against the 500 core-h/state surrogate gate]{.claim}[C-334](/Blog/tokamak-toolkit/claims.qmd#c-334){.cid .st-reviewed}. Because doubled-grid
+   cost exceeds the pre-registered 500 core-h/state gate, JOREK closes at **L1 offline
+   stability auditing** and no L3 surrogate inside `lax.scan` is pursued.
 
 ## Decisions ahead {#decisions-ahead}
 
 | when | decision |
 |---|---|
 | guard alert policy | revised report-only thresholds already adopted under [OQ-50](/Blog/tokamak-toolkit/decisions.qmd#oq-50) |
-| end of J5 | JOREK's role: surrogate, reference runs, or neither |
+| end of J5 | closed at L1 offline stability auditing under [OQ-53](/Blog/tokamak-toolkit/decisions.qmd#oq-53); no L3 surrogate |
 | M4 closeout | scoped certification granted under [OQ-52](/Blog/tokamak-toolkit/decisions.qmd#oq-52) |
 
 ## M5 inputs and accepted scope {#m5}
 
-[OQ-47](/Blog/tokamak-toolkit/decisions.qmd#oq-47) fixes the minimal Tier A scenario, priors and quantities of interest; [OQ-51](/Blog/tokamak-toolkit/decisions.qmd#oq-51) fixes current-baseline transport calibration, with [OQ-48](/Blog/tokamak-toolkit/decisions.qmd#oq-48) retained for historical results and as the conservative alternative. Do not reopen those decisions to repair numerical failures. Retain the same cases and physics through temporal refinement. The new continuous baseline now supplies its declared numerical pass. The complete adopted design is implemented; its full uncertainty and sensitivity execution remains unrun. Pedestal and equilibrium discrepancy remain unquantified; marginal conformal intervals do not supply a validated final-power error bound. [OQ-52](/Blog/tokamak-toolkit/decisions.qmd#oq-52) grants physicist sign-off for the bounded deliverable, with full UQ explicitly incomplete.
+[OQ-47](/Blog/tokamak-toolkit/decisions.qmd#oq-47) fixes the minimal Tier A scenario, priors and quantities of interest; [OQ-51](/Blog/tokamak-toolkit/decisions.qmd#oq-51) fixes current-baseline transport calibration, with [OQ-48](/Blog/tokamak-toolkit/decisions.qmd#oq-48) retained for historical results and as the conservative alternative. Do not reopen those decisions to repair numerical failures. Retain the same cases and physics through temporal refinement. The continuous baseline supplies its declared numerical pass ([all 33 original cases reach five seconds at all three maximum-step settings: 99 of 99 valid trajectories and 264 of 264 passing endpoint comparisons]{.claim}[C-305](/Blog/tokamak-toolkit/claims.qmd#c-305){.cid .st-measured}), and [OQ-54](/Blog/tokamak-toolkit/decisions.qmd#oq-54) completes full five-second uncertainty propagation and global Sobol sensitivity via `tkit.uq.taylor_spline` ([300 valid five-second strict-gate runs out of 324 (254 Sobol training, 46 untouched holdout, 24 invalid or cutoff-censored retained) in 4.33 node-hours, with warm-JIT parity 5.91 × 10^−16^]{.claim}[C-335](/Blog/tokamak-toolkit/claims.qmd#c-335){.cid .st-measured}, [untouched-holdout R^2^ of 0.964, 0.972, 0.885 and 0.877 across P_fus,mean, P_fus,end, W_th,end and Q_fus,end, with 90% MAPIE split-conformal half-widths of ±17.9 MW and ±19.7 MW on fusion power (95–100% holdout coverage)]{.claim}[C-336](/Blog/tokamak-toolkit/claims.qmd#c-336){.cid .st-measured}, [2,621,440 outward-rounded binary64 Taylor cells (131,072 leaves × 20 members) enclose P_fus,end mean in [90.4, 239.1] MW, p05 in [8.3, 157.2] MW and p95 in [201.5, 337.1] MW, with transport_error carrying S_1 = 0.843 and S_T = 0.868]{.claim}[C-337](/Blog/tokamak-toolkit/claims.qmd#c-337){.cid .st-measured}), keeping deterministic operator Taylor bounds separate from finite-sample `TORAX` conformal calibration. Pedestal and equilibrium reference discrepancy remain unquantified ([K-035](/Blog/tokamak-toolkit/ceilings.qmd#k-035)).
 
 ## M3 work record {#m3-record}
 
@@ -171,6 +181,11 @@ After each completed step, update its narrative entry, technical section, claims
 milestone state and executed statistics. Counts that reuse unchanged execution reports retain
 that qualification. Drafts and disclosure-held pages remain in the private review copy until
 the owner reviews them. The owner renders and publishes the separate website handoff.
+
+## Historical M4 reference-investigation updates
+
+These updates record successive checkpoints before the later scope decisions at the top
+of this page. Read them as the investigation history, not as a new execution request.
 
 M3 closed on 10 Oct 2026 ([entry 41](log/41-m3-closed.qmd)). The reference diagnostic
 is now consumed ([the diagnostic completes in 517 seconds within its 30-minute bound, with 40 finite converged steps, exact historical temperature/density/poloidal-flux-profile and final-mask equality, and 171 passing saved-output integrity checks]{.claim}[C-193](/Blog/tokamak-toolkit/claims.qmd#c-193){.cid .st-measured}). [OQ-32](/Blog/tokamak-toolkit/decisions.qmd#oq-32) retains the current nonnegative

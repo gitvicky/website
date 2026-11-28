@@ -22,9 +22,9 @@ TORAX divides the plasma radius into thin shells and, at each time step, solves 
 per shell: the change in stored energy equals heat flowing in, minus heat flowing out, plus
 local heating. Summed over all shells, the fluxes between neighbouring shells cancel, leaving
 one balance for the whole plasma: change in stored energy equals heating minus the flux through
-the edge. We computed this balance after every step from TORAX's own coefficients and checked
-that it closes. We did not write our own physics for this, because a second implementation of
-TORAX's equations would test our implementation, not TORAX's.
+the edge. We reconstructed this balance after every step from TORAX's own coefficients. This checks
+whether the computed step satisfies the equations TORAX assembled; it is not an independent
+check of those equations' physics.
 
 We computed one term independently: the heat flux through the edge, from the temperature
 gradient at the boundary. It matches the balance's edge term to [10^-10^]{.claim}[C-039](/Blog/tokamak-toolkit/claims.qmd#c-039){.cid .st-tested}.
@@ -37,7 +37,7 @@ solver setting that stops iterating early, and there about [about 0.8%]{.claim}[
 energy is unaccounted for. The residual decreases with more iterations, so it comes from the
 early stop, not from the equations.
 
-The largest term is on the source side. TORAX holds the temperature at the top of the edge
+The balance also exposes how the prescribed edge temperature is maintained. TORAX holds the temperature at the top of the edge
 region (the "pedestal") at a prescribed value by adding a large artificial source there, which
 adds or removes whatever power is needed. In the 80-second ramp-up, most of the heating power
 goes into this source:

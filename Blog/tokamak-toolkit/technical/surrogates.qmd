@@ -7,24 +7,62 @@ date-modified: '2026-10-10'
 
 ## Purpose
 
-Fast models of TGLF's turbulent fluxes, so that the coupled loop of M1 can call a turbulence
-model at every radius and time step. Each surrogate is a deep ensemble: the members' mean is the
-prediction, and their spread is the uncertainty the [guard](guard.qmd) reads. Each trained model
-is written once, read-only, with a provenance record that binds it to the digest of the dataset
-it was trained on (brief invariant 6).
+Surrogates replace expensive physics calls inside the coupled simulation. This page documents
+three M3 routes: TGLF turbulent transport, GENRAY electron-cyclotron (EC) heating and current
+drive, and the pretrained EPEDNN ITER pedestal model. Transport and EC use ensembles; the
+pedestal route uses a single network and supplies no ensemble uncertainty estimate.
 
-The brief's M3 acceptance criteria are: held-out accuracy meets the target in the configuration;
-the surrogate is differentiable and runs inside the M1 loop; the end-to-end speedup is measured
-and reported. Dataset v3 and its final ReLU/monotone models are complete. The monotone models
-pass the held-out transport target and the strict local loop checks at a tighter Newton
-tolerance; matched final-model timing remains in progress. The sampled structure checks, threshold-classification limits and
-uncalibrated spread are documented below.
+The [guard](guard.qmd) decides when each prediction may be used and when to use its declared
+fallback. For ensembles, member disagreement is an uncertainty diagnostic that needs
+calibration before it can support a coverage claim. Trained artifacts are written once,
+read-only, with provenance tied to their source datasets (brief invariant 6).
 
-This page includes the results prepared for draft entries 21–34.
+**Scope and status.** M3 closed after the [acceptance audit](#m3-audit) and MAST-U timing.
+Its criteria cover held-out accuracy, differentiable coupled execution, and measured runtime.
+They do not establish whole-domain accuracy or a complete uncertainty guarantee. This page
+retains the development sequence, including failed attempts and requirements that were still
+pending at each checkpoint. Early M4 feedback-retraining sections follow the M3 record;
+[verification](verification.qmd) and [uncertainty](uncertainty.qmd) cover subsequent evidence.
+
+| Reader question | Start here |
+|---|---|
+| What is trained, and how are examples separated? | [Data and splits](#data), then [trajectory-based v3 data](#dataset-v3) |
+| Why use transformed outputs and constrained networks? | [Output scaling](#output-scaling), [heat-flux sign](#heat-flux-sign), [monotonicity](#monotonicity) |
+| What passed for transport inside TORAX? | [Final v3 models](#v3-results), [matched comparison](#matched-comparison), [MAST-U integration](#mastu-in-loop) |
+| How do RF and pedestal predictions become solver inputs? | [EC conventions](#ec-contract), [structured EC profiles](#ec-structured), [pedestal conversion](#pedestal-contract) |
+| What did M3 acceptance establish? | [Acceptance audit](#m3-audit), with the stated ceilings |
+
 TGLF itself, the sampling space and the version 1 datasets are on the [datasets](datasets.qmd)
 page.
 
+::: {.tk-mermaid tabindex="0" role="region" aria-label="Scrollable diagram"}
+
+```{mermaid}
+#| fig-cap: "Conceptual M3 interfaces. Each model supplies a different part of the coupled calculation."
+#| fig-alt: "Local plasma inputs feed a transport ensemble that returns fluxes. Plasma profiles and launch settings feed an EC ensemble that returns heating and current profiles. Global inputs feed EPEDNN, whose pressure and width become a pedestal boundary. Each route has its own guard and fallback before TORAX."
+%%{init: {"flowchart": {"useMaxWidth": false}}}%%
+flowchart TD
+    L["Local plasma inputs"] --> T["TGLF transport ensemble"]
+    T --> F["Fluxes converted to transport coefficients"]
+    P["Plasma profiles and launch settings"] --> E["EC ensemble and profile construction"]
+    E --> H["Heating and driven-current sources"]
+    G["Global equilibrium and pedestal inputs"] --> N["EPEDNN and boundary conversion"]
+    N --> B["Pedestal temperature, density and location"]
+    F --> GT["Transport guard and fallback"]
+    H --> GE["EC guard and fallback"]
+    B --> GB["Pedestal guard and fallback"]
+    GT --> X["TORAX time step"]
+    GE --> X
+    GB --> X
+```
+
+:::
+
 ## Data, inputs and splits {#data}
+
+This first section describes the v1 baseline and its random row splits. The later
+[dataset v3](#dataset-v3) instead holds out whole trajectories or equilibria. The distinction
+matters: nearby states from one trajectory are related examples, not independent test cases.
 
 **Datasets.** One per machine, `tglf-mastu-v1` and `tglf-iter-v1` ([100000 of 100000 cases completed, all six fluxes finite]{.claim}[C-071](/Blog/tokamak-toolkit/claims.qmd#c-071){.cid .st-measured},
 [100000 of 100000 cases completed, all six fluxes finite]{.claim}[C-072](/Blog/tokamak-toolkit/claims.qmd#c-072){.cid .st-measured}), 10^5^ cases each. Every case is kept: no filter on flux magnitude (owner,
@@ -63,8 +101,9 @@ are standardised with the training split's mean and standard deviation.
 
 ## Output scaling {#output-scaling}
 
-Two target transforms are implemented; both are followed by standardisation with the training
-split's mean and standard deviation.
+The network fits transformed fluxes rather than raw values. This makes typical cases visible
+to the loss despite the datasets' large flux range. Both available transforms are followed by
+standardisation using only the training split's mean and standard deviation.
 
 - **Signed-log** (owner, [OQ-18](/Blog/tokamak-toolkit/decisions.qmd#oq-18)): $t = \mathrm{sign}(Q)\,\ln(1 + |Q|/s)$, $s = 1$ gB, inverse
   $Q = \mathrm{sign}(t)\,s\,(e^{|t|} - 1)$. It keeps the sign, is linear near zero and
@@ -175,7 +214,9 @@ best-validation parameters, so the saved ensemble is the one at the minimum, mem
 ## Metrics {#metrics}
 
 Every variant is scored in the same way, whatever its training transform, so variants compare
-directly. The prediction is the members' mean in the training space, mapped back to gB.
+directly. The prediction is the members' mean in the training space, mapped back to gB. For a nonlinear
+transform, this differs from first converting each member to physical flux and then averaging;
+all reported scores use the stated order.
 
 - **Relative error** per case, $|\hat Q - Q|/|Q|$, on cases with $|Q| > 1$ gB, for $Q_e$ and
   $Q_i$; reported as the median and the 90th percentile, and as the median in the
@@ -206,9 +247,9 @@ Held-out test split, 10000 cases per machine. GPU jobs 2318567 (baseline, commit
 | rank correlation of member spread with error | [0.39-0.51 for the MLP ensemble and 0.53-0.62 for the TGLF-NN network]{.claim}[C-089](/Blog/tokamak-toolkit/claims.qmd#c-089){.cid .st-measured} |
 
 With signed-log targets the TGLF-NN network and the MLP ensemble reach the same accuracy within
-the bootstrap interval, and the TGLF-NN network's spread covers TGLF more often. Neither spread
-is calibrated: a calibrated Gaussian spread would cover 95% of cases at ±2σ. Calibration
-(conformal, M4) is not done yet. The member spread ranks the errors only weakly
+the bootstrap interval, and the TGLF-NN network's spread covers TGLF more often. Neither spread is calibrated at this checkpoint: a calibrated Gaussian spread would cover
+95% of cases at ±2σ. The later calibration work is documented under
+[verification](verification.qmd). The member spread ranks the errors only weakly
 ([0.39-0.51 for the MLP ensemble and 0.53-0.62 for the TGLF-NN network]{.claim}[C-089](/Blog/tokamak-toolkit/claims.qmd#c-089){.cid .st-measured}). The errors are lower on ITER than on MAST-U for every variant; the
 MAST-U box is wider in every kinetic input (see the [datasets](datasets.qmd#sampling-space)
 page), and we have not separated that from the shape of the machine.
@@ -455,15 +496,20 @@ boxes remains M4 work.
 
 ## In the TORAX loop {#in-the-loop}
 
-*Results prepared for draft entry 21. The completed matched timing below uses v1.*
+*Initial transport-integration checkpoint, entry 21. The timing results here use v1;
+[the later matched comparison](#matched-comparison) uses the final v3 model.*
 
-**Wiring** (`tkit.physics.torax_surrogate`, commit `7ec2569`). The surrogate is a TORAX
-transport model, `model_name = "tkit_tglf_surrogate"`, pure and jittable. Per face, inside
-TORAX's step: (1) the TORAX state becomes TGLF inputs through TORAX's own
-`TGLFBasedTransportModel._prepare_tglf_inputs`, the conventions the datasets follow; (2) the
-saved ensemble (`tkit.surrogates.predict`) returns the members' mean and spread in gB; (3)
-$\Gamma_e$, $Q_e$, $Q_i$ become $\chi_e$, $\chi_i$, $D_e$, $V_e$ through TORAX's own conversion,
-as TORAX's TGLF models do. Where a face's inputs leave the box of the training inputs, the
+**Wiring** (`tkit.physics.torax_surrogate`, commit `7ec2569`). The surrogate is a pure,
+JAX-compilable TORAX transport model, `model_name = "tkit_tglf_surrogate"`. At each radial
+cell face inside a solver step:
+
+1. TORAX's `TGLFBasedTransportModel._prepare_tglf_inputs` converts the plasma state using
+   the same conventions as the datasets.
+2. The saved ensemble (`tkit.surrogates.predict`) returns its mean and spread in gB.
+3. TORAX's own conversion maps $\Gamma_e$, $Q_e$, $Q_i$ to $\chi_e$, $\chi_i$, $D_e$, $V_e$:
+   heat diffusivities, particle diffusivity and particle convection.
+
+This is the same flux conversion used by TORAX's TGLF models. Where a face's inputs leave the box of the training inputs, the
 coefficients are NaN with finite derivatives (the network is evaluated at the box centre and the
 result replaced by a select); the tkit guard's finiteness test rejects the face and serves
 Bohm/gyro-Bohm ([OQ-1](/Blog/tokamak-toolkit/decisions.qmd#oq-1)). The domain is therefore defined in the surrogate's own input coordinates
@@ -534,7 +580,11 @@ geometry and outer-radius collisionality on these ITER cases ([K-023](/Blog/toka
 
 ## Dataset v3 {#dataset-v3}
 
-*Results prepared for draft entry 22: labelling and reproducibility audits are complete.*
+*Dataset-generation checkpoint, entry 22: labelling and reproducibility audits are complete.*
+
+The key change from v1 is joint sampling: geometry and plasma profiles now come from the
+same simulated state. Training perturbations change kinetic inputs while retaining that
+state's geometry. Whole held-out runs remain unperturbed for evaluation.
 
 Code `tkit.datasets.tglf_trajectory`, plan `configs/sampling/m3_tglf_v3.yaml` ([OQ-19](/Blog/tokamak-toolkit/decisions.qmd#oq-19) 1, [OQ-20](/Blog/tokamak-toolkit/decisions.qmd#oq-20) 2).
 
@@ -600,16 +650,17 @@ point to zero. Calibration and formal proofs remain M4 work.
 The loop comparison command defaults to the monotone v3 variant and accepts
 `--surrogate-variant tglfnn_symlog` for historical v1 reproduction. Its new artifacts carry
 provenance; failed solves return nonzero, and profile comparisons require matching cases,
-solver settings, final times and grids. A fresh matched v3 compute comparison was cancelled
-before execution, with no output. Local v3 timing cannot be divided into historical TGLF
-timing to claim a matched speed-up.
+solver settings, final times and grids. At this checkpoint, a fresh matched v3 comparison was cancelled before execution and
+produced no output. Local v3 timing could not be divided into historical TGLF timing to
+claim a matched speed-up. The [subsequent comparison](#matched-comparison) supplies the
+matched result.
 
 ## Performance runner and trace review {#performance-review}
 
-The expanded accounting/controller/node audit still does not explain the cancelled compute
-run. Current node status cannot establish a historical cancellation cause. The prepared
-comparison request awaits the owner or scheduler support's explanation and remedy, then fresh
-compute approval. No replacement job has been submitted.
+At the entry-28 checkpoint, the accounting/controller/node audit did not explain the
+cancelled run. Present node status could not establish a historical cause, so the prepared
+request awaited review and fresh compute approval. No replacement job had been submitted.
+The [later matched comparison](#matched-comparison) records the eventual resubmission.
 
 **What passed too easily.** The host runner originally returned success when profiles were
 finite and no steps stalled, even if a solve finished at coarse tolerance. Its profile
@@ -646,6 +697,10 @@ artifacts are preserved. See [entry 28](../log/28-m3-performance-review.qmd).
 
 ## Selected ITER pedestal port {#epednn-port}
 
+This section describes the standalone port at entry 29. The later
+[pedestal contract](#pedestal-contract) selects the solution and conversions, and
+[TORAX integration](#pedestal-in-torax) supplies the coupled boundary.
+
 The owner-selected pretrained pressure/width model has been ported to JAX. It retains the
 upstream input/output names, transformations, dense layers, activation and power-law
 correction. A data-only loader checks the exact checkpoint digest before parsing; loaded
@@ -669,11 +724,12 @@ See [entry 29](../log/29-iter-pedestal-jax-port.qmd). EC heating and current-dri
 proceed independently. Its current channel requires a separate TORAX adapter: the core
 cell-source tuple contains heating and particle sources, not driven current.
 
-## Next steps {#next}
+## M3 completion plan, at the planning checkpoint {#next}
 
-The [action plan](../action-plan.qmd) records task dependencies and completion criteria.
-Performance comparison, the EC baseline and ITER pedestal integration can proceed independently; M4 follows full
-M3 acceptance.
+The [action plan](../action-plan.qmd) records current dependencies and completion criteria.
+The list below preserves the work still open at entry 27, before M3 closed. Transport
+performance, the EC baseline and ITER pedestal integration could proceed independently;
+M4 followed full M3 acceptance. The [acceptance audit](#m3-audit) records the outcome.
 
 - **Extend trajectory validation** beyond the short RAPTOR and ITER hybrid gradient, fallback
   and balance checks ([15 gradient, JIT, fallback and discrete-balance checks pass across RAPTOR and ITER hybrid in each mode]{.claim}[C-146](/Blog/tokamak-toolkit/claims.qmd#c-146){.cid .st-tested}), retaining the default-tolerance limitation [K-026](/Blog/tokamak-toolkit/ceilings.qmd#k-026).
@@ -733,10 +789,11 @@ At the code-policy level (signatures, no bodies):
 
 ## RF and pedestal interfaces {#rf-pedestal}
 
-This extension provides guards and a dataset contract. The EC reference and
-pretrained ITER pedestal model are selected; production labels, response
-training and coupled integration remain pending. No RF/pedestal predictive
-accuracy or speed-up has been measured.
+These interfaces were introduced before response training and coupled integration.
+At that checkpoint, the EC reference and pretrained ITER pedestal model had been selected,
+but production labels and coupled results were still pending. The later
+[EC dataset](#ec-dataset-v1), [EC integration](#ec-in-torax) and
+[pedestal integration](#pedestal-in-torax) sections record the completed M3 work.
 
 **Cell sources.** `GuardedSourceSurrogate` accepts a caller-supplied feature extractor, an
 ensemble and a Tier A source fallback. Features have one row per radial cell. The response is
@@ -800,7 +857,8 @@ fixtures and do not substitute for any of these physics checks.
 response dataset. It does not select a reference solver, sampling range, power partition,
 pedestal criterion or physics constraint. It uses the existing affine-normalised MLP ensemble
 fitter, with independent initialisation and batch orders, and each member's best validation
-parameters. No production RF/pedestal labels have been fitted.
+parameters. At this infrastructure checkpoint, no production RF/pedestal labels had been fitted;
+the [EC baseline](#ec-dataset-v1) follows later.
 
 **Preparation.** Select successful cases within each stored train/validation/test split,
 keeping their original case indices. An empty successful split is an error; do not resplit
@@ -896,13 +954,13 @@ Other current totals use distinct upstream accumulations; they are retained
 without treating them as equivalent. Residuals carry no pass threshold yet.
 
 TORAX's EC PSI source expects the surface average of j dot B in A T/m^2.
-GENRAY's ONETWO profile is labelled as that quantity divided by B_0. Selecting
-the matching field/sign convention and conservative geometry mapping remains
-part of the coupling contract. Raw A/m^2 cannot be passed directly as this source.
+GENRAY's ONETWO profile is labelled as that quantity divided by B_0. The reader preserves
+this definition; the [coupling contract](#ec-contract) supplies the field/sign conversion
+and conservative geometry mapping. Raw A/m^2 cannot be passed directly as this source.
 
 [24 focused tests pass in full and Tier-A-only modes]{.claim}[C-151](/Blog/tokamak-toolkit/claims.qmd#c-151){.cid .st-tested}. These checks use synthetic classic NetCDF files and do not
-establish solver success, predictive accuracy or coupled balance. No reference
-labels or EC training have been performed. The reader dependency is optional and
+establish solver success, predictive accuracy or coupled balance. The reader checkpoint
+produced no reference labels or EC training. The reader dependency is optional and
 loaded only on the host. The existing ceiling remains open ([K-027](/Blog/tokamak-toolkit/ceilings.qmd#k-027)).
 
 See [entry 30](../log/30-genray-output-reader.qmd) for the reader and
@@ -1218,7 +1276,8 @@ vector, the ion fraction with its pure-hydrogen and pure-impurity limits, the te
 top mapping with hand calculations, the fallback with out-of-box inputs, and JIT and gradient
 inside the box. The network's physics is used as selected and not tested here.
 
-**Not yet done.** Coupling into TORAX (B5); MAST-U keeps its prescribed pedestal.
+**At this checkpoint.** Coupling into TORAX (B5) was still pending; the
+[later integration](#pedestal-in-torax) completes it. MAST-U keeps its prescribed pedestal.
 
 ## EC dataset v1 {#ec-dataset-v1}
 
@@ -1265,8 +1324,9 @@ largest currents come from early ramp-up states traced through the full-current 
 
 **Baseline.** The existing response trainer with its defaults (five members, two hidden layers
 of 64), on case totals and, separately, on profiles with $\rho_{\mathrm{tor,norm}}$ as an extra
-input: [driven current RMSE 3.30 kA/MW against 13.5 kA/MW for the training mean; pointwise profile model: current-density RMSE 2.20e4 A/m^2 against 2.09e4 A/m^2 for the mean]{.claim}[C-166](/Blog/tokamak-toolkit/claims.qmd#c-166){.cid .st-measured}. The totals are learned; the pointwise profile model is no better
-than the training mean. B4 needs a structured profile output (centre, width, totals).
+input: [driven current RMSE 3.30 kA/MW against 13.5 kA/MW for the training mean; pointwise profile model: current-density RMSE 2.20e4 A/m^2 against 2.09e4 A/m^2 for the mean]{.claim}[C-166](/Blog/tokamak-toolkit/claims.qmd#c-166){.cid .st-measured}. The totals are learned, but predicting each radial point separately performs no better
+than the training mean. This motivates the [structured output below](#ec-structured):
+learn centre, width and total, then construct a profile with the required integral.
 
 **Ceilings.** [K-028](/Blog/tokamak-toolkit/ceilings.qmd#k-028): one equilibrium for every state; collisional channel inactive. The
 upper-launcher position is approximate.
@@ -1311,6 +1371,28 @@ Four sizes (width 64 or 128, depth 2 or 3) were trained; all pass on validation,
 width-128, depth-3 model is best on every validation metric. Outputs are bounded before use:
 absorbed power between zero and the injected power, centres in $[0, 1]$, widths at least
 $10^{-3}$.
+
+::: {.tk-mermaid tabindex="0" role="region" aria-label="Scrollable diagram"}
+
+```{mermaid}
+#| fig-cap: "Conceptual structured EC prediction. Profile shape and total are learned separately, then combined conservatively."
+#| fig-alt: "The EC ensemble predicts total, centre and width for heating and current. Bounded outputs define Gaussian fractions integrated over cell faces. Multiplying by the total and dividing by cell volume or area produces density profiles whose integral equals that total."
+%%{init: {"flowchart": {"useMaxWidth": false}}}%%
+flowchart TD
+    I["Plasma state and launch"] --> E["EC ensemble"]
+    E --> O["Heating and current: total, centre, width"]
+    O --> B["Apply output bounds"]
+    B --> G["Integrate Gaussian fraction over each cell"]
+    G --> D["Multiply by total; divide by volume or area"]
+    D --> P["Heating and current density profiles"]
+```
+
+:::
+
+The construction below integrates across each cell instead of sampling the Gaussian at
+its centre. A narrow deposition therefore retains its predicted total even when its width
+is smaller than a cell. It conserves the model's total; agreement of that total with GENRAY
+is a separate accuracy check.
 
 **Profiles.** The heating (or current) density in cell $i$ between faces $\rho_{i}$ and
 $\rho_{i+1}$ is
@@ -1401,8 +1483,10 @@ the tolerance unchanged.
 | EC | [all three targets pass: absorbed power 0.01% and driven current 2.7% median relative error (targets 10%), heating centre 0.0036 median absolute error in rho (target 0.05)]{.claim}[C-168](/Blog/tokamak-toolkit/claims.qmd#c-168){.cid .st-measured} | [runs under jit for both launchers with the surrogate serving the source; energy balance within 1e-6 and particles within 1e-10; derivatives through Newton match finite differences to 1e-7]{.claim}[C-171](/Blog/tokamak-toolkit/claims.qmd#c-171){.cid .st-tested} | [surrogate serves 29 of 30 states (upper launcher) and 16 of 27 (equatorial; core T_e leaves the training range); run time 1.6-1.7 times the analytic source; one call 39 microseconds against 85 s for GENRAY]{.claim}[C-172](/Blog/tokamak-toolkit/claims.qmd#c-172){.cid .st-measured} |
 | ITER pedestal | [12 upstream scalar regression values agree within relative tolerance 1e-12]{.claim}[C-149](/Blog/tokamak-toolkit/claims.qmd#c-149){.cid .st-measured} | [runs under jit with EPEDNN setting the pedestal; energy balance within 1e-6 and particles within 1e-10; derivatives through Newton match finite differences to 1e-7]{.claim}[C-173](/Blog/tokamak-toolkit/claims.qmd#c-173){.cid .st-tested} | [EPEDNN sets the pedestal on 48 of 48 states: T_ped 2.62-2.69 keV, top 0.90-0.92; final stored thermal energy 220 MJ against 303 MJ, beta_N 1.57 against 2.16; about 1.5 times the prescribed model per step]{.claim}[C-174](/Blog/tokamak-toolkit/claims.qmd#c-174){.cid .st-measured} |
 
-MAST-U pedestal (prescribed) and IC are deferred by the owner ([OQ-21](/Blog/tokamak-toolkit/decisions.qmd#oq-21)). Ceilings that remain
-open: [K-022](/Blog/tokamak-toolkit/ceilings.qmd#k-022), [K-024](/Blog/tokamak-toolkit/ceilings.qmd#k-024) to [K-029](/Blog/tokamak-toolkit/ceilings.qmd#k-029). All ensemble spreads are uncalibrated (M4). The owner confirmed
+MAST-U pedestal (prescribed) and ion-cyclotron (IC) modelling are deferred by the owner
+([OQ-21](/Blog/tokamak-toolkit/decisions.qmd#oq-21)). At M3 closure, [K-022](/Blog/tokamak-toolkit/ceilings.qmd#k-022) and [K-024](/Blog/tokamak-toolkit/ceilings.qmd#k-024) to [K-029](/Blog/tokamak-toolkit/ceilings.qmd#k-029) remained open, and ensemble spreads were
+uncalibrated. Later calibration and certification results belong to
+[verification](verification.qmd). The owner confirmed
 the closure of M3 on 10 Oct 2026, after the MAST-U timing below.
 
 ### MAST-U end-to-end timing {#mastu-timing}
@@ -1480,6 +1564,11 @@ they return no value and the guard's fallback serves them.
   [OQ-20](/Blog/tokamak-toolkit/decisions.qmd#oq-20) (1) ([entry 20](../log/20-heat-flux-positivity-monotonicity.qmd)).
 
 ## M4 feedback retraining preparation {#m4-feedback-preparation}
+
+Feedback retraining adds examples collected from the coupled MAST-U calculation. This
+section records the preparation checkpoint; it does not imply that offline success is enough
+to replace the model in the loop. Preparation, fitting, held-out scoring and coupled replay
+remain separate decisions.
 
 [Entry 46](../log/46-mastu-retraining-preparation.qmd) records the preparation.
 An optional extra-dataset path mapping resolves repository-relative or absolute sources;

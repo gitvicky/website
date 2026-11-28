@@ -12,10 +12,11 @@ milestone: JOREK (alongside M4)
 [decision]{.chip .decision} [measurement]{.chip .measured} Entry 71 · milestone JOREK (alongside M4)
 :::
 
-Case (b) is the physical case of the JOREK stability work: the TORAX ITER hybrid state at the
-end of its ramp-up simulation, whose pedestal comes from the toolkit's own pedestal model.
-JOREK solves its own equilibrium from the pressure, taken from TORAX's density and temperatures, and from FF′,
-derived from TORAX's current density with the bootstrap current included.
+Case (b) uses the TORAX ITER hybrid state at the end of ramp-up, including the toolkit
+pedestal model. Unlike case (a), which used the original EQDSK equilibrium, this tests
+the evolved plasma profiles. JOREK recomputes an equilibrium from their pressure and
+current-profile term FF′. Pressure comes from TORAX density and temperatures; FF′ comes
+from its current density, including bootstrap current.
 
 ## Why the tolerance changed
 
@@ -27,18 +28,16 @@ current density has different flux surfaces, and therefore different q.
 
 The owner chose the recommended option of [OQ-40](/Blog/tokamak-toolkit/decisions.qmd#oq-40). FF′ is multiplied by one factor so that I_p
 equals TORAX's. Acceptance is entry 67's current tolerance, with the pressure as a function of
-normalised flux equal to TORAX's by construction. The q difference from TORAX is reported,
-not tested. This keeps TORAX's pressure pedestal and the shape of its current profile, which drive the edge
+normalised flux equal to TORAX's by construction. The safety-factor q difference from TORAX is reported but is no longer an acceptance
+criterion. This keeps TORAX's pressure pedestal and the shape of its current profile, which drive the edge
 modes. The alternatives were to tune FF′ until q matched, which changes the current profile,
 or to build a self-consistent free-boundary state first, which is a larger piece of work.
 
 ## What happened
 
-The Grad–Shafranov iteration did not converge as first set up. Without under-relaxation,
-every case (b) solve cycles between two states, with the magnetic axis moving back and forth
-each iteration. This was already true of the first solve, and we didn't flag it then. Case
-(b)'s FF′ is hollow, because the ramp-up current has not yet reached the core, so the axis is
-weakly pinned. JOREK's under-relaxation option, which mixes each new flux half and half with
+The Grad–Shafranov iteration did not converge as first set up. Without under-relaxation, each case (b) solve alternates between two states, moving the
+magnetic axis back and forth. This was already true of the first solve, and we didn't flag it then. Case (b)'s FF′ is hollow because the ramp-up current has not yet reached the core,
+leaving the axis position weakly constrained. JOREK's under-relaxation option, which mixes each new flux half and half with
 the previous one, converges it.
 
 | setting | result |
@@ -54,7 +53,7 @@ same settings converge on the doubled grid, so the grid check can reuse them. Th
 compare JOREK's output with TORAX's numbers using our own scripts, so they are not
 independent of the author.
 
-The q difference is largest in the core, where q_min is higher than TORAX's. This matters for
+The q difference is largest in the core, where its minimum q_min is higher than TORAX's. This matters for
 the next scan: the case (a) core modes of [entry 68](68-linear-n-scan-of-the-eqdsk-case.qmd)
 sat at a q minimum just above 1. Case (b) is unlikely to have them.
 

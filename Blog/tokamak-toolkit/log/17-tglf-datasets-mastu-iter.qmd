@@ -13,14 +13,14 @@ milestone: M2
 
 The surrogates of M3 learn TGLF's fluxes from examples ([entry 16](16-tglf-build-and-cost.qmd)).
 The owner set one dataset per machine, MAST-U and ITER, so that either can be used alone or
-both pooled. Each dataset is a set of TGLF input points and the fluxes TGLF returns for them.
+both pooled. Each dataset pairs a local plasma description with the fluxes TGLF computes for it.
 
 ## How the points were chosen
 
 Each TGLF input is a local description of the plasma at one radius. We split the inputs into
 two groups. The **geometry** inputs (major radius, elongation, triangularity and their radial
-derivatives, q, magnetic shear) were measured, not guessed: we computed them the way TORAX
-computes them, on the flux surfaces of real equilibria, and took each range from the 1st to
+derivatives, q, magnetic shear) were derived from equilibria: we used TORAX's definitions
+on the equilibria's flux surfaces, and took each range from the 1st to
 99th percentile. For MAST-U the equilibria are 42 FreeGSNKE free-boundary solutions on the
 MAST-U machine description. For ITER they are TORAX's ITER hybrid equilibrium plus the q
 profiles of TORAX's current ramp-up example. The **kinetic** inputs (temperature and density
@@ -28,7 +28,7 @@ gradients, temperature ratio, beta, collisionality, effective charge, flow shear
 proposed by the agent and approved by the owner per machine ([OQ-16](/Blog/tokamak-toolkit/decisions.qmd#oq-16)). The generator refuses to
 write a dataset for a region until its kinetic inputs are marked approved.
 
-The inputs are drawn by Latin hypercube sampling. Drawn independently, high beta and steep
+Latin hypercube sampling spreads draws across each input's allowed range. Drawn independently, high beta and steep
 gradients combine into pressure gradients far beyond ballooning stability, where TGLF returned
 fluxes of 10^4^ to 10^5^ gyro-Bohm units in the timing run. Points are therefore rejected above
 a fixed normalised pressure gradient α~MHD~, set per machine for version 1; a cap that depends

@@ -841,5 +841,14 @@
   },
   "Blog/tokamak-toolkit/technical/explorer.qmd": {
     "explorer.html": "24727f17"
+  },
+  "Blog/tokamak-toolkit/log/106-animated-physics-information-flow.qmd": {
+    "106-animated-physics-information-flow.html": "5514a039"
+  },
+  "Blog/tokamak-toolkit/log/107-structured-machine-explorer.qmd": {
+    "107-structured-machine-explorer.html": "0ec44160"
+  },
+  "Blog/tokamak-toolkit/log/105-interactive-modelling-explorer.qmd": {
+    "105-interactive-modelling-explorer.html": "2148bbf3"
   }
 }

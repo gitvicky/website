@@ -11,15 +11,16 @@ milestone: M3
 [new component]{.chip .built} Entry 25 · milestone M3
 :::
 
-The RF and pedestal data interfaces now connect to a reusable ensemble trainer. It accepts
-the declared features and outputs of a reference dataset, so the numerical training pipeline
-can be tested before choosing new physics closures.
+A reusable ensemble trainer now connects to the radio-frequency (RF) and pedestal data
+interfaces. It learns declared input-output pairs from a reference dataset. Synthetic data
+let us check fitting, saved models and held-out evaluation before selecting the physics
+models that will supply production labels.
 
 ## Keep the holdout intact
 
 Failed labels are filtered inside each saved split. They do not trigger a fresh split, and
-related cases stay together. For profile labels, cells become training rows only after cases
-have been selected. The caller must explicitly choose the layout that combines case features
+related cases stay together. For radial-profile labels, we select whole cases before treating their cells as training
+rows. This keeps cells from the same case out of different splits. The caller must explicitly choose the layout that combines case features
 with the supplied radial coordinate. There is no interpolation or coordinate conversion.
 
 Normalisation is fitted on the training rows alone. Each ensemble member keeps its best

@@ -12,9 +12,10 @@ milestone: M4
 [new component]{.chip .built} [measurement]{.chip .measured} Entry 83 · milestone M4
 :::
 
-The next M4 steps are executed. The transport output proof remains unresolved,
-and the EC robustness assessment found a domain limitation that comes before
-the neural bound calculation.
+We tested whether nearby inputs keep electron-cyclotron (EC) surrogate outputs within
+the declared robustness tolerance. Every tested neighbourhood leaves the training
+domain, so none can receive a robustness verdict under the original property. A
+parallel transport-bound experiment also remains unresolved.
 
 | step | retained result |
 |---|---|
@@ -24,7 +25,7 @@ the neural bound calculation.
 | later reference comparison | [twenty output states per launcher are selected at evenly spaced indices for the later GENRAY comparison; no reference solver execution or accuracy result]{.claim}[C-278](/Blog/tokamak-toolkit/claims.qmd#c-278){.cid .st-measured} |
 
 The transport experiment intersected intermediate backward bounds with interval
-propagation and used ELU's monotone activation range. This reduced the largest
+propagation and used the monotone range of the exponential linear unit (ELU) activation. This reduced the largest
 intermediate ranges, but the physical inverse transform still overflows. The
 final optimized bounds are not uniformly tighter than the preceding pilot, and
 the small pilot was not expanded.
@@ -41,8 +42,8 @@ states served by the inference guard: serving a point does not establish a
 neighbourhood around it.
 
 The property forbids clipping. We retained every out-of-domain box and issued no
-robustness pass or model counterexample. [OQ-45](/Blog/tokamak-toolkit/decisions.qmd#oq-45) asks the owner whether to carry
-this limitation or approve a distinct perturbation scope. The original result
+robustness pass or model counterexample. [OQ-45](/Blog/tokamak-toolkit/decisions.qmd#oq-45) asks the owner whether to retain
+this limitation or approve a different perturbation scope. The original result
 remains either way.
 
 An initial package omitted dataset provenance sidecars. Its proof processes
@@ -54,6 +55,9 @@ Next comes the concrete GENRAY input and compute package for the selected states
 V5 needs a stronger bounded experiment; EC V6 needs its scope disposition. The
 MAST-U reference limitation remains unchanged, and the certification review is
 still pending.
+
+Technical details → [EC local robustness](../technical/verification.qmd#ec-local-robustness)
+and [intermediate transport ranges](../technical/verification.qmd#intermediate-range-pilot).
 
 ::: {.entry-links}
 **Technical details →** [Verification › ec local robustness](/Blog/tokamak-toolkit/technical/verification.qmd#ec-local-robustness) · [Verification › intermediate range pilot](/Blog/tokamak-toolkit/technical/verification.qmd#intermediate-range-pilot)  

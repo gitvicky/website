@@ -14,7 +14,7 @@ milestone: JOREK (alongside M4)
 [Entry 73](73-case-b-n-scan-three-pedestal-modes.qmd) found three toroidal mode numbers of the
 TORAX ITER hybrid state growing at the pedestal: n = 12, 16 and 20. Decision 7 asks that a
 growth rate γ change by no more than the agreed tolerance when the time step is halved and when
-the grid is doubled. This entry is the time-step half of that check.
+the grid is doubled. This entry checks the time step; spatial-grid convergence remains separate.
 
 ## Method
 
@@ -27,6 +27,22 @@ ran, with every input recorded by checksum:
 - how to compare the runs.
 
 ## What happened
+
+::: {.tk-mermaid tabindex="0" role="region" aria-label="Scrollable diagram"}
+
+```{mermaid}
+#| fig-cap: "Paired restarts isolate the time-step change without repeating each mode’s initial growth."
+#| fig-alt: "Each mode uses one saved state to start a reference-step run and a half-step run. Both use the same fitting window before their growth rates are compared."
+%%{init: {"flowchart": {"useMaxWidth": false}}}%%
+flowchart TD
+    A["Same saved state for each mode"] --> B["Reference time step"]
+    A --> C["Half time step"]
+    B --> D["Same growth-rate fitting window"]
+    C --> D
+    D --> E["Compare growth rates and mode locations"]
+```
+
+:::
 
 All six runs reached the time limit with no solver abort. Halving the time step changed γ by
 at most about one part in ten thousand, and every mode stayed at the pedestal

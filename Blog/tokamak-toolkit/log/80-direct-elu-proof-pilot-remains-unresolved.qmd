@@ -16,14 +16,14 @@ The transport output proof remains open. The earlier optimized bounds were too w
 to convert from signed-log units back to flux. We tested whether changing the proof
 graph could help, while preserving the saved model and its complete input box.
 
-The new graph treats ELU directly. This activation is increasing and convex: a
+The new proof graph treats the exponential linear unit (ELU) activation directly. This activation is increasing and convex: a
 tangent lies below it, and a line through an interval's endpoints lies above it.
-The saturated part of each monotone head also has an equivalent expression whose
-terms stay bounded. This changes the bound calculation while preserving the
+The saturated part of each monotone output branch also has an equivalent expression
+whose terms stay bounded. This changes the bound calculation while preserving the
 network's predictions.
 
 We checked the analytic relaxation and compared selected exports with JAX. The
-proof runner also requires fresh random-box and held-out parity before each member
+proof runner also requires fresh prediction agreement on random-box and held-out inputs before each member
 calculation. The focused validation is [40 focused checks pass in both normal and Tier A modes; lint, formatting and typing pass]{.claim}[C-269](/Blog/tokamak-toolkit/claims.qmd#c-269){.cid .st-measured}.
 
 The pilot bounded one member per machine before considering a larger run:
@@ -42,10 +42,13 @@ is not a counterexample showing that the model reaches these extremes. It also
 cannot supply a finite physical output domain to a guard.
 
 V5 remains incomplete. Next comes improving intermediate activation intervals and
-optimizing tangent choices before another small pilot. Transport local robustness
-needs a certified full-box output range for its relative tolerance; EC robustness
+optimizing tangent choices before another small pilot. Transport local robustness, which checks response to nearby inputs,
+needs a certified full-box output range for its relative tolerance. Electron-cyclotron
+(EC) robustness
 and preparation of the EC reference comparison can proceed independently. The
 MAST-U reference limitation and the final certification review remain open.
+
+Technical details → [direct-ELU pilot](../technical/verification.qmd#direct-elu-pilot).
 
 ::: {.entry-links}
 **Technical details →** [Verification › direct elu pilot](/Blog/tokamak-toolkit/technical/verification.qmd#direct-elu-pilot)  

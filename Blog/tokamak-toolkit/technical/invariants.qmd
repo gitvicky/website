@@ -10,6 +10,13 @@ date-modified: '2026-09-30'
 The rules every other section relies on, and for each one the mechanism that enforces it.
 A rule that exists only as a convention is marked as such.
 
+These are implementation contracts: precision, units, data layout, compiled-code purity
+and dependency isolation. Their enforcement is separate from physical validation. Read
+the original core-loop restrictions below alongside the later
+[TORAX driver](coupling-loop.qmd#fixed-step-driver) and
+[adaptive research solver](solver-learning.qmd), which have explicitly different execution
+and differentiation paths.
+
 ## Numerical and physical conventions
 
 **Float64 everywhere.** Importing the package switches JAX to double precision
@@ -45,7 +52,7 @@ seeds. *Convention* (nothing random runs in the simulation yet).
 
 ## Purity inside compiled code
 
-The whole simulation compiles to one program. Inside it: no file I/O, no tracking or logging
+The original fixed-step core loop compiles to one program. Inside it: no file I/O, no tracking or logging
 calls, and no Python `if` on a traced value. Tracking happens on the host after `simulate`
 returns. Loops are `lax.scan` of fixed length, never `while_loop`, so reverse-mode
 differentiation works and cost is predictable. *Partly enforced*: the differentiability tests
@@ -85,8 +92,9 @@ def require_tier_b(code: str) -> Callable[[Callable[P, R]], Callable[P, R]]:
 
 The isolation test runs in a subprocess, replaces every gated package in `sys.modules` with
 `None` (so any import of it raises), imports every `tkit` module, and asserts none of them
-pulled a gated package in. *Enforced by* `tests/tier_a/test_tier_isolation.py`. No Tier B
-module exists yet; the machinery is in place for M2 and M5.
+pulled a gated package in. *Enforced by* `tests/tier_a/test_tier_isolation.py`. At the original
+scaffold stage, no Tier B module existed; the machinery was prepared for M2 and M5. Later
+data-driver scope is recorded under [datasets](datasets.qmd).
 
 ## Versions
 

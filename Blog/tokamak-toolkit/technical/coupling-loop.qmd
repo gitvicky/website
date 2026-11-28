@@ -7,11 +7,17 @@ date-modified: '2026-10-07'
 
 ## Purpose
 
-Advance the plasma state in time while the physics modules disagree with each other: transport
+Advance the plasma state in time while making the physics modules mutually consistent: transport
 coefficients depend on the profiles, and the profiles depend on the transport coefficients.
 Serves brief invariants 3 (nothing impure inside the compiled region) and 4 (the whole
 simulation differentiable end to end), and is the place where a guarded surrogate is
 substituted for a physics module.
+
+There are three routes to distinguish. The method below describes the toolkit's toy core
+loop; the [fixed-step driver](#fixed-step-driver) calls TORAX's own step implementation.
+The later [research solver](solver-learning.qmd) adds a continuous closure, physical-residual
+acceptance checks and adaptive rollback. Its convergence result does not apply to every
+earlier route.
 
 ## Method
 
@@ -27,6 +33,26 @@ except temperature in eV and density in m⁻³; the radial coordinate is normali
 flux throughout.
 
 ## Algorithm
+
+::: {.tk-mermaid tabindex="0" role="region" aria-label="Scrollable diagram"}
+
+```{mermaid}
+#| fig-cap: "One step in the toy core loop. After nonlinear iteration, models are evaluated at the final trial and their coefficients are frozen for the corrector."
+#| fig-alt: "The old state supplies equilibrium and the initial trial. Trials repeatedly evaluate guarded transport and sources and update profiles. After the fixed iteration count, models are evaluated again at the final trial. A corrector uses those frozen coefficients, followed by the sawtooth interface and trace output."
+%%{init: {"flowchart": {"useMaxWidth": false}}}%%
+flowchart TD
+  old["Old accepted state"] --> eq["Evaluate equilibrium"]
+  eq --> trial["Trial profiles"]
+  trial --> models["Guarded transport and sources"]
+  models --> iteration["Newton or Picard update"]
+  iteration -->|"More fixed iterations"| trial
+  iteration -->|"Iteration budget complete"| final["Re-evaluate models at final trial"]
+  final --> corrector["Freeze coefficients; solve corrector"]
+  corrector --> event["Apply sawtooth interface"]
+  event --> trace["Return state, residual and trace"]
+```
+
+:::
 
 **Algorithm 1 — one step** (as in `tkit.core.loop.make_step`):
 
@@ -52,6 +78,10 @@ energy balances hold exactly for the coefficients that are *recorded in the trac
 poorly the nonlinear iteration converged. Without it, non-convergence silently corrupts
 conservation; with it, non-convergence shows up only where it should, in the reported
 residual.
+
+Conservation with frozen coefficients does not establish nonlinear self-consistency. That
+requires the coefficients recomputed from the accepted profiles to satisfy the coupled
+equations too. This distinction motivates the later [physical-residual checks](solver-learning.qmd).
 
 ## Nonlinear iteration {#nonlinear-iteration}
 

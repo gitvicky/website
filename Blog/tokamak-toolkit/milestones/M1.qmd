@@ -10,6 +10,10 @@ Replace the toy physics with real open-source codes, wired into the coupling loo
 that the result reproduces a published benchmark. After M1, a surrogate has something real to
 stand in for, and a trusted baseline to be compared against.
 
+Read the results by route: the independent benchmark checks the ITER L-mode transport
+calculation, while FreeGSNKE and ASCOT5 have separate equilibrium and heating checks.
+Success on one route does not validate every model in the toolkit.
+
 ## Acceptance criteria (fixed in the brief before work started)
 
 1. The benchmark matches the published profiles within an agreed tolerance.

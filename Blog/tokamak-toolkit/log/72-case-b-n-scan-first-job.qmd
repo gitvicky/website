@@ -11,19 +11,19 @@ milestone: JOREK (alongside M4)
 [measurement]{.chip .measured} Entry 72 · milestone JOREK (alongside M4)
 :::
 
-This is the first of up to five jobs for case (b), the TORAX ITER hybrid state, on the
-equilibrium accepted in [entry 71](71-case-b-equilibrium-from-the-torax-state.qmd). The
-protocol is case (a)'s ([entry 68](68-linear-n-scan-of-the-eqdsk-case.qmd)), with only the case
-directory and the health gate's reference flux changed: n = 1, 2, 3, 5, 8, 12, 16, 20, one run
+Only n = 20 shows clean growth so far in case (b), and no fitted growth rate is ready.
+This first of up to five jobs uses the TORAX ITER hybrid equilibrium accepted in
+[entry 71](71-case-b-equilibrium-from-the-torax-state.qmd). It retains case (a)'s protocol
+([entry 68](68-linear-n-scan-of-the-eqdsk-case.qmd)), changing only the case directory and
+the health gate's reference flux: n = 1, 2, 3, 5, 8, 12, 16, 20, one run
 per n from round-off amplitude, Δt = 1, the 80 × 128 grid, 32 cores per run. The axisymmetric
 start passed its health gate.
 
 ## What happened
 
 Where the modes grew at all, they grew far more slowly than in case (a). No run reached
-JOREK's solver abort: all eight ran to the job's time limit ([no GMRES abort: all 8 runs reached the job time limit at t ≈ 4790 (about 4770 steps); final energies 1e-24 to 1e-20, below the 1e-15..1e-7 fit band, so no γ is fitted]{.claim}[C-236](/Blog/tokamak-toolkit/claims.qmd#c-236){.cid .st-measured}). Their energies stayed far below the band
-where case (a)'s growth rates were fitted, so no growth rate γ is fitted or quoted yet. The
-table gives local rates late in the job:
+JOREK's solver abort: all eight ran to the job's time limit ([no GMRES abort: all 8 runs reached the job time limit at t ≈ 4790 (about 4770 steps); final energies 1e-24 to 1e-20, below the 1e-15..1e-7 fit band, so no γ is fitted]{.claim}[C-236](/Blog/tokamak-toolkit/claims.qmd#c-236){.cid .st-measured}). Their energies stayed below the band used to fit case (a)'s growth rates. The table
+therefore gives late local slopes of the energy trace, not accepted growth rates γ:
 
 | n | late local rate of change of ½ ln E, in units of 1/√(μ₀ρ₀) |
 |---|---|
@@ -34,11 +34,11 @@ Only n = 20 grows cleanly so far, at a rate about 15 times below case (a)'s pede
 Case (b) is the lower-pressure state ([66.6 keV in case (a) (EQDSK pressure split by TORAX density) against 14.4 keV in case (b) (TORAX at 80 s)]{.claim}[C-239](/Blog/tokamak-toolkit/claims.qmd#c-239){.cid .st-measured}), which is consistent with slower
 growth, but we have not separated the causes.
 
-The location rule needed a change. In case (a) a mode's location was read from the peak of its
+The mode-location diagnostic also needed revision. In case (a) a mode's location was read from the peak of its
 temperature perturbation. In case (b) every n keeps a broad temperature perturbation from the
 start of the run, peaked at the magnetic axis, so that rule reads "axis" for every n. The flow
 perturbation does not carry this start-up component. For n = 20 it sits at ψ_N 0.95–1, in the
-pedestal. The analysis script now also reports the location from the flow perturbation. Case
+pedestal. The analysis now reports the location from the flow perturbation as well as temperature. Case
 (a)'s classes are unchanged under it.
 
 These rates come from the same linear model as case (a), on a fixed boundary at the separatrix
@@ -47,8 +47,8 @@ artificially. They are not yet checked for time step or grid.
 
 ## Next
 
-The second job continues every n from its latest saved time slice with unchanged inputs. It
-is running now. JOREK's time slices are full restart files: a restart of n = 20 on a login
+At the time of this entry, the second job is running. It continues each n from its
+latest saved time slice with unchanged inputs. JOREK's time slices are full restart files: a restart of n = 20 on a login
 node resumed at the right time and step. The grid check is harder than planned. These modes
 emerge from round-off only late in the run, and repeating that on the doubled grid from scratch
 would take many more jobs than remain. The options go to the owner once the second job shows

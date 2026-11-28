@@ -28,11 +28,40 @@
     {id:'system', title:'How are the profiles updated?', x:50, y:49, input:'Geometry, heating, transport rates and edge conditions.', solve:'Advance the plasma profiles together, checking numerical residuals and recording model choices.', output:'Updated profiles feed the next step; saved results support checks, comparisons and uncertainty studies.', link:'technical/coupling-loop.html',
       mastu:{state:'limited', status:'Components connected; key gaps remain', work:'Common data interfaces connect equilibrium and transport components. The work exposes which links exist and which still need evidence.', limit:'Static equilibrium is not yet a two-way live coupling. Accuracy and reference limitations prevent a full-system validation claim.', claims:['C-020','C-179']},
       iter:{state:'done', status:'Numerical convergence gate passed', work:'The continuous-closure ensemble reaches the tested endpoint across all declared maximum-step settings. The coupled model now has a passing numerical baseline.', limit:'Numerical convergence asks whether time refinement changes the answer. It does not establish experimental accuracy. Full current-baseline uncertainty propagation remains incomplete.', link:'technical/solver-learning.html#full-ensemble-convergence', claims:['C-305','C-306','C-327']}}
-  ];
+  ].filter(topic => topic.id !== 'stability');
   const machines = {
     mastu:{name:'MAST-U', summary:'The MAST-U work starts with a computed magnetic equilibrium and uses it in transport modelling. The geometry is static during the transport calculation. These are simulated cases, not reconstructions of experimental shots.', impactTitle:'What the MAST-U work provides', impact:'The equilibrium and data interfaces provide a starting point for coupled MAST-U modelling. The transport comparison also identifies a problem: the surrogate did not meet the accuracy target in the recorded coupled run. Improving that accuracy and adding live equilibrium feedback remain necessary before this can support a validated evolving-plasma calculation.'},
     iter:{name:'ITER', summary:'The ITER benchmark connects heating, turbulent transport and edge conditions through a core plasma solver. It uses a prescribed magnetic equilibrium. The diagram shows what each module receives and returns during a plasma update.', impactTitle:'What the ITER work provides', impact:'The coupled ITER model now passes the stated time-step refinement check across the tested ensemble. This gives a numerical baseline for studying the effect of the surrogate models inside the simulation. Experimental accuracy and complete uncertainty propagation still need to be assessed.'}
   };
+  const scope = {
+    mastu: [
+      ['Starting point', 'A simulated MAST-U-like free-boundary equilibrium from FreeGSNKE, imported through IMAS. These cases are not experimental shot reconstructions.'],
+      ['Evolving quantities', 'Transport calculations update plasma temperature and density profiles. The imported magnetic geometry stays static; this is not a demonstrated live equilibrium–transport feedback loop.'],
+      ['Prescribed inputs', 'Magnetic geometry, analytic heating sources and edge boundary settings. The transport surrogate is guarded, but the recorded coupled comparison missed its accuracy target.'],
+      ['Outside the demonstrated scope', 'Predictive pedestal modelling, transfer of the ITER EC surrogate, live equilibrium feedback, and a completed MAST-U stability calculation.']
+    ],
+    iter: [
+      ['Starting point', 'A core-transport benchmark with a prescribed CHEASE equilibrium and configured initial profiles. This is a modelling scenario, not an experimental reconstruction.'],
+      ['Evolving quantities', 'TORAX advances the enabled electron/ion temperature, density and current-diffusion channels. Evolving the poloidal-flux channel does not imply a new free-boundary equilibrium solve.'],
+      ['Coupled responses', 'Guarded EC heating/current drive, turbulent transport and pedestal conditions feed the core equations. The passing transport baseline uses the frozen continuous closure.'],
+      ['Outside the demonstrated scope', 'Live free-boundary geometry updates, online stability feedback, experimental accuracy and complete uncertainty propagation for the current baseline.']
+    ]
+  };
+  const interfaces = {
+    shape: {
+      mastu: ['Machine and coil description, with prescribed equilibrium pressure/current inputs.', 'Compute a static free-boundary equilibrium with FreeGSNKE and import it through IMAS.', 'Magnetic surfaces and geometry mapped onto the transport grid; held static during evolution.'],
+      iter: ['A prescribed CHEASE equilibrium for the benchmark.', 'Read and map the equilibrium geometry; no live free-boundary solve occurs.', 'Flux-surface geometry and metric factors supplied to TORAX.']
+    },
+    heating: {
+      mastu: ['Prescribed source powers, deposition shapes and simulation-grid volume weights.', 'Construct analytic heating profiles and normalise their integrals.', 'Volumetric heat sources for the configured scenario; no established MAST-U EC surrogate.'],
+      iter: ['Local temperature, density, magnetic geometry and EC launch settings.', 'Evaluate the guarded structured EC response, or its prescribed fallback, and reconstruct deposition.', 'Cell-integrated deposition profiles and current drive, combined with other enabled sources.']
+    },
+    edge: {
+      mastu: ['Prescribed edge location, temperature and density settings.', 'Apply the scenario boundary; no predictive pedestal response is demonstrated.', 'Outer-core boundary conditions for the transport calculation.'],
+      iter: ['Pedestal-model inputs, plasma state, composition and temperature-ratio assumptions.', 'Evaluate the guarded EPEDNN response or fallback; map pedestal pressure and width to core boundary quantities.', 'Pedestal-top location and boundary temperature/density constraints.']
+    }
+  };
+  const names = {shape:'Equilibrium', heating:'Heating and current drive', transport:'Turbulent transport', edge:'Pedestal and boundary', guard:'Guard and fallback', stability:'Offline stability', system:'Core transport solver'};
   const physics = {
     shape: {
       equation:'j × B = ∇p; &nbsp; ∇ · B = 0',
@@ -86,7 +115,7 @@
   };
   let machine = null;
   let current = 0;
-  let physicsOpen = false;
+  let physicsOpen = true;
   let flowIndex = 0;
   let flowTimer = null;
   let flowPlaying = false;
@@ -148,9 +177,10 @@
     root.querySelectorAll('.ex-station').forEach((button, i) => {
       button.setAttribute('aria-pressed', String(i === current));
     });
-    $('ex-detail-title').textContent = topic.title;
+    $('ex-detail-title').textContent = `${names[topic.id]}: ${topic.title}`;
     const theory = physics[topic.id];
-    $('ex-detail-content').innerHTML = `<span class="ex-status ${detail.state}">${symbol[detail.state]} ${escape(detail.status)}</span><p>${escape(detail.work)}</p><div class="ex-flow"><div><b>Inputs</b><span>${escape(topic.input)}</span></div><div><b>Calculation</b><span>${escape(topic.solve)}</span></div><div><b>Outputs</b><span>${escape(topic.output)}</span></div></div><p class="ex-limit"><strong>Current limitations</strong><br>${escape(detail.limit)}</p><details class="ex-physics"><summary>Physics: equations and coupling</summary><p class="ex-equation">${theory.equation}</p><p>${escape(theory.meaning)}</p><h4>Quantities exchanged</h4><p>${escape(theory.quantities)}</p><h4>Coupling to the other models</h4><p>${escape(theory.coupling)}</p><a href="${theory.link}">Derivation and implementation</a></details><details><summary>Results and limitations</summary>${detail.claims.map(claim).join('')}<p><a href="${detail.link || topic.link}">Method and limitations</a></p></details>`;
+    const [input, solve, output] = interfaces[topic.id]?.[machine] || [topic.input, topic.solve, topic.output];
+    $('ex-detail-content').innerHTML = `<span class="ex-status ${detail.state}">${escape(machines[machine].name)} · ${symbol[detail.state]} ${escape(detail.status)}</span><p>${escape(detail.work)}</p><div class="ex-flow"><div><b>Inputs</b><span>${escape(input)}</span></div><div><b>Calculation</b><span>${escape(solve)}</span></div><div><b>Outputs</b><span>${escape(output)}</span></div></div><p class="ex-limit"><strong>Current limitations</strong><br>${escape(detail.limit)}</p><details class="ex-physics"><summary>Physics: equations and coupling</summary><p class="ex-equation">${theory.equation}</p><p>${escape(theory.meaning)}</p><h5>Quantities exchanged</h5><p>${escape(theory.quantities)}</p><h5>Coupling to the other models</h5><p>${escape(theory.coupling)}</p><a href="${topic.id === 'shape' && machine === 'iter' ? detail.link : theory.link}">Derivation and implementation</a></details><details><summary>Recorded evidence and method</summary>${detail.claims.map(claim).join('')}<p><a href="${detail.link || topic.link}">Method and limitations</a></p></details>`;
     const physicsPanel = root.querySelector('.ex-physics');
     physicsPanel.open = physicsOpen;
     physicsPanel.addEventListener('toggle', () => { physicsOpen = physicsPanel.open; });
@@ -171,6 +201,10 @@
     root.querySelectorAll('[data-machine]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.machine === id)));
     $('ex-machine-label').textContent = machines[id].name;
     $('ex-machine-summary').textContent = machines[id].summary;
+    $('ex-scope-content').innerHTML = scope[id].map(([label, description]) => `<div><dt>${escape(label)}</dt><dd>${escape(description)}</dd></div>`).join('');
+    $('ex-guard-scope').textContent = id === 'iter'
+      ? 'ITER baseline: the transport response uses a continuous closure near admissibility boundaries. The binary switches below explain the hard guard, not that continuous weighting policy.'
+      : 'MAST-U: guard acceptance selects an allowed response; it does not resolve the failed transport accuracy comparison. A fallback also has its own modelling assumptions.';
     $('ex-core-art').innerHTML = '';
     root.querySelectorAll('.ex-station').forEach(button => button.remove());
     topics.forEach((topic, i) => {
@@ -318,6 +352,12 @@
     $('ex-chart-result').textContent = `Case ${row.case}: ${row[key].toPrecision(4)}% maximum change · ${row[key] < limit ? 'below' : 'at or above'} the acceptance limit.`;
   }
   root.querySelectorAll('.ex-machine').forEach(button => button.addEventListener('click', () => chooseMachine(button.dataset.machine)));
+  root.querySelectorAll('[data-section]').forEach(button => button.addEventListener('click', () => {
+    pauseFlow();
+    const heading = $(button.dataset.section);
+    heading.focus({preventScroll:true});
+    heading.scrollIntoView({block:'start', behavior:reducedMotion.matches ? 'instant' : 'smooth'});
+  }));
   $('ex-flow-play').addEventListener('click', playFlow);
   $('ex-flow-back').addEventListener('click', () => moveExchange(-1));
   $('ex-flow-next').addEventListener('click', () => moveExchange(1));
@@ -331,7 +371,7 @@
   ['ex-domain','ex-agreement','ex-physical'].forEach(id => $(id).addEventListener('change', guard));
   function restoreHash() {
     const match = location.hash.match(/^#explore-(mastu|iter)-([a-z]+)$/);
-    const index = match ? topics.findIndex(topic => topic.id === match[2]) : -1;
+    const index = match ? topics.findIndex(topic => topic.id === (match[2] === 'stability' ? 'system' : match[2])) : -1;
     if (index >= 0) chooseMachine(match[1], index, false);
   }
   window.addEventListener('hashchange', restoreHash);

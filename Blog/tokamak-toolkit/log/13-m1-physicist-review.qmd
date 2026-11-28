@@ -12,8 +12,9 @@ milestone: M1
 [decision]{.chip .decision} Entry 13 · milestone M1
 :::
 
-M1 ends in a review by a physicist, the milestone's human gate. Every M1 task was built and
-the other three acceptance criteria were met (entries 8, 11 and 12). Open for the review were
+M1 has passed its physicist review, the human gate required to close the milestone.
+Before review, every M1 task was built and the other three acceptance criteria were met
+(entries 8, 11 and 12). Open for the review were
 the tolerance for the published benchmark, which the brief leaves to the physicist ([OQ-5](/Blog/tokamak-toolkit/decisions.qmd#oq-5)), and
 the choice of fallback transport model ([OQ-1](/Blog/tokamak-toolkit/decisions.qmd#oq-1)). The owner did the review as reviewer of record.
 The agent set out six items, each with its evidence and a recommendation. The owner accepted
@@ -32,8 +33,8 @@ all six as written. The full list is on the [decisions page](../decisions.qmd#m1
 
 ## What changed in the code
 
-The tolerance is now part of the benchmark: the limits sit in the benchmark module, a
-regression test fails if any gated quantity leaves them, and the benchmark command prints each
+The agreed tolerance is now enforced by the benchmark. Its limits sit in the benchmark
+module; a regression test fails if a quantity subject to acceptance leaves them, and the benchmark command prints each
 quantity against its limit. Two known limits were added to the ceilings list: the pedestal
 pinning ([K-010](/Blog/tokamak-toolkit/ceilings.qmd#k-010)) and the alpha birth-power excess ([K-011](/Blog/tokamak-toolkit/ceilings.qmd#k-011)). The claims that the review judged are
 now marked *reviewed* in the [claims register](../claims.qmd).

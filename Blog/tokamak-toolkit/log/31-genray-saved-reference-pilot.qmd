@@ -11,8 +11,9 @@ milestone: M3
 [new component]{.chip .built} Entry 31 · milestone M3
 :::
 
-We need a reference-file check and a runner that retains failed cases before
-sampling electron-cyclotron (EC) labels. The [Primer](../primer.qmd) explains why
+We checked the electron-cyclotron (EC) reader against a saved upstream file and built a
+pilot runner that retains failures. These are prerequisites for generating trustworthy
+training labels. The [Primer](../primer.qmd) explains why
 surrogate data needs a defined source; terminology is in the
 [Glossary](../glossary.qmd).
 
@@ -31,8 +32,7 @@ and their signs is necessary before defining a transport-source conversion.
 The new pilot runner requires explicit input files, executable, reference/build
 identity, case and family IDs, lineage and wall limit. It snapshots the inputs
 and binary, retains logs and partial outputs, records failures, and refuses to
-overwrite a previous run. A timeout kills the subprocess group. Every retained
-regular file has content-bound provenance. A readable output remains draft data;
+overwrite a previous run. A timeout kills the subprocess group. Each retained regular file has a provenance record tied to its exact contents by a hash. A readable output remains draft data;
 it is not a physical acceptance result or a training dataset.
 
 [40 focused pilot, reader and Tier A checks pass in full and Tier-A-only modes]{.claim}[C-153](/Blog/tokamak-toolkit/claims.qmd#c-153){.cid .st-tested}. Lifecycle tests use fake executables, including failed launches,

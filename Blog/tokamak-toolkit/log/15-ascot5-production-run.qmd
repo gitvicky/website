@@ -16,7 +16,7 @@ radius the fusion alphas deposit their heat, which samples of 640 alphas could n
 [Primer](../primer.qmd)). The owner approved a third cluster job ([OQ-13](/Blog/tokamak-toolkit/decisions.qmd#oq-13)): 6400 alphas at the
 working orbit tolerance, with no per-alpha time limit, and the same 640 alphas run at that
 tolerance and ten times tighter, as a check. The job ran in under four hours on one node;
-every alpha either slowed down or left the plasma.
+every alpha slowed down or left the plasma.
 
 ## What it showed
 
@@ -34,8 +34,8 @@ smaller excesses reported in entries 10 and 12 came from samples of 640 alphas, 
 more. Thermal motion of the reacting ions raises the mean birth energy. We have not yet checked
 whether it accounts for all of the shift; that stays open until neutral-beam ions are added.
 
-The radial position is resolved in its averages. The heating lies slightly further out than in
-TORAX's model: [centroid 0.370 vs 0.362, half-power radius 0.331 vs 0.325]{.claim}[C-065](/Blog/tokamak-toolkit/claims.qmd#c-065){.cid .st-measured}. Every sample shows it, the 6400-alpha run and all three
+The run resolves the average radial location of heating, although individual core cells
+remain noisy. The heating lies slightly further out than in TORAX's model: [centroid 0.370 vs 0.362, half-power radius 0.331 vs 0.325]{.claim}[C-065](/Blog/tokamak-toolkit/claims.qmd#c-065){.cid .st-measured}. Every sample shows it, the 6400-alpha run and all three
 640-alpha samples.
 
 ![Alpha heating of electrons (left) and ions (right) at one time in the ITER flat-top. Look at
@@ -45,14 +45,14 @@ as the 640-alpha samples (grey); further out they all follow TORAX's local model
 
 ## What it did not show
 
-The profile in the core is not resolved cell by cell. With ten times more alphas, the scatter
-between neighbouring cells near the axis should have fallen by about a factor of three. It did
+The profile in the core is not resolved cell by cell. With ten times more alphas, neighbouring-cell scatter near the axis should have fallen
+by about a factor of three. It did
 not, so the scatter does not come only from the number of alphas. The narrow radial bins near
 the axis are the likely cause; we have not tested it. This is a new ceiling ([K-012](/Blog/tokamak-toolkit/ceilings.qmd#k-012)). M1 uses
 ASCOT5's totals, its electron/ion split and the averages of its shape, not its core profile
 cell by cell.
 
-Two smaller findings are on the technical page. The energy accounting overshoots slightly;
+The technical page records two limits. The energy accounting overshoots slightly;
 the tighter tolerance does not remove that. The job's provenance files recorded the wrong
 commit: the job ran from a working copy that received new commits while it ran, and the commit
 was read when each file was written. That is fixed, and a test now covers it.

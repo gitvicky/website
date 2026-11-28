@@ -12,9 +12,10 @@ milestone: M1
 [measurement]{.chip .measured} [new component]{.chip .built} Entry 5 · milestone M1
 :::
 
-Entry 3 left an open issue: with small fixed time steps, the nonlinear solver reported
-non-converged steps late in the current ramp-up. Smaller steps should make the solve easier, so
-we investigated before building on these runs.
+Entry 3 found solver stalls late in the ITER current ramp-up, even with small time steps.
+We traced them to the solver's line search: the rule that shortens an update when it makes
+the equations' residual larger. This entry also records the analytic radio-frequency (RF)
+heating wrapper and two external-code builds needed for M1.
 
 ## Checking the plasma
 
@@ -45,8 +46,8 @@ so the defaults are unchanged, the stalls are reported, and the owner decides ([
 published references do not show this, because TORAX's adaptive stepping, which we disabled,
 would have retried those steps with a smaller step.
 
-A converged step and one that stopped early with an acceptable answer give the same profiles.
-Only the solver's status flag distinguishes them, which is why the flag is recorded in the
+Here, converged steps and early stops can give indistinguishable profiles.
+The solver's status flag still distinguishes them, which is why the flag is recorded in the
 trace.
 
 ## RF heating and two builds

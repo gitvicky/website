@@ -12,10 +12,10 @@ milestone: M1
 [new component]{.chip .built} [bug fix]{.chip .fixed} Entry 4 · milestone M1
 :::
 
-The guard decides where the neural transport model may be used. At every radius and time step
-it checks three things for QLKNN (a neural network trained to reproduce the QuaLiKiz turbulence
+The guard decides which radial locations may use the neural transport model. At every time
+step it checks three things for QLKNN (a neural network trained to reproduce the QuaLiKiz turbulence
 code): whether the plasma state is inside the region the network was trained on, whether its
-output is finite and physically possible, and whether its ensemble uncertainty is below a
+output is finite and physically possible, and whether the disagreement between ensemble members is below an uncertainty
 threshold. Where any check fails, a physics model is used instead and the substitution is
 recorded. The fraction of the plasma using the fallback is reported for every run.
 
@@ -49,9 +49,9 @@ the validator filled in up to the wrapper. After the fix:
 The third row shows that the guard switches between models when it should, and that the trace
 records where.
 
-## Why it matters
+## What the identity test caught
 
-Nothing in the results looked wrong. A five percent difference in core temperature is within
+The profiles looked plausible despite the mismatch. A five percent difference in core temperature is within
 the range usually attributed to model choice. Found after the surrogates were added, it would
 likely have been attributed to the surrogate, and could have been compensated by retraining
 instead of being fixed. Every wrapper we add now gets the same identity test first.

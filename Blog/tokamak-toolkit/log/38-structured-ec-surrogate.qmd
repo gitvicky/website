@@ -12,19 +12,22 @@ milestone: M3
 [decision]{.chip .decision} [new component]{.chip .built} Entry 38 · milestone M3
 :::
 
-The first baseline on EC dataset v1 ([entry 37](37-ec-dataset-v1-and-baseline.qmd)) learned
-the electron-cyclotron (EC) totals but not the deposition profiles. The owner then set the
+A model that predicts deposition shape parameters now meets the electron-cyclotron (EC)
+accuracy targets. The first baseline ([entry 37](37-ec-dataset-v1-and-baseline.qmd)) had
+learned total absorbed power and driven current, but not their radial deposition profiles. The owner then set the
 accuracy targets, chose how to handle the single-equilibrium approximation ([K-028](/Blog/tokamak-toolkit/ceilings.qmd#k-028)), and
 approved compute for a structured model. The [Primer](../primer.qmd) explains sources; terms
 are in the [Glossary](../glossary.qmd).
 
-**Targets.** On whole TORAX runs held out from training, per megawatt injected: absorbed
-power and driven current within a median relative error of one tenth, and the heating
-deposition centre within a median absolute error of 0.05 in normalised toroidal-flux radius.
+**Targets.** We evaluate whole TORAX runs excluded from training. After normalising power
+and current per megawatt injected, their median relative errors must each be within one
+tenth. The heating deposition centre must have a median absolute error within 0.05 in
+normalised toroidal-flux radius.
 Driven current is scored on cases with more than one kiloampere per megawatt, so that
 near-zero currents do not dominate a relative error.
 
-**[K-028](/Blog/tokamak-toolkit/ceilings.qmd#k-028).** Every GENRAY case uses the same equilibrium, which carries the full ITER current.
+**Equilibrium limitation ([K-028](/Blog/tokamak-toolkit/ceilings.qmd#k-028)).** Every GENRAY case uses the same equilibrium, which
+carries the full ITER current.
 The owner chose to drop states whose plasma current is far from it. We keep states whose
 prescribed current is at least two thirds of the equilibrium's. This keeps all flat-top
 states and the last state of each current ramp-up, and drops the earlier ramp-up states,
@@ -36,8 +39,8 @@ numbers per case: absorbed power, driven current, and the centre and width of th
 and of the current deposition. These are the parameters of the Gaussian model that serves as
 the Tier A fallback, so the surrogate and its fallback share one output form. Profiles are
 rebuilt as Gaussians integrated over each radial cell and scaled to the predicted totals.
-The deposition is narrower than one cell in about half the cases, which is why the
-integration over cells matters. We trained four sizes of the existing five-member ensemble,
+The deposition is narrower than one cell in about half the cases. Integrating over each
+cell preserves its share of the predicted total even when the peak is narrower than the grid. We trained four sizes of the existing five-member ensemble,
 selected one on the validation runs, and scored it once on the test runs.
 
 | quantity | result |
@@ -54,7 +57,7 @@ of the deposition. Absorbed power is nearly complete in almost every case, which
 target easy to meet. The ensemble spread is not calibrated; that is M4 work. The focused
 checks pass in both modes ([19 focused checks (15 EC pipeline and structured labels, 4 structured evaluation) pass in full and Tier-A-only modes]{.claim}[C-170](/Blog/tokamak-toolkit/claims.qmd#c-170){.cid .st-tested}).
 
-All three EC targets pass, and [OQ-21](/Blog/tokamak-toolkit/decisions.qmd#oq-21) is resolved. Next: couple the EC model and the ITER
+All three held-out EC accuracy targets pass, and [OQ-21](/Blog/tokamak-toolkit/decisions.qmd#oq-21) is resolved. Next: couple the EC model and the ITER
 pedestal conversion into TORAX behind their guards and check derivatives, balance and
 fallback.
 

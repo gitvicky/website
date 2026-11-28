@@ -35,11 +35,18 @@ that completion scope and requires a separate future decision.
 
 ## Historical uncertainty result and gate
 
+This section records the earlier hard-switch study and its unresolved numerical checks.
+The later continuous-closure result has a different method; it does not retrospectively
+validate the earlier uncertainty calculation.
+
 The historical Monte Carlo and sensitivity trajectories complete ([all 256 retained Monte Carlo outputs are finite with zero native linear-step error codes, and 2048 sensitivity evaluations drop no rows; those codes do not establish nonlinear-residual or temporal convergence]{.claim}[C-292](/Blog/tokamak-toolkit/claims.qmd#c-292){.cid .st-measured}). Their zero native linear-step error codes do not establish nonlinear-residual or temporal convergence. Every linearised standard-deviation check is flagged nonlinear ([all four outputs fail the fixed 10% standard-deviation cross-check; disagreements are 46.2%, 43.4%, 43.1% and 59.7% for fusion power, thermal energy, central electron temperature and central ion temperature]{.claim}[C-287](/Blog/tokamak-toolkit/claims.qmd#c-287){.cid .st-measured}), so Monte Carlo carries the historical uncertainty report. Hybrid conformal coverage passes the fixed pooled rule in both directions ([hybrid calibration covers 0.914/0.915/0.904 of the older hybrid test states; the reverse audit covers 0.887/0.869/0.900; all exceed the fixed 0.85 pooled bar]{.claim}[C-285](/Blog/tokamak-toolkit/claims.qmd#c-285){.cid .st-measured}); per-run coverage still varies. A separate conditional Bayesian reference-label calculation agrees with its exact posterior ([four Metropolis chains give transport-error factor mean -0.01978, standard deviation 0.01992 and split R-hat 1.00266; exact conditional moments are -0.02033 and 0.01984]{.claim}[C-288](/Blog/tokamak-toolkit/claims.qmd#c-288){.cid .st-measured}).
 
 The earlier hard-switch baseline failed both independently audited finer ladders under the unchanged temporal criterion ([maximum paired changes remain 19.2654% and 1.9773% across the two refinements, exceeding the fixed 1% limit; all 99 retained rows are finite with zero native linear-step error codes and no exclusions]{.claim}[C-295](/Blog/tokamak-toolkit/claims.qmd#c-295){.cid .st-preliminary}, [the additional finer ladder has maximum paired changes of 1.7092% and 1.8560%, above the unchanged 1% criterion; all 99 assessed rows remain valid and no supported replacement step is established]{.claim}[C-296](/Blog/tokamak-toolkit/claims.qmd#c-296){.cid .st-preliminary}). The next full ladder also fails after its first pair passes ([the first pair stays below 1%, but the finer pair changes fusion power by up to 4.1372% and fails three quantities; all 99 assessed rows remain valid, so no replacement step is supported]{.claim}[C-298](/Blog/tokamak-toolkit/claims.qmd#c-298){.cid .st-preliminary}), retaining the same cases, priors, members, physics and endpoint. No supported replacement step or final refined uncertainty study is established. Final propagation also requires a complete design that fits the remaining compute authority.
 
-The report attributes the available solver, transport and EC evidence, and states the unquantified pedestal and equilibrium discrepancy ([K-035](/Blog/tokamak-toolkit/ceilings.qmd#k-035)). The physical discrepancy terms cannot be added into a validated fusion-power error bar. Physicist sign-off remains the gate.
+The report attributes the available solver, transport and EC evidence, and states the
+unquantified pedestal and equilibrium discrepancy ([K-035](/Blog/tokamak-toolkit/ceilings.qmd#k-035)). The physical discrepancy terms
+cannot be added into a validated fusion-power error bar. At that stage, physicist sign-off
+remained the gate; [OQ-52](/Blog/tokamak-toolkit/decisions.qmd#oq-52) later accepted the reduced scope described above.
 
 The next full independent ladder audit passes source, design, ancestry, raw/trace and historical-overlap checks, but temporal acceptance still fails ([the first pair stays below 1%, but the finer pair changes fusion power by up to 4.1372% and fails three quantities; all 99 assessed rows remain valid, so no replacement step is supported]{.claim}[C-298](/Blog/tokamak-toolkit/claims.qmd#c-298){.cid .st-preliminary}). The first pair passes; only case20/member19 exceeds 1% in the second, failing fusion power, thermal energy and electron temperature. Its EC and pedestal decisions match at shared times while transport decisions differ. No causal attribution, supported step or final refined uncertainty result follows. The conditional parallel UQ prototype remains unexecuted.
 
@@ -75,4 +82,5 @@ This is a changed continuous transport closure, not a retrospective pass for the
 historical hard-switch equations. The original case design is preserved while
 the method is explicitly versioned. A subsequent uncertainty/sensitivity study
 must use this baseline deliberately; the prior report has not been silently
-recomputed. Smoothing-width robustness and physicist acceptance remain open.
+recomputed. Smoothing-width robustness remains a separate limitation. [OQ-52](/Blog/tokamak-toolkit/decisions.qmd#oq-52) subsequently
+accepted the exact frozen closure and granted physicist sign-off for the bounded scope.

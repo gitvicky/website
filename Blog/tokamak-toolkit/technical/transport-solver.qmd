@@ -37,6 +37,25 @@ assumed at this stage.
 
 ## Discretisation
 
+The finite-volume balance says: change in a cell equals what enters, minus what leaves,
+plus its source. Neighbouring cells share one face flux, so interior transfers cancel when
+the equations are summed. Boundary fluxes and sources remain in the global balance.
+
+::: {.tk-mermaid tabindex="0" role="region" aria-label="Scrollable diagram"}
+
+```{mermaid}
+#| fig-cap: "A cell balance, with positive flux directed towards the plasma edge. The same face flow leaves one cell and enters the next."
+#| fig-alt: "Inward-side face flow enters a cell containing a stored quantity. Outward-side face flow leaves it. A volumetric source adds to the cell. The shared outgoing face also supplies the neighbouring cell."
+%%{init: {"flowchart": {"useMaxWidth": false}}}%%
+flowchart LR
+  left["Inner face flow"] --> cell["Stored quantity in a cell"]
+  source["Volume-integrated source"] --> cell
+  cell --> right["Outer face flow"]
+  right --> neighbour["Next cell"]
+```
+
+:::
+
 Cell-centred finite volumes on the grid of [core state](core-state.qmd). With $\Delta c_j$ the
 distance between the centres either side of face $j$ (and, at the boundary face, from the last
 centre to $\rho = 1$), define face coefficients

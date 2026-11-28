@@ -12,19 +12,18 @@ milestone: M3
 [measurement]{.chip .measured} [decision]{.chip .decision} Entry 41 · milestone M3
 :::
 
-M3 built fast surrogates for the expensive physics and ran them inside the coupling loop. Its
-three acceptance criteria are held-out accuracy, differentiable execution inside the loop, and
-a measured end-to-end speed-up. The audit in [entry 40](40-mastu-loop-and-m3-audit.qmd) left
+The owner closed M3 after the remaining MAST-U timing measurement. M3 built fast physics
+surrogates and assessed accuracy on held-out data, derivatives through the coupling loop,
+and end-to-end speed-up. Closure retains the documented limits on MAST-U profile accuracy. The audit in [entry 40](40-mastu-loop-and-m3-audit.qmd) left
 one measurement open: MAST-U transport timed against TGLF inside TORAX. The owner approved one
 compute-node job for it. The [M3 page](../milestones/M3.qmd) has the full record.
 
 **A failed first run.** The job stopped after a minute. TORAX's preparation of TGLF inputs
 gives the two radial points nearest the magnetic axis meaningless values on the MAST-U
 geometry, a safety factor of order ten to the seventeenth among them. TGLF's eigensolver fails
-on these and TGLF ends its worker process, which ends the whole TORAX run. We reproduced it
-point by point on a login node. Such points are now not sent to TGLF; they receive no value
-and the guard serves them from the fallback, the same treatment the surrogate gets outside
-its training box. The owner approved the same job again.
+on these inputs. Its worker process exits, ending the whole TORAX run. We reproduced it
+point by point on a login node. These invalid inputs are now excluded from TGLF evaluation. The guard uses fallback
+transport at those points, as it does when surrogate inputs leave the training box. The owner approved the same job again.
 
 **MAST-U result.** [TGLF 364.1 s, surrogate 0.492 s, Bohm/gyro-Bohm 0.043 s: the surrogate is about 740 times faster than TGLF; profile deviation from TGLF at 0.2 s, T_e 41.5% and T_i 62.4% (Bohm/gyro-Bohm 47.9% and 84.6%), with half the faces outside the training window and on the fallback]{.claim}[C-176](/Blog/tokamak-toolkit/claims.qmd#c-176){.cid .st-measured}. The speed-up is of the same order as on ITER
 ([TGLF 539.1 s, final v3 surrogate 1.249 s, QLKNN 0.117 s; the v3 surrogate is about 432 times faster than TGLF and 10.7 times slower than QLKNN]{.claim}[C-158](/Blog/tokamak-toolkit/claims.qmd#c-158){.cid .st-measured}). The profile agreement is much weaker than on ITER: at the final time
@@ -43,9 +42,9 @@ The owner confirmed the closure on 10 October. Open ceilings move to M4 with the
 the transport surrogate's cost relative to QLKNN, one EC equilibrium, Newton on MAST-U, the
 MAST-U training window, and uncalibrated ensemble spreads.
 
-**What's next.** M4 verifies the surrogates: properties proved over input boxes, calibrated
-uncertainty intervals, and closed-loop trajectories compared with the physics codes, ending in
-a certification review. The choice of properties and tolerances belongs to the owner
+**What's next.** M4 tests three distinct kinds of evidence: mathematical properties over
+specified input ranges, calibrated uncertainty intervals, and coupled trajectories compared
+with physics codes. A certification review assesses the resulting evidence and limits. The choice of properties and tolerances belongs to the owner
 ([OQ-22](../decisions.qmd#oq-22)).
 
 Technical details → [M3 audit](../technical/surrogates.qmd#m3-audit),

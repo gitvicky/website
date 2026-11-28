@@ -24,8 +24,7 @@ This checks the implementation's reproducibility; it is not independent physics 
 ## Structure and its cost
 
 Electron and ion heat fluxes are nonnegative in use. Each member is built so that its heat flux
-cannot fall as its own temperature gradient rises, with the other inputs fixed. Recomputed
-checks found [no negative member slopes on the tested v1/v3 points or scan grids, and no negative neighbour differences on the scan grids]{.claim}[C-130](/Blog/tokamak-toolkit/claims.qmd#c-130){.cid .st-tested}. Those sampled checks support the construction; proof over
+cannot fall as its own temperature gradient rises, with the other inputs fixed. Checks rerun on sampled inputs found [no negative member slopes on the tested v1/v3 points or scan grids, and no negative neighbour differences on the scan grids]{.claim}[C-130](/Blog/tokamak-toolkit/claims.qmd#c-130){.cid .st-tested}. Those sampled checks support the construction; proof over
 the whole input domain belongs to M4.
 
 TGLF itself is not always monotone. On the broad scans where its flux decreases, the final
@@ -37,6 +36,22 @@ Clipping also does not identify every stable point. The exact-zero rates and unc
 spread coverage are [mean ±2 standard deviations covers Q_e/Q_i at 75.3%/74.4% (MAST-U), 85.6%/80.8% (ITER); exact-zero predictions where TGLF is nonpositive: 44.0%/47.0% (MAST-U), 52.3%/21.1% (ITER)]{.claim}[C-137](/Blog/tokamak-toolkit/claims.qmd#c-137){.cid .st-measured}. Calibration and the guard's uncertainty policy remain
 M4 work.
 
+::: {.tk-mermaid tabindex="0" role="region" aria-label="Scrollable diagram"}
+
+```{mermaid}
+#| fig-cap: "Conceptual evidence map. A held-out accuracy result does not settle whole-domain or coupled-run questions."
+#| fig-alt: "Saved ensembles are checked along separate paths: held-out accuracy meets the M3 target, sampled structure supports the construction with formal proof left to M4, and coupled execution still needs timing and broader comparisons."
+%%{init: {"flowchart": {"useMaxWidth": false}}}%%
+flowchart TD
+    M["Saved v3 ensembles"] --> H["Held-out accuracy: target met"]
+    M --> S["Sampled structure: construction supported"]
+    M --> C["Coupled execution: local checks"]
+    S -.-> P["Whole-domain proof: M4"]
+    C -.-> T["Matched v3 timing and broader comparisons pending"]
+```
+
+:::
+
 ## Inside the loop
 
 The comparison command now selects the final monotone v3 model explicitly. A local RAPTOR
@@ -44,7 +59,7 @@ L-mode run finished with [all profiles finite; no stalled or coarse-tolerance st
 time, its profile differences are [T_e 7.72%, T_i 9.23%, n_e 11.36%, psi 0.32%]{.claim}[C-134](/Blog/tokamak-toolkit/claims.qmd#c-134){.cid .st-preliminary}. Electron and ion temperature agreement
 improved relative to v1; density agreement did not. This is one case, not a closed-loop bound.
 
-The strict derivative and discrete-balance checks exposed a stopping-precision limitation:
+Derivative and discrete-balance checks failed when Newton stopped too early:
 [v3 derivative discrepancy about 1.8e-5 relative; peak discrete energy residual 1.11e-5 (v1) and 1.36e-6 (v3)]{.claim}[C-140](/Blog/tokamak-toolkit/claims.qmd#c-140){.cid .st-tested}. Converging Newton more tightly, to `residual_tol=1e-10`, gives
 [v1 and v3 pass: three-step derivative FD tolerance 1e-7, forward/reverse tolerance 1e-12; guard masks unchanged over the stencil]{.claim}[C-138](/Blog/tokamak-toolkit/claims.qmd#c-138){.cid .st-tested} and [v1 and v3 pass: energy residual below 1e-6 and particle residual below 1e-10, with fine solver convergence]{.claim}[C-139](/Blog/tokamak-toolkit/claims.qmd#c-139){.cid .st-tested}. The original assertion limits are retained.
 The runner records the solver setting, and the default-tolerance limitation remains [K-026](/Blog/tokamak-toolkit/ceilings.qmd#k-026).

@@ -24,15 +24,16 @@ several coupled steps, matches finite differences to [10^−6^]{.claim}[C-008](/
 
 ## Time-step convergence
 
-With fixed steps we can halve the step size and check that the answer converges. We did this
-and compared each result with the stored reference. As the step got smaller, the result moved
+Matching TORAX's driver checks our wrapper. A separate test asks whether the numerical
+answer stabilises as the time step shrinks. We halved the step size and compared each result
+with the stored reference. As the step got smaller, the result moved
 *further* from the reference, by tens of percent in the core temperature.
 
 We first suspected sawtooth crashes (periodic internal collapses whose timing could depend on
 the step size), but this scenario has no sawtooth model. Plotting the error against time showed
 that almost all of it is in the first few seconds, when the plasma heats quickly and a coarse
 step cannot resolve the transient. Later the differences decrease as expected for a first-order
-scheme: the difference between the coarsest and finest steps is three times the difference
+scheme, whose leading time-step error is proportional to the step size: the difference between the coarsest and finest steps is three times the difference
 between the middle and finest.
 
 Our loop is therefore behaving correctly, and the reference is not converged in time.

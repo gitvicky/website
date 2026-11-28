@@ -12,20 +12,18 @@ milestone: JOREK (alongside M4)
 [bug fix]{.chip .fixed} [measurement]{.chip .measured} Entry 67 · milestone JOREK (alongside M4)
 :::
 
-[Entry 65](65-iter-hybrid-equilibrium-in-jorek.qmd) left JOREK's ITER hybrid equilibrium with
-safety factor q and plasma current I_p a few percent high towards the edge, and the cause not
-yet separated. Edge-stability results depend on edge q and current, so the owner set an
-acceptance tolerance on q over normalised flux ψ_N 0.1–0.95 and on I_p, to be met before any
-stability run ([OQ-39](/Blog/tokamak-toolkit/decisions.qmd#oq-39); the values are in the table).
+Using the EQDSK plasma boundary removes the edge mismatch found in
+[entry 65](65-iter-hybrid-equilibrium-in-jorek.qmd). JOREK's safety factor q and plasma
+current I_p had been a few percent high near the edge. Before stability scans, the owner
+requires agreement in q over normalised flux ψ_N 0.1–0.95 and in I_p ([OQ-39](/Blog/tokamak-toolkit/decisions.qmd#oq-39); table below).
 
 ## Cause and fix
 
-The TORAX ITER hybrid EQDSK comes from a fixed-boundary CHEASE solve. Its R–Z grid contains
-no X-point: the poloidal-flux gradient has no zero inside it. JOREK's EQDSK converter
+The TORAX ITER hybrid EQDSK equilibrium file comes from a fixed-boundary CHEASE solve.
+Its R–Z grid has no X-point: the poloidal-flux gradient is nonzero throughout the grid. JOREK's EQDSK converter
 nevertheless traces a default ITER boundary contour outside the plasma, and most of that
 contour lay outside the EQDSK grid. The flux there was extrapolated, and JOREK built an
-X-point and a separatrix of its own. The plasma it solved for was therefore not the EQDSK's
-plasma.
+X-point and a separatrix of its own. It therefore solved a different plasma boundary from the one in the EQDSK.
 
 We replaced that contour with the EQDSK separatrix itself: 300 points on the boundary flux
 surface, a fixed-boundary JOREK equilibrium without an X-point, on a polar flux-aligned grid.
@@ -40,8 +38,8 @@ Pressure and FF′ are unchanged from entry 65.
 | 160 × 256 | [I_p −0.20%, largest q difference 1.1%: passes]{.claim}[C-222](/Blog/tokamak-toolkit/claims.qmd#c-222){.cid .st-measured} | yes |
 
 q now matches the EQDSK across ψ_N 0.1–0.95 on every grid, more closely at the edge than in
-the core, so the edge mismatch of entry 65 came from the boundary. The largest q difference is
-the same on all three grids; only the current deficit shrinks with resolution. The
+the core, so the edge mismatch of entry 65 came from the boundary. The largest q difference stays the same across the grids; only the current deficit
+shrinks with resolution. The
 check compares JOREK's q and I_p, which JOREK computes from the boundary, pressure and FF′,
 with the EQDSK's own q and I_p, which JOREK does not read. The comparison script is ours, and
 so is the input generator, so the check is not independent of the author. [C-216](/Blog/tokamak-toolkit/claims.qmd#c-216) is
@@ -52,7 +50,7 @@ conducting wall there, with no vacuum region outside the plasma. That stabilises
 modes artificially. Every growth rate in the following entries carries this limitation.
 
 The owner accepted the rest of [OQ-39](/Blog/tokamak-toolkit/decisions.qmd#oq-39) as recommended:
-- JOREK's model303 (reduced MHD with parallel flow and one temperature) with diamagnetic
+- JOREK's model303 (reduced magnetohydrodynamics with parallel flow and one temperature) with diamagnetic
   terms;
 - Spitzer resistivity and viscosity at Prandtl number 1;
 - one toroidal mode number per run, n = 1, 2, 3, 5, 8, 12, 16, 20;

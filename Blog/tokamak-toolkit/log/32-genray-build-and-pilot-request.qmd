@@ -11,8 +11,8 @@ milestone: M3
 [new component]{.chip .built} Entry 32 · milestone M3
 :::
 
-We need a compiled electron-cyclotron (EC) reference before generating heating
-and current profiles for transport. The [Primer](../primer.qmd) explains that
+The electron-cyclotron (EC) reference now builds, and a bounded first-run request is ready.
+Compilation is the prerequisite for generating heating and current profiles for transport. The [Primer](../primer.qmd) explains that
 coupling; terminology is in the [Glossary](../glossary.qmd).
 
 We built a local executable for the external reference:
@@ -23,7 +23,8 @@ The compiler's warnings remain in the retained logs.
 
 Build preparation uses one CPU, an isolated working directory and a five-minute
 deadline. The final build finishes in about 66 seconds. Its executed helper,
-source archives, binary, plotting libraries and logs have content-bound provenance.
+source archives, binary, plotting libraries and logs have provenance records tied to their
+contents by hashes.
 Two earlier builds are retained: their source-snapshot lineage was corrected
 in the final build rather than rewriting old records.
 
