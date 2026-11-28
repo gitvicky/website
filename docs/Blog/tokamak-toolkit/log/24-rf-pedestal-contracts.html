@@ -68,6 +68,9 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Search"
   }
 }</script>
+<script src="../../../site_libs/quarto-diagram/mermaid.min.js"></script>
+<script src="../../../site_libs/quarto-diagram/mermaid-init.js"></script>
+<link href="../../../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
 
 
 <link rel="stylesheet" href="../../../styles.css">
@@ -158,11 +161,34 @@ ul.task-list li input[type="checkbox"] {
 <div class="entry-meta">
 <p><span class="chip built">new component</span> <span class="chip hardened">enforced rule</span> Entry 24 · milestone M3</p>
 </div>
-<p>The next M3 modelling tasks are RF deposition and the pedestal boundary. They need different outputs from turbulent transport: heating profiles in the plasma volume, and values describing the edge. Their software interfaces are now built.</p>
+<p>We built interfaces for the next M3 surrogates: radio-frequency (RF) deposition and the pedestal boundary. RF models return heating profiles across the plasma; pedestal models return values describing the edge. These outputs need different guards from local transport coefficients.</p>
 <section id="a-complete-source-profile" class="level2">
 <h2 class="anchored" data-anchor-id="a-complete-source-profile">A complete source profile</h2>
 <p>The RF guard checks inputs, output bounds and ensemble spread. Its default decision selects a complete source profile. Mixing surrogate values at some radii with fallback values at others can change the integrated heating power, even when each profile separately has the right power. An explicit physics check can reject a candidate whose volume integral is wrong. Selecting the whole profile does not itself enforce power conservation.</p>
 <p>A separate vector guard handles boundary responses, with units and physics criteria supplied by the caller. Both guards retain a Tier A fallback and isolate rejected surrogate branches from derivatives. The core loop records source spread and fallback use.</p>
+<div class="tk-mermaid" tabindex="0" role="region" aria-label="Scrollable diagram">
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+<pre class="mermaid mermaid-js">#| fig-cap: "Conceptual RF guard. Select a whole profile; check its integrated power explicitly."
+#| fig-alt: "Inputs feed a surrogate source profile and a Tier A fallback. The guard checks the surrogate inputs, bounds, spread and caller-supplied physics criteria, then selects one complete profile."
+%%{init: {"flowchart": {"useMaxWidth": false}}}%%
+flowchart TD
+    I["Source inputs"] --&gt; S["Surrogate profile"]
+    I --&gt; F["Tier A fallback profile"]
+    S --&gt; G{"Input, output, spread and physics checks"}
+    G -- "accept" --&gt; A["Use complete surrogate profile"]
+    G -- "reject" --&gt; B["Use complete fallback profile"]
+    F --&gt; B
+</pre>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+</div>
 <p>The dataset interface stores case responses or complete radial profiles. Related launches, equilibria or trajectories share a group identifier and stay together in training or holdout sets. Source hashes, units, reference version, failures and the split seed are recorded. Radial profiles keep their supplied toroidal-flux coordinate; there is no silent conversion from poloidal flux.</p>
 <p>The synthetic software checks give <span class="claim">25 synthetic contract tests pass in full and Tier-A-only modes</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-143" class="cid st-tested">C-143</a>. Nonfinite Gaussian RF parameters are also rejected: <span class="claim">12 nonfinite-parameter cases pass in each mode</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-144" class="cid st-tested">C-144</a>. These tests establish interface behaviour, not prediction accuracy for an RF or pedestal model.</p>
 </section>

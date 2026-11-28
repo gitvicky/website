@@ -67,6 +67,9 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Search"
   }
 }</script>
+<script src="../../site_libs/quarto-diagram/mermaid.min.js"></script>
+<script src="../../site_libs/quarto-diagram/mermaid-init.js"></script>
+<link href="../../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
 
 
 <link rel="stylesheet" href="../../styles.css">
@@ -159,6 +162,7 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
+<p>This page introduces the physics and the checks used throughout the log. For a specific term, use the <a href="../../Blog/tokamak-toolkit/glossary.html">glossary</a>; for equations and interfaces, start with the <a href="../../Blog/tokamak-toolkit/technical/index.html">technical reading guide</a>. The <a href="../../Blog/tokamak-toolkit/action-plan.html">action plan</a> records the accepted scope and remaining limitations.</p>
 <section id="where-the-plasma-sits" class="level2">
 <h2 class="anchored" data-anchor-id="where-the-plasma-sits">Where the plasma sits</h2>
 <p>A <strong>tokamak</strong> holds a gas of charged particles, hotter than the centre of the Sun, inside a doughnut-shaped magnetic cage. The field lines wind around the doughnut and form nested surfaces, like the layers of an onion wrapped into a ring. Particles and heat move easily <em>along</em> a surface and only slowly <em>across</em> them, which is the basis of magnetic confinement.</p>
@@ -200,7 +204,7 @@ ul.task-list li input[type="checkbox"] {
 <tr class="odd">
 <td>sources</td>
 <td>where does the heating power go?</td>
-<td>a Gaussian model now; ASCOT5 next</td>
+<td>Gaussian deposition, EC surrogates and prescribed ASCOT5 results, depending on the run</td>
 </tr>
 <tr class="even">
 <td>events</td>
@@ -209,27 +213,73 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 </tbody>
 </table>
-<p>Each depends on the others, and each is solved at every time step of a simulation that covers seconds to minutes of plasma. The accurate versions of these codes take hours to days, which is the problem this project attacks.</p>
+<p>These pieces exchange information: temperature gradients affect transport, transport changes temperature, and temperature changes heating and fusion. The coupling loop must find profiles consistent with the models it uses. Some inputs can remain prescribed; a coupled simulation does not necessarily recompute every physics code at every step.</p>
+<div class="tk-mermaid" tabindex="0" role="region" aria-label="Scrollable diagram">
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+<pre class="mermaid mermaid-js">#| fig-cap: "Conceptual coupling: the new profiles must be consistent with the transport and sources evaluated from them. Geometry and boundary inputs depend on the chosen scenario."
+#| fig-alt: "Prescribed geometry and boundary inputs feed a profile solve. Trial profiles feed transport and heating models, whose coefficients and sources return to the solve. Accepted profiles become the starting state for the next time step."
+%%{init: {"flowchart": {"useMaxWidth": false}}}%%
+flowchart TD
+  inputs["Scenario geometry and boundaries"] --&gt; solve["Solve the profile equations"]
+  old["Previous accepted state"] --&gt; solve
+  solve --&gt; trial["Trial temperature and density profiles"]
+  trial --&gt; models["Evaluate transport and heating"]
+  models --&gt;|"Coefficients and sources"| solve
+  solve --&gt;|"Acceptance checks pass"| next["Next accepted state"]
+</pre>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+</div>
+<p>The <a href="../../Blog/tokamak-toolkit/index.html">machine explorer</a> distinguishes these routes. ITER uses prescribed equilibrium geometry. The MAST-U equilibrium calculations and the offline JOREK stability studies have their own scopes; neither should be read as demonstrated feedback from every module into TORAX.</p>
 </section>
 <section id="what-a-surrogate-is-and-why-it-cant-simply-be-trusted" class="level2">
 <h2 class="anchored" data-anchor-id="what-a-surrogate-is-and-why-it-cant-simply-be-trusted">What a surrogate is, and why it can’t simply be trusted</h2>
-<p>A <strong>surrogate</strong> is a neural network trained to reproduce a slow physics code. Once trained, it answers in microseconds. The catch is that a network will return a confident-looking number for <em>any</em> input, including plasma conditions it never saw in training, where its answer can be arbitrarily wrong.</p>
-<p>In this project every surrogate sits behind a <strong>guard</strong>. At every radius and every time step the guard checks three things:</p>
+<p>A <strong>surrogate</strong> is a neural network trained to reproduce a physics code at lower evaluation cost. Actual savings depend on the complete simulation, including fallback and solver costs. The catch is that a network will return a confident-looking number for <em>any</em> input, including plasma conditions it never saw in training, where its answer can be arbitrarily wrong.</p>
+<p>In this project every surrogate sits behind a <strong>guard</strong>. Transport decisions apply at radial faces; EC source and pedestal decisions apply to a returned profile or boundary response. The checks depend on the model route:</p>
 <ol type="1">
 <li><strong>Is the input inside the region the network was trained on?</strong> (its <em>domain</em>)</li>
-<li><strong>Do several independently trained copies of the network agree?</strong> (an <em>ensemble</em>; if they disagree, nobody knows the answer)</li>
+<li><strong>Do several independently trained copies of the network agree?</strong> (an <em>ensemble</em>; disagreement can trigger rejection, but agreement alone does not establish accuracy)</li>
 <li><strong>Is the output physically possible?</strong> (finite, positive where it must be, within bounds)</li>
 </ol>
-<p>If any check fails at a point, a trusted, slower physics model (the <strong>fallback</strong>) is used at that point instead, and the substitution is recorded. The fraction of points served by the fallback is reported for every run: a surrogate that is used rarely is not saving anything, and a rising fallback rate means the surrogate is being asked about conditions it doesn’t know.</p>
+<p>In the original binary guard, any failed check selects the <strong>fallback</strong>, the declared alternative physics model, at that point. Ensemble-spread checks apply only to ensemble routes. The current ITER research baseline also blends coefficients continuously near accepted-domain boundaries; rejected inputs still receive fallback. See the <a href="../../Blog/tokamak-toolkit/technical/guard.html">guard</a> and <a href="../../Blog/tokamak-toolkit/technical/solver-learning.html#continuous-closure">continuous-closure method</a> for the distinction.</p>
+<p>Fallback use and guard rejection diagnose where a surrogate is usable. A decision recomputed on an accepted state is a snapshot, not a record of every nonlinear trial during that step. Fallback also has modelling limits: switching to it does not by itself validate the physics.</p>
 </section>
 <section id="what-guarantees-means-here" class="level2">
 <h2 class="anchored" data-anchor-id="what-guarantees-means-here">What “guarantees” means here</h2>
 <p>Three kinds, each covering what the others can’t:</p>
 <ul>
 <li><strong>Formal</strong>: proved mathematically for a whole box of inputs, e.g.&nbsp;“the predicted heat flux never decreases when the temperature gradient increases”. Proofs cover the network itself, not the physics it imitates.</li>
-<li><strong>Statistical</strong>: calibrated error bars (<em>conformal prediction</em>) that contain the true answer at a stated rate, on data like the training data.</li>
-<li><strong>Closed-loop</strong>: a whole simulation run with the surrogate compared with the same run using the physics model, because small errors at each step can grow or cancel over thousands of steps.</li>
+<li><strong>Statistical</strong>: calibrated error bars (<em>conformal prediction</em>) evaluated against reference labels. Their coverage depends on the calibration assumptions; a marginal interval does not guarantee a whole trajectory or accuracy against experiment.</li>
+<li><strong>Closed-loop</strong>: a whole simulation run with the surrogate compared with the same run using the physics model, because small errors at each step can grow or cancel over thousands of steps. A time-step refinement check separately asks whether the numerical result changes acceptably as the time step is reduced.</li>
 </ul>
+<div class="tk-mermaid" tabindex="0" role="region" aria-label="Scrollable diagram">
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+<pre class="mermaid mermaid-js">#| fig-cap: "Different checks support different claims. None of these checks alone establishes experimental predictive accuracy."
+#| fig-alt: "Network properties are checked over a declared input box. Statistical intervals are checked against reference labels. Coupled behaviour is checked along trajectories, and numerical convergence under refinement. Each leads to a separate, limited conclusion."
+%%{init: {"flowchart": {"useMaxWidth": false}}}%%
+flowchart TD
+  proof["Proof over an input box"] --&gt; property["Specified network property"]
+  labels["Calibration and evaluation labels"] --&gt; coverage["Statistical interval coverage"]
+  loop["Matched coupled runs"] --&gt; response["Trajectory agreement in that scenario"]
+  refine["Time-step refinement"] --&gt; numerical["Numerical convergence under that protocol"]
+</pre>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+</div>
 </section>
 <section id="open-and-gated-codes" class="level2">
 <h2 class="anchored" data-anchor-id="open-and-gated-codes">Open and gated codes</h2>
@@ -237,7 +287,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 <section id="why-jax" class="level2">
 <h2 class="anchored" data-anchor-id="why-jax">Why JAX</h2>
-<p>The simulation is written in <strong>JAX</strong>, a numerical library that compiles a whole calculation into one program for a GPU and can differentiate through it. That gives two things this project needs: speed, so thousands of runs are affordable, and exact derivatives of any output with respect to any input, which make uncertainty propagation, sensitivity analysis and optimisation practical. It also imposes discipline, described in the <a href="../../Blog/tokamak-toolkit/technical/invariants.html">technical internals</a>.</p>
+<p>The transport calculation uses <strong>JAX</strong>, a numerical library that compiles array calculations and applies automatic differentiation. This supports fast repeated evaluation and derivatives for sensitivity analysis. Those derivatives still need checks: nonsmooth model switches, invalid intermediate values and unconverged implicit solves can make them unusable. The fixed-step paths and the adaptive research driver have different differentiation limits, described in the <a href="../../Blog/tokamak-toolkit/technical/coupling-loop.html">coupling loop</a> and <a href="../../Blog/tokamak-toolkit/technical/solver-learning.html">research solver</a>.</p>
 
 
 </section>

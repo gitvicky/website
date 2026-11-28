@@ -68,6 +68,9 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Search"
   }
 }</script>
+<script src="../../../site_libs/quarto-diagram/mermaid.min.js"></script>
+<script src="../../../site_libs/quarto-diagram/mermaid-init.js"></script>
+<link href="../../../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
 
 
 <link rel="stylesheet" href="../../../styles.css">
@@ -157,10 +160,32 @@ ul.task-list li input[type="checkbox"] {
 <div class="entry-meta">
 <p><span class="chip built">new component</span> Entry 46 · milestone M4</p>
 </div>
-<p>The completed feedback-label collection now has a separate retraining configuration. Its source stays at the recorded location. An optional path mapping extends the loader, while existing configurations keep their previous paths and split rules.</p>
-<p>The preparation freezes source hashes, original split indices and feedback-row lineage. It compares retained training rows with held-out rows using exact model-feature and common solver-input matches. The audit found no cross-split duplicates. The new source is training-only. Its case coordinates and equilibrium identities remain attached to the original full solver inputs.</p>
-<p>The model’s feature definitions, signed-log output transform, heat-flux clipping, stability penalty and required monotonicity remain the same. Normalization will be recomputed from the augmented training rows. That expected difference is recorded; the declared physical input box stays fixed.</p>
-<p>The focused checks and bounded local smoke pass: <span class="claim">55 focused checks pass in both normal and Tier A modes; the bounded training-only smoke produces finite predictions and reloads exactly</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-185" class="cid st-tested">C-185</a>. The smoke uses training rows for both fitting and its internal checkpoint fixture. Its output is finite and reloads exactly. These are tooling checks, not held-out accuracy results.</p>
+<p>The retraining configuration can now combine the original training data with new labels from the surrogate-driven MAST-U loop. The labels stay at their recorded location; an optional path mapping lets the loader find them. Existing configurations keep their previous paths and training, validation and test splits.</p>
+<p>The preparation records fixed source hashes, original split indices and the origin of each new row. It checks for duplicates across training and held-out data by comparing exact model features and the solver inputs available in both datasets. The audit found no cross-split duplicates. The new source is training-only. Its case coordinates and equilibrium identities remain attached to the original full solver inputs.</p>
+<p>The model’s feature definitions, signed-log output transform, heat-flux clipping, stability penalty and required monotonicity remain the same. The input scaling used during training will be recomputed from the augmented training rows. That expected difference is recorded; the declared physical input box stays fixed.</p>
+<p>The focused checks and bounded local smoke pass: <span class="claim">55 focused checks pass in both normal and Tier A modes; the bounded training-only smoke produces finite predictions and reloads exactly</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-185" class="cid st-tested">C-185</a>. This smoke test uses training rows for both fitting and its internal checkpoint check. Its output is finite and reloads exactly. These are tooling checks, not held-out accuracy results.</p>
+<div class="tk-mermaid" tabindex="0" role="region" aria-label="Scrollable diagram">
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+<pre class="mermaid mermaid-js">#| fig-cap: "New feedback labels enter training only; the original holdouts remain separate."
+#| fig-alt: "Original training rows and new feedback labels form the augmented training set. The candidate is later checked against unchanged holdouts and in a separate coupled comparison."
+%%{init: {"flowchart": {"useMaxWidth": false}}}%%
+flowchart TD
+  Original["Original training rows"] --&gt; Train["Augmented training set"]
+  Feedback["New feedback labels"] --&gt; Train
+  Train --&gt; Candidate["Candidate model"]
+  Candidate --&gt; Offline["Check unchanged holdouts"]
+  Candidate --&gt; Coupled["Separate coupled comparison"]
+</pre>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+</div>
 <p>The dedicated batch script runs a single MAST-U candidate from a checksummed source snapshot. It records actual source sampling, selected checkpoint epochs, history and provenance. A concrete allocation request is ready for the owner. Production training has not run, and <a href="../../../Blog/tokamak-toolkit/ceilings.html#k-030">K-030</a> remains open.</p>
 <p><strong>What’s next.</strong> Review the compute request, then evaluate any approved candidate against the unchanged offline and coupled criteria before a model decision.</p>
 <div class="entry-links">

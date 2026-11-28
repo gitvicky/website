@@ -158,8 +158,8 @@ ul.task-list li input[type="checkbox"] {
 <div class="entry-meta">
 <p><span class="chip measured">measurement</span> <span class="chip negative">negative result</span> Entry 51 · milestone M4</p>
 </div>
-<p>We ran the approved trapped gyro-Landau fluid (TGLF) diagnostic to explain why the MAST Upgrade reference rejects a face the candidate surrogate serves. The matched scenario, solver, inputs, guard and every face were preserved.</p>
-<p>The diagnostic reproduces the saved profiles and final reference mask exactly. The uncovered face has valid prepared inputs but negative raw electron heat diffusivity at the final state. Negative heat diffusivity also rejects it at other accepted states. The guard therefore retains its physics fallback.</p>
+<p>Negative raw electron heat diffusivity explains why the MAST Upgrade (MAST-U) reference rejects a face the candidate surrogate serves. We obtained this evidence from the approved trapped gyro-Landau fluid (TGLF) diagnostic, preserving the scenario, solver, inputs, guard and every radial cell face.</p>
+<p>The diagnostic reproduces the saved profiles and final reference selection mask exactly. The uncovered face has valid prepared inputs but negative raw electron heat diffusivity at the final state. Negative heat diffusivity also rejects it at other accepted states. The guard therefore retains its physics fallback.</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -182,8 +182,8 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 </tbody>
 </table>
-<p>A read-only audit verifies sources, inputs, full actual configuration, accounting, trajectory provenance and completed offline artifact checksums. It reconstructs worker-input policies and the raw guard for every recorded face and state. It uses the same report logic, so it checks integrity rather than independently validating the physics. Exact historical profile equality is a separate saved-array comparison. Missing historical dependency bytes remain explicit.</p>
-<p>The diagnostic identifies the guard cause. It does not establish the physical or numerical origin of the signed heat coefficients: direct heat-flux and mode-resolved solver outputs were not saved. A physically justified reference remedy needs owner review before another comparison. The separate feedback-sampling proposal remains unapproved for fitting.</p>
+<p>A read-only audit verifies the executed code, inputs, full configuration, resource use, trajectory provenance and completed offline artifact checksums. It reconstructs worker-input policies and the raw guard for every recorded face and state. It uses the same report logic, so it checks integrity rather than independently validating the physics. Exact historical profile equality is a separate saved-array comparison. Missing historical dependency bytes remain explicit.</p>
+<p>The diagnostic identifies the guard condition that failed. It does not explain whether the negative coefficients arise from physical transport or numerical error: direct heat-flux and mode-resolved solver outputs were not saved. A physically justified reference remedy needs owner review before another comparison. The separate feedback-sampling proposal remains unapproved for fitting.</p>
 <p><a href="../../../Blog/tokamak-toolkit/ceilings.html#k-030">K-030</a> stays open; the current model and guard remain selected. No face, tolerance or physical contract changed. This diagnostic approval is consumed. Tracking remains offline and nothing has been synchronized, replaced or published.</p>
 <p><strong>What’s next.</strong> Review reference treatment for the signed transport evidence, then prepare any additional bounded collection or remedy for its own review.</p>
 <div class="entry-links">

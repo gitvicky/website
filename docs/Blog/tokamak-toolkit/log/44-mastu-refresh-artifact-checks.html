@@ -158,8 +158,8 @@ ul.task-list li input[type="checkbox"] {
 <div class="entry-meta">
 <p><span class="chip measured">measurement</span> <span class="chip hardened">enforced rule</span> Entry 44 · milestone M4</p>
 </div>
-<p>We completed the owner-approved feedback label collection for MAST-U remediation. The collection uses training equilibria and excludes both test equilibria. The surrogate, guard and closed-loop acceptance limit remain unchanged.</p>
-<p>We reviewed the finished local artifacts before considering training. The review checks the allocation against the approved resource and time limits, verifies checksums and provenance, and compares every label input row with its selected case and source trajectory. It also checks the case budget, unique coordinates, training-only equilibrium selection, source-model identity and finite successful labels: <span class="claim">eight local checks pass for approved allocation/time, hashes and lineage, full-input alignment, case budget, unique coordinates, training-only equilibria, source model and finite successful labels</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-183" class="cid st-measured">C-183</a>.</p>
+<p>We collected new reference labels at MAST-U states reached by the surrogate-driven loop. The owner approved this collection to address the failed temperature comparison. It uses training equilibria and excludes both test equilibria; the surrogate, guard and acceptance limit remain unchanged.</p>
+<p>Before training, we checked that the saved labels matched the requested cases and could be traced back to their inputs. The review checks the allocation against the approved resource and time limits, verifies checksums and provenance, and compares every label input row with its selected case and source trajectory. It also checks the case budget, unique coordinates, training-only equilibrium selection, source-model identity and finite successful labels: <span class="claim">eight local checks pass for approved allocation/time, hashes and lineage, full-input alignment, case budget, unique coordinates, training-only equilibria, source model and finite successful labels</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-183" class="cid st-measured">C-183</a>.</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -182,7 +182,7 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 </tbody>
 </table>
-<p>The new evidence establishes that the collected labels retain their full solver inputs and their source lineage. It does not establish held-out model accuracy or an improved temperature trajectory. The existing failed MAST-U acceptance result remains open (<a href="../../../Blog/tokamak-toolkit/ceilings.html#k-030">K-030</a>).</p>
+<p>These checks establish data integrity: each label retains its full solver inputs and a record of the trajectory that supplied them. It does not establish held-out model accuracy or an improved temperature trajectory. The existing failed MAST-U acceptance result remains open (<a href="../../../Blog/tokamak-toolkit/ceilings.html#k-030">K-030</a>).</p>
 <p><strong>What’s next.</strong> Synchronize the reviewed artifacts after approval, then prepare training and validation while preserving the test split and the owner-required monotonicity constraint. Another coupled comparison must assess the unchanged closed-loop limit before any claim of successful remediation.</p>
 <div class="entry-links">
 <p><strong>Technical details →</strong> <a href="../../../Blog/tokamak-toolkit/technical/verification.html#mastu-remediation">Verification › mastu remediation</a><br>

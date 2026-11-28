@@ -68,6 +68,9 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Search"
   }
 }</script>
+<script src="../../../site_libs/quarto-diagram/mermaid.min.js"></script>
+<script src="../../../site_libs/quarto-diagram/mermaid-init.js"></script>
+<link href="../../../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
 
 
 <link rel="stylesheet" href="../../../styles.css">
@@ -157,12 +160,34 @@ ul.task-list li input[type="checkbox"] {
 <div class="entry-meta">
 <p><span class="chip built">new component</span> Entry 9 · milestone M1</p>
 </div>
-<p>Until now every result in this log came from a run started by hand and read from a terminal. That does not work for runs submitted to a cluster queue, overnight and in batches. The brief also requires solver stalls to be reported, not hidden, and a warning written into a batch job’s output file is in practice hidden. Every command that runs physics now keeps a run record: its settings, one record per simulation step, alerts, and its final status. A copy can be sent to a tracking server with a dashboard and notifications. We use Simvue, an open-source tracking server.</p>
+<p>Every physics command now saves its settings, step history, alerts and final status. This makes overnight cluster runs inspectable without searching terminal output for solver stalls. The brief requires those stalls to remain visible. A copy can be sent to a tracking server with a dashboard and notifications. We use Simvue, an open-source tracking server.</p>
 <section id="design" class="level2">
 <h2 class="anchored" data-anchor-id="design">Design</h2>
 <p>The usual approach is to log during the run: after each step, write the temperature, the solver state, and whether the guard switched to the fallback model. Our simulation is compiled as a single program that runs the whole time loop. Logging from inside it would put file and network I/O inside compiled code, and would make the program’s behaviour depend on whether a server responds. Both break rules the project is built on (see the <a href="../../../Blog/tokamak-toolkit/primer.html">Primer</a>).</p>
 <p>So the record is written after the run. The compiled loop already returns its full trace, one row per step. After it returns, the host code writes one record per row, stamped with the simulation time. The dashboard is updated when each run ends, not during it. In exchange, tracking has no effect on the simulation and cannot change any result.</p>
 <p>The second decision concerns failures. The tracking server can be unreachable, and the cluster’s compute nodes have no internet access. A local record is always written first, and the server copy is a mirror. Inside a batch job the mirror writes to a local cache, which is uploaded later from a machine with network access. If the server cannot be reached at all, the run continues with a warning. A run never fails because tracking failed.</p>
+<div class="tk-mermaid" tabindex="0" role="region" aria-label="Scrollable diagram">
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+<pre class="mermaid mermaid-js">#| fig-cap: "Conceptual tracking flow. The dashboard receives results after the compiled run returns."
+#| fig-alt: "The compiled loop returns a simulation trace. Host code writes a local record first and optionally mirrors it to an offline Simvue cache for later upload."
+%%{init: {"flowchart": {"useMaxWidth": false}}}%%
+flowchart TD
+    L["Compiled simulation loop"] --&gt; T["Returned trace"]
+    T --&gt; R["Host writes local run record"]
+    R --&gt; C["Optional Simvue offline cache"]
+    C --&gt; U["Later upload with network access"]
+    U --&gt; D["Dashboard and alerts"]
+</pre>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+</div>
 </section>
 <section id="tests" class="level2">
 <h2 class="anchored" data-anchor-id="tests">Tests</h2>

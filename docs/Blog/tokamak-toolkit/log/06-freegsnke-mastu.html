@@ -68,6 +68,9 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Search"
   }
 }</script>
+<script src="../../../site_libs/quarto-diagram/mermaid.min.js"></script>
+<script src="../../../site_libs/quarto-diagram/mermaid-init.js"></script>
+<link href="../../../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
 
 
 <link rel="stylesheet" href="../../../styles.css">
@@ -158,11 +161,33 @@ ul.task-list li input[type="checkbox"] {
 <p><span class="chip built">new component</span> Entry 6 · milestone M1</p>
 </div>
 <p>A tokamak plasma is held in place by magnetic fields from coils outside it. Computing the plasma shape from the coil currents is the <em>free-boundary equilibrium</em> problem. It comes before any transport calculation, because transport is computed across the magnetic surfaces that the equilibrium defines.</p>
-<p>This milestone asks us to wrap FreeGSNKE, an open-source free-boundary equilibrium solver. It needs a machine description: coil positions, the conducting structure around the plasma, and the wall. We had planned to build one from published geometry and asked the owner to approve a source. FreeGSNKE’s repository already includes descriptions for several machines under the same open licence. The owner chose <strong>MAST-U</strong>, the UK’s spherical tokamak, which is also the machine used most in FreeGSNKE’s examples (<a href="../../../Blog/tokamak-toolkit/decisions.html#oq-8">OQ-8</a>).</p>
+<p>We built an adapter for FreeGSNKE, an open-source free-boundary equilibrium solver, as part of this milestone. It needs a machine description: coil positions, the conducting structure around the plasma, and the wall. We had planned to build one from published geometry and asked the owner to approve a source. FreeGSNKE’s repository already includes descriptions for several machines under the same open licence. The owner chose <strong>MAST-U</strong>, the UK’s spherical tokamak, which is also the machine used most in FreeGSNKE’s examples (<a href="../../../Blog/tokamak-toolkit/decisions.html#oq-8">OQ-8</a>).</p>
 <section id="reading-the-output-through-imas" class="level2">
 <h2 class="anchored" data-anchor-id="reading-the-output-through-imas">Reading the output through IMAS</h2>
 <p>In M0 we made every boundary of our code read and write IMAS, the fusion community’s standard data format. FreeGSNKE can write its result as an IMAS record, and our code already reads IMAS, so the two codes are connected through a format the standard defines, not a mapping we wrote.</p>
 <p>FreeGSNKE’s output omits three quantities we need, which the wrapper reconstructs from the rest. One is the cross-sectional area of each magnetic surface. Counting grid cells inside a surface does not work here: this plasma has a <em>divertor</em> (a magnetic configuration that guides exhaust to a target plate), and near the edge the inside test also includes the region below the X-point, which increases the outermost area by <span class="claim">32%</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-022" class="cid st-measured">C-022</a>. We use a volume-based formula instead. A test checks that integrating the derivative of the volume recovers the volume to <span class="claim">2%</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-020" class="cid st-tested">C-020</a>.</p>
+<div class="tk-mermaid" tabindex="0" role="region" aria-label="Scrollable diagram">
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+<pre class="mermaid mermaid-js">#| fig-cap: "Conceptual adapter flow. Geometry is checked before it becomes transport input."
+#| fig-alt: "A MAST-U machine description enters FreeGSNKE. Its IMAS output is read and completed by the toolkit adapter. Geometry checks precede transport use, whose coupling remains future work."
+%%{init: {"flowchart": {"useMaxWidth": false}}}%%
+flowchart TD
+    M["MAST-U coils, structures and wall"] --&gt; F["FreeGSNKE equilibrium solve"]
+    F --&gt; I["IMAS equilibrium record"]
+    I --&gt; A["Read geometry and reconstruct missing quantities"]
+    A --&gt; C["Check volume, current and radius conventions"]
+    C -. "coupling still to come" .-&gt; T["Transport calculation"]
+</pre>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+</div>
 </section>
 <section id="minor-radius" class="level2">
 <h2 class="anchored" data-anchor-id="minor-radius">Minor radius</h2>
@@ -170,7 +195,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 <section id="the-solve" class="level2">
 <h2 class="anchored" data-anchor-id="the-solve">The solve</h2>
-<p>A diverted MAST-U plasma, converged to <span class="claim">4 × 10<sup>−10</sup></span><a href="../../../Blog/tokamak-toolkit/claims.html#c-019" class="cid st-measured">C-019</a>, with the plasma current matching the request to <span class="claim">10<sup>−3</sup></span><a href="../../../Blog/tokamak-toolkit/claims.html#c-018" class="cid st-tested">C-018</a> and the magnetic axis in the expected position. Machine files are fetched from a pinned upstream version and their checksums are recorded, so each run can be traced to the geometry it used.</p>
+<p>The standalone solve produces a diverted MAST-U plasma, converged to <span class="claim">4 × 10<sup>−10</sup></span><a href="../../../Blog/tokamak-toolkit/claims.html#c-019" class="cid st-measured">C-019</a>, with the plasma current matching the request to <span class="claim">10<sup>−3</sup></span><a href="../../../Blog/tokamak-toolkit/claims.html#c-018" class="cid st-tested">C-018</a> and the magnetic axis in the expected position. Machine files are fetched from a pinned upstream version and their checksums are recorded, so each run can be traced to the geometry it used.</p>
 <p><strong>Where this stands</strong>: M1 in progress. The equilibrium is solved standalone. Coupling it to the transport loop needs a transport model valid for a spherical tokamak, which later milestones provide.</p>
 <div class="entry-links">
 <p><strong>Technical details →</strong> <a href="../../../Blog/tokamak-toolkit/technical/backends.html#equilibrium-code">Backends › equilibrium code</a> · <a href="../../../Blog/tokamak-toolkit/technical/imas-adapters.html">IMAS adapters</a><br>

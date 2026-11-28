@@ -67,6 +67,9 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Search"
   }
 }</script>
+<script src="../../../site_libs/quarto-diagram/mermaid.min.js"></script>
+<script src="../../../site_libs/quarto-diagram/mermaid-init.js"></script>
+<link href="../../../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
 
   <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
   <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
@@ -211,14 +214,51 @@ window.Quarto = {
 
 <section id="purpose" class="level2">
 <h2 class="anchored" data-anchor-id="purpose">Purpose</h2>
-<p>The open-source (Tier A) codes the Tokamak Toolkit drives, and exactly how their data is translated. Each translation is checked against a quantity the other code computes independently, because unit and grid mismatches produce plausible-looking plots.</p>
+<p>This page explains how the toolkit connects open-source (Tier A) physics codes: what each code receives, what it returns, and how units and radial grids are converted. It records the backend integration and M1 benchmark studies. Later surrogate-driven runs are described in <a href="../../../Blog/tokamak-toolkit/technical/surrogates.html">Surrogates</a>.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>backend</th>
+<th>role in the calculation</th>
+<th>where to start</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>TORAX</td>
+<td>evolves core profiles; can use its own driver or the toolkit’s fixed-step driver</td>
+<td><a href="#transport-code">transport and balance</a></td>
+</tr>
+<tr class="even">
+<td>FreeGSNKE</td>
+<td>supplies a separately solved MAST-U equilibrium through IMAS</td>
+<td><a href="#equilibrium-code">equilibrium conversion</a></td>
+</tr>
+<tr class="odd">
+<td>ASCOT5</td>
+<td>computes fast-ion heating used as prescribed sources between updates</td>
+<td><a href="#ascot5-alpha">alpha-heating calculation</a></td>
+</tr>
+<tr class="even">
+<td>Aurora</td>
+<td>impurity-transport code; built but unused in the runs documented here</td>
+<td><a href="#aurora">integration status</a></td>
+</tr>
+</tbody>
+</table>
+<p>A successful file conversion does not establish correct physics. We check converted data against quantities computed by the source code, then distinguish those interface checks from conservation, numerical-convergence and cross-code comparisons.</p>
 </section>
 <section id="transport-code" class="level2">
 <h2 class="anchored" data-anchor-id="transport-code">TORAX: whole-code transport</h2>
-<p><a href="https://github.com/google-deepmind/torax">TORAX</a> (Google DeepMind, Apache-2.0) is a tokamak core transport simulator written in JAX: current diffusion, heat and particle transport, bootstrap current, fusion power, radiation, pedestal and sawtooth models, with QLKNN as its neural turbulent-transport model. The Tokamak Toolkit uses it in two ways: as a whole-code backend (TORAX’s own driver and adaptive time stepping, to produce references), and as the physics inside the Tokamak Toolkit’s fixed-step loop (see <a href="../../../Blog/tokamak-toolkit/technical/coupling-loop.html#fixed-step-driver">coupling loop</a>).</p>
+<p><a href="https://github.com/google-deepmind/torax">TORAX</a> (Google DeepMind, Apache-2.0) is a tokamak core transport simulator written in JAX: current diffusion, heat and particle transport, bootstrap current, fusion power, radiation, pedestal and sawtooth models, with QLKNN as its neural turbulent-transport model. The toolkit uses the same physics through two drivers:</p>
+<ul>
+<li><strong>TORAX’s own driver</strong>, including adaptive time stepping, produces reference runs.</li>
+<li><strong>The toolkit’s fixed-step driver</strong> calls TORAX physics inside the compiled coupling loop (see <a href="../../../Blog/tokamak-toolkit/technical/coupling-loop.html#fixed-step-driver">coupling loop</a>).</li>
+</ul>
+<p>Comparing these routes checks the driver integration. Comparing with a different physics code tests a different question.</p>
 <section id="running-a-scenario" class="level3">
 <h3 class="anchored" data-anchor-id="running-a-scenario">Running a scenario</h3>
-<p>A scenario is one of TORAX’s example configurations (a Python <code>CONFIG</code> dict), with overrides deep-merged in (e.g.&nbsp;a shorter end time). The run is host-side, outside the Tokamak Toolkit’s compiled code, and returns TORAX’s output tree. Benchmarks in use: <code>iterhybrid_rampup</code> (80 s current ramp-up, QLKNN transport, Newton solver) and <code>iterhybrid_predictor_corrector</code> (5 s flat-top, the quicker check).</p>
+<p>A whole-code scenario starts from a TORAX example configuration (a Python <code>CONFIG</code> dict), with overrides merged into the nested settings, such as a shorter end time. This route runs on the host, outside the toolkit’s compiled code, and returns TORAX’s output tree. Benchmarks in use: <code>iterhybrid_rampup</code> (80 s current ramp-up, QLKNN transport, Newton solver) and <code>iterhybrid_predictor_corrector</code> (5 s flat-top, the quicker check).</p>
 </section>
 <section id="translating-the-output" class="level3">
 <h3 class="anchored" data-anchor-id="translating-the-output">Translating the output</h3>
@@ -297,7 +337,7 @@ window.Quarto = {
 <p>Checked by recomputing two quantities TORAX reports independently, from the converted data, at every output time:</p>
 <ul>
 <li><strong>Total heating power</strong>, <span class="math inline">\(\sum_i (q_{e,i} + q_{i,i})\,V'_i\,\Delta\rho_i\)</span> against TORAX’s <code>P_heat_total</code>: <span class="claim">better than 10<sup>−8</sup></span><a href="../../../Blog/tokamak-toolkit/claims.html#c-010" class="cid st-tested">C-010</a>.</li>
-<li><strong>Stored thermal energy</strong> against TORAX’s <code>W_thermal_total</code>: <span class="claim">10<sup>−16</sup></span><a href="../../../Blog/tokamak-toolkit/claims.html#c-009" class="cid st-tested">C-009</a>. This first came out 0.3% low, consistently. Not a conversion bug: ITER scenarios include a neon impurity (to radiate power before it reaches the wall) whose pressure contributes to the stored energy. Including impurity pressure closed the gap to round-off. A discrepancy of that size is easy to wave away, and would otherwise have been absorbed into “surrogate error” later.</li>
+<li><strong>Stored thermal energy</strong> against TORAX’s <code>W_thermal_total</code>: <span class="claim">10<sup>−16</sup></span><a href="../../../Blog/tokamak-toolkit/claims.html#c-009" class="cid st-tested">C-009</a>. This first came out consistently 0.3% low because the reconstruction omitted neon impurity pressure. ITER scenarios include neon to radiate power before it reaches the wall; its pressure also contributes to stored energy. Including that term closed the gap to round-off. The discrepancy arose in energy accounting, before any surrogate comparison.</li>
 </ul>
 </section>
 <section id="reference-runs" class="level3">
@@ -308,12 +348,12 @@ window.Quarto = {
 <section id="balance" class="level3">
 <h3 class="anchored" data-anchor-id="balance">Energy and particle balance of a step</h3>
 <p><strong>Purpose.</strong> M1’s acceptance asks that energy and particles are conserved to a tolerance on the benchmark. The toy model’s balance is checked in the <a href="../../../Blog/tokamak-toolkit/technical/transport-solver.html">transport solver</a> tests; this is the same check for TORAX’s own discretisation.</p>
-<p><strong>Method.</strong> For each evolving channel <span class="math inline">\(x\)</span> (ion and electron temperature, electron density, poloidal flux), TORAX’s finite-volume step with <span class="math inline">\(\theta = 1\)</span> solves, on every cell,</p>
+<p><strong>Method.</strong> The check asks whether the accepted state satisfies the discrete equation actually solved, including numerical pedestal forcing. For each evolving channel <span class="math inline">\(x\)</span> (ion and electron temperature, electron density, poloidal flux), TORAX’s finite-volume step with <span class="math inline">\(\theta = 1\)</span> solves, on every cell,</p>
 <p><span class="math display">\[
 c_\text{out}^{\,n+1}\,\frac{c_\text{in}^{\,n+1} x^{n+1} - c_\text{in}^{\,n} x^{n}}{\Delta t}
 = \big(C\,x + c\big)^{n+1},
 \]</span></p>
-<p>where <span class="math inline">\(c_\text{out}, c_\text{in}\)</span> are TORAX’s transient coefficients (for temperature, <span class="math inline">\(c_\text{out} c_\text{in} = \tfrac32 n V'\)</span> in J/keV, written in the form <span class="math inline">\(V'^{-2/3}\partial_t(V'^{5/3} n T)\)</span> that accounts for a changing geometry) and <span class="math inline">\(C x + c\)</span> collects diffusion, convection and sources at the new time. Multiplying by the cell width <span class="math inline">\(\Delta\rho_i\)</span> and summing over cells turns the equation into a global balance, because the diffusion and convection terms telescope to the flux through the last face (the face on the magnetic axis carries none):</p>
+<p>where <span class="math inline">\(c_\text{out}, c_\text{in}\)</span> are TORAX’s transient coefficients (for temperature, <span class="math inline">\(c_\text{out} c_\text{in} = \tfrac32 n V'\)</span> in J/keV, written in the form <span class="math inline">\(V'^{-2/3}\partial_t(V'^{5/3} n T)\)</span> that accounts for a changing geometry) and <span class="math inline">\(C x + c\)</span> collects diffusion, convection and sources at the new time. Multiply by each cell width <span class="math inline">\(\Delta\rho_i\)</span> and sum over cells. Flux through an internal face leaves one cell and enters its neighbour, so those terms cancel. Only the outer-face flux remains; the magnetic-axis face carries no flux:</p>
 <p><span class="math display">\[
 \underbrace{\textstyle\sum_i \Delta\rho_i\,\text{LHS}_i}_\text{storage}
 = \underbrace{\text{edge}}_{-\text{flux out}}
@@ -327,13 +367,13 @@ c_\text{out}^{\,n+1}\,\frac{c_\text{in}^{\,n+1} x^{n+1} - c_\text{in}^{\,n} x^{n
 <li>Assemble <span class="math inline">\(C x + c\)</span> three times: complete; with the pedestal’s adaptive source switched off (its prefactors set to zero); and with every source term removed. The differences give <em>pinning</em> and <em>sources</em>; the last gives <em>edge</em>.</li>
 <li><em>residual</em> = storage − (edge + sources + pinning).</li>
 </ol>
-<p>Nothing re-implements TORAX’s physics: every coefficient comes from TORAX. The <em>residual</em> is zero exactly when the accepted state satisfies TORAX’s own discrete equation. Steps on which a sawtooth crash replaced the equation solve are flagged and not balanced (none occurred in the runs below).</p>
+<p>Every coefficient comes from TORAX, so this checks consistency with its discrete equation rather than independently validating its physics. The <em>residual</em> is zero exactly when the accepted state satisfies that equation. Steps on which a sawtooth crash replaced the equation solve are flagged and not balanced (none occurred in the runs below).</p>
 <p><strong>The pinning term.</strong> TORAX’s <code>set_T_ped_n_ped</code> pedestal model holds the temperatures and density at the pedestal top (<span class="math inline">\(\rho = 0.9\)</span>) at prescribed values. It does so by adding a very large source <span class="math inline">\(k\,(x_\text{ped} - x)\)</span> on that cell (TORAX’s default <span class="math inline">\(k\)</span> is <span class="math inline">\(2\times10^{10}\)</span> for temperature and <span class="math inline">\(2\times10^{8}\)</span> for density): a numerical device, not a heating system. It injects or removes whatever power is needed to keep the pedestal where it is told to be. TORAX’s reported heating power does not include it, and the power it reports crossing the edge is heating minus <span class="math inline">\(\mathrm{d}W/\mathrm{d}t\)</span>, which therefore includes it.</p>
 <p><strong>Correctness.</strong></p>
 <ul>
 <li>The <em>edge</em> term equals <span class="math inline">\(D\,\partial x/\partial\rho\)</span> at the last face, computed separately from the face gradient: <span class="claim">10<sup>-10</sup></span><a href="../../../Blog/tokamak-toolkit/claims.html#c-039" class="cid st-tested">C-039</a>.</li>
 <li>Benchmark settings (ramp-up, Newton solver, 2 s steps): energy balance closes to <span class="claim">better than 10<sup>-6</sup></span><a href="../../../Blog/tokamak-toolkit/claims.html#c-035" class="cid st-tested">C-035</a> per step; particles to <span class="claim">better than 10<sup>-10</sup></span><a href="../../../Blog/tokamak-toolkit/claims.html#c-036" class="cid st-tested">C-036</a>.</li>
-<li>The flat-top benchmark’s own solver (linear, one predictor-corrector step, Pereverzev terms) leaves <span class="claim">about 0.8%</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-037" class="cid st-tested">C-037</a> of the energy balance unaccounted for. The global sum is insensitive to the Pereverzev terms, which telescope like any other transport term. What does not cancel is the lag in the coefficients the solver froze one iterate earlier: the fusion, radiation, ohmic and exchange sources, and the diffusivity at the edge face. More corrector steps shrink it, so it is the solver’s convergence, not the discretisation. Particles close to round-off with either solver: their sources in these scenarios do not depend on the state.</li>
+<li>The flat-top benchmark’s own solver (linear, one predictor-corrector step, Pereverzev terms) leaves <span class="claim">about 0.8%</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-037" class="cid st-tested">C-037</a> of the energy balance unaccounted for. The global sum is insensitive to the Pereverzev terms, which telescope like any other transport term. What does not cancel is the lag in the coefficients the solver froze one iterate earlier: the fusion, radiation, ohmic and exchange sources, and the diffusivity at the edge face. More corrector steps shrink the discrepancy, identifying incomplete nonlinear convergence. Particle balance closes to round-off with either solver because these scenarios’ particle sources do not depend on the state.</li>
 </ul>
 <p><strong>What the balance shows about the ramp-up.</strong> At every step after the first, the pedestal pinning source removes almost all of the heating power, and conduction through the edge carries only a small fraction (<span class="claim">87–98%</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-038" class="cid st-reviewed">C-038</a>). In this model, the heat that crosses the pedestal top leaves through the pinning source. Physically, that heat would flow through the pedestal and out. Conclusions about power crossing the edge (for example, L-H threshold margins) should be read with that in mind. It matters again at M5, where a discrepancy budget has to put the pinning power somewhere.</p>
 <p><strong>Design decisions.</strong></p>
@@ -351,7 +391,7 @@ c_\text{out}^{\,n+1}\,\frac{c_\text{in}^{\,n+1} x^{n+1} - c_\text{in}^{\,n} x^{n
 <li><em>Defaults not in Table II</em> (implicit <span class="math inline">\(\theta\)</span> = 1, no Pereverzev terms, Sauter conductivity) are TORAX 1.4’s. Where these changed between versions, the difference lands in the version line of the budget below.</li>
 </ul>
 <p><strong>Reference curves.</strong> Fig. 6 is vector graphics: each curve is a polyline whose vertices are the plotted points (51 for RAPTOR, 50 cell centres for TORAX, 51 faces for TORAX’s <span class="math inline">\(q\)</span>). <code>scripts/extract_raptor_fig6.py</code> (pdfminer.six) reads every red (RAPTOR) and blue (TORAX) polyline inside each panel’s axes, names it from the legend entry with the same colour and dash pattern, and maps page to data coordinates with a least-squares line through the panel’s labelled tick marks. The largest tick residual is 6 x 10<sup>-5</sup> of an axis range. The curves are stored with the PDF’s sha256 in <code>fig6_curves.json</code>.</p>
-<p><strong>Error measure.</strong> The paper’s eq. (41), in percent:</p>
+<p><strong>Error measure.</strong> Normalised root-mean-square deviation (NRMSD) follows the paper’s eq. (41). It divides the root-mean-square profile difference by the compared run’s mean, then expresses the result as a percentage:</p>
 <p><span class="math display">\[
 \text{NRMSD} = 100\,\frac{\sqrt{\tfrac{1}{N}\sum_i \big(y_i - y^\text{ref}(x_i)\big)^2}}{\tfrac{1}{N}\sum_i y_i}
 \]</span></p>
@@ -535,7 +575,7 @@ c_\text{out}^{\,n+1}\,\frac{c_\text{in}^{\,n+1} x^{n+1} - c_\text{in}^{\,n} x^{n
 </tr>
 </tbody>
 </table>
-<p>The end state is converged at the published step (<span class="claim">at most 0.006 percentage points</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-052" class="cid st-measured">C-052</a>). The transient is not: at dt → 0 the early ion temperature moves further from both published curves, which were made at 0.05 s. This is the time-discretisation line of the budget, reported separately as <a href="../../../Blog/tokamak-toolkit/decisions.html#oq-5">OQ-5</a> asks.</p>
+<p>The end state is converged at the published step (<span class="claim">at most 0.006 percentage points</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-052" class="cid st-measured">C-052</a>), but the early transient is not. As dt decreases, early ion temperature moves further from both published curves, which used 0.05 s. Agreement with a published curve and convergence under time-step refinement are therefore separate checks. The budget records the time-discretisation contribution separately, as <a href="../../../Blog/tokamak-toolkit/decisions.html#oq-5">OQ-5</a> requires.</p>
 <p><strong>Acceptance tolerance</strong> (set at the <a href="../../../Blog/tokamak-toolkit/decisions.html#m1-review">M1 physicist review</a>, 1 Oct 2026). Against RAPTOR: NRMSD of the t = 10 s profiles at most 2% for <span class="math inline">\(T_i\)</span>, <span class="math inline">\(T_e\)</span>, <span class="math inline">\(\psi\)</span> and <span class="math inline">\(q\)</span>, and at most 0.1% for <span class="math inline">\(n_e\)</span> and <span class="math inline">\(n_i\)</span>; the line-averaged traces within 5% of RAPTOR’s over 0-10 s. <span class="math inline">\(P_\text{fus,i}\)</span>, <span class="math inline">\(P_\text{fus,e}\)</span> and <span class="math inline">\(P_\text{ohm}\)</span> are reported, not gated. Every gated quantity passes at the published step and at 0.00625 s. The limits are <code>ACCEPTANCE</code> in <code>tkit.physics.raptor_benchmark</code>, checked by <code>test_published_settings_pass_the_m1_acceptance_gate</code> and printed by <code>tkit.cli benchmark-raptor</code>.</p>
 <p><strong>Discrepancy budget at t = 10 s</strong> (NRMSD, percent; what each line isolates):</p>
 <table class="caption-top table">
@@ -589,13 +629,29 @@ c_\text{out}^{\,n+1}\,\frac{c_\text{in}^{\,n+1} x^{n+1} - c_\text{in}^{\,n} x^{n
 <p><a href="https://github.com/FusionComputingLab/freegsnke">FreeGSNKE</a> (LGPL-3.0) solves the free-boundary Grad-Shafranov problem: given coil currents and the conducting structures around the plasma, find the plasma’s shape and internal flux distribution. The machine is <strong>MAST-U</strong>, from the “MAST-U-like” description shipped in FreeGSNKE’s repository, credited to UKAEA (<a href="../../../Blog/tokamak-toolkit/decisions.html#oq-8">OQ-8</a>).</p>
 <section id="pipeline" class="level3">
 <h3 class="anchored" data-anchor-id="pipeline">Pipeline</h3>
-<pre><code>fetch machine description (pinned upstream commit, sha256 per file, provenance record)
-  -&gt; build the machine (active coils, passive structures, limiter, wall)
-  -&gt; static forward solve for given coil currents
-  -&gt; FreeGSNKE's own IMAS writer -&gt; equilibrium IDS
-  -&gt; complete the IDS (three missing quantities, below)
-  -&gt; the Tokamak Toolkit's IMAS adapter -&gt; Equilibrium on a uniform cell-centred grid</code></pre>
-<p>IMAS is the only interface between FreeGSNKE and the rest of the Tokamak Toolkit.</p>
+<div class="tk-mermaid" tabindex="0" role="region" aria-label="Scrollable diagram">
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+<pre class="mermaid mermaid-js">#| fig-cap: "FreeGSNKE solves the equilibrium separately; IMAS carries its result into the toolkit."
+#| fig-alt: "A pinned machine description defines coils, structures and boundaries. A static FreeGSNKE solve writes an IMAS equilibrium IDS. Missing geometric quantities are completed before the toolkit adapter resamples onto cell centres."
+%%{init: {"flowchart": {"useMaxWidth": false}}}%%
+flowchart TD
+  Machine["Pinned machine description and file hashes"] --&gt; Build["Coils, structures, limiter and wall"]
+  Build --&gt; Solve["Static FreeGSNKE solve at given coil currents"]
+  Solve --&gt; IDS["Native IMAS writer: equilibrium IDS"]
+  IDS --&gt; Complete["Complete missing geometric quantities"]
+  Complete --&gt; Adapter["Toolkit IMAS adapter: uniform cell-centred grid"]
+</pre>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+</div>
+<p>IMAS is the only interface between FreeGSNKE and the rest of the toolkit. The equilibrium IDS is the IMAS data structure that holds the magnetic equilibrium.</p>
 <p><strong>Machine files are Python pickles</strong>, which are executable content, so they are fetched only from FreeGSNKE’s upstream repository at a pinned commit (<code>678ff6b</code>), and each file’s sha256 goes into the provenance record.</p>
 </section>
 <section id="the-forward-solve" class="level3">
@@ -657,13 +713,36 @@ c_\text{out}^{\,n+1}\,\frac{c_\text{in}^{\,n+1} x^{n+1} - c_\text{in}^{\,n} x^{n
 <section id="resampling" class="level3">
 <h3 class="anchored" data-anchor-id="resampling">Resampling</h3>
 <p>FreeGSNKE’s radial grid is neither uniform nor cell-centred and starts away from the axis (innermost surface at <span class="math inline">\(\rho \approx 0.08\)</span> on the default grid). The adapter resamples onto a uniform grid of cell centres (25 cells by default) by linear interpolation, with constant extrapolation inside the innermost surface. The test compares the resampled values with the native ones interpolated independently, to 10⁻¹⁰.</p>
-<p><strong>Standalone, for now.</strong> The equilibrium does not yet drive the transport loop (<a href="../../../Blog/tokamak-toolkit/ceilings.html#k-006">K-006</a>): that needs a transport model valid on a spherical tokamak, which QLKNN is not.</p>
+<p><strong>Scope of this initial integration.</strong> This section records the standalone equilibrium route. At that stage it did not drive the transport loop (<a href="../../../Blog/tokamak-toolkit/ceilings.html#k-006">K-006</a>), because QLKNN was not valid for a spherical tokamak. Later MAST-U surrogate runs use saved FreeGSNKE equilibria; see <a href="../../../Blog/tokamak-toolkit/technical/surrogates.html#mastu-in-loop">MAST-U in the loop</a>. Using a saved equilibrium does not mean FreeGSNKE is re-solving it inside each compiled transport step.</p>
 </section>
 </section>
 <section id="ascot5" class="level2">
 <h2 class="anchored" data-anchor-id="ascot5">ASCOT5: fast-particle sources</h2>
 <p><a href="https://github.com/ascot4fusion/ascot5">ASCOT5</a> (LGPL-3.0) follows fast ions (neutral-beam ions, fusion alphas) along their orbits as they slow down, giving where their power and driven current are deposited. It is built and runs; a smoke test checks an analytic ITER field’s 1/R fall-off to <span class="claim">2%</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-031" class="cid st-tested">C-031</a>. Build notes are on the <a href="../../../Blog/tokamak-toolkit/technical/invariants.html#external-builds">invariants</a> page.</p>
 <p><strong>Coupling.</strong> ASCOT5 is far too slow to call every time step. It runs at chosen times on the current equilibrium and profiles, and its heating profiles are handed to TORAX as prescribed sources until the next update. That is the same interface a heating surrogate will replace at M3. Fusion alphas first (<a href="../../../Blog/tokamak-toolkit/decisions.html#oq-9">OQ-9</a>); neutral beams once a physicist approves the injector geometry.</p>
+<div class="tk-mermaid" tabindex="0" role="region" aria-label="Scrollable diagram">
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+<pre class="mermaid mermaid-js">#| fig-cap: "ASCOT5 updates the heating profile; TORAX holds that profile fixed between updates."
+#| fig-alt: "Selected equilibrium and plasma profiles enter ASCOT5. Marker orbits produce electron and ion heating profiles, which are mapped to TORAX cells and held fixed during transport steps until the next source update."
+%%{init: {"flowchart": {"useMaxWidth": false}}}%%
+flowchart TD
+  State["Selected equilibrium and plasma profiles"] --&gt; ASCOT["ASCOT5: source, marker orbits and slowing down"]
+  ASCOT --&gt; Heat["Electron and ion heating profiles"]
+  Heat --&gt; Map["Map onto TORAX cells"]
+  Map --&gt; Steps["TORAX steps with prescribed heating"]
+  Steps -.-&gt;|Next source update| State
+</pre>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+</div>
+<p>The update interval is a modelling choice. Holding a profile fixed introduces a coupling error even if the ASCOT5 orbit calculation is numerically converged; the comparisons below measure these effects separately.</p>
 <section id="ascot5-alpha" class="level3">
 <h3 class="anchored" data-anchor-id="ascot5-alpha">Fusion-alpha heating</h3>
 <p><strong>Inputs.</strong></p>
@@ -711,7 +790,7 @@ c_\text{out}^{\,n+1}\,\frac{c_\text{in}^{\,n+1} x^{n+1} - c_\text{in}^{\,n} x^{n
 <li>Deposition: ASCOT5’s electron and ion power-deposition moments of the collected <span class="math inline">\((\rho_\text{pol}, p_\parallel, p_\perp)\)</span> distribution (50 x 100 x 50 bins), interpolated in <span class="math inline">\(\rho_\text{tor}\)</span> onto TORAX’s cells.</li>
 <li>Back into TORAX: the <code>fusion</code> source in PRESCRIBED mode with the ion and electron profiles, held until the next ASCOT5 update.</li>
 </ol>
-<p><strong>Energy books.</strong> Birth power = deposited + carried out by lost markers + left in markers at the thermal limit + left in unfinished markers. Closes to 0.5% when markers stop at 1.5 MeV (test), to 2.2% over (deposited too high) with full slowing down at 10<sup>-6</sup>, and to 0.4-0.6% over at 10<sup>-7</sup>. From 10<sup>-6</sup> to 10<sup>-7</sup> the overshoot is orbit-integration error (corrected 1 Oct 2026 after the second job). The 0.5% that remains at 10<sup>-7</sup> is not: the third job reran the same 640 markers at 10<sup>-8</sup> and the books closed to 0.57%, against 0.49% at 10<sup>-7</sup> (<span class="claim">electrons -0.16%, ions +0.08%</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-066" class="cid st-measured">C-066</a>). Its source is not identified; the binning of the deposition moments is the remaining candidate and has not been tested.</p>
+<p><strong>Energy accounting.</strong> Birth power = deposited + carried out by lost markers + left in markers at the thermal limit + left in unfinished markers. Closes to 0.5% when markers stop at 1.5 MeV (test), to 2.2% over (deposited too high) with full slowing down at 10<sup>-6</sup>, and to 0.4-0.6% over at 10<sup>-7</sup>. From 10<sup>-6</sup> to 10<sup>-7</sup> the overshoot is orbit-integration error (corrected 1 Oct 2026 after the second job). The 0.5% that remains at 10<sup>-7</sup> is not: the third job reran the same 640 markers at 10<sup>-8</sup> and the books closed to 0.57%, against 0.49% at 10<sup>-7</sup> (<span class="claim">electrons -0.16%, ions +0.08%</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-066" class="cid st-measured">C-066</a>). Its source is not identified; grouping deposition into finite bins is a remaining candidate and has not been tested.</p>
 <p><strong>Orbit tolerance.</strong> The first cluster job (one node, 34 minutes) ran 640 markers at 10<sup>-5</sup> and 10<sup>-6</sup>; the second (<a href="../../../Blog/tokamak-toolkit/decisions.html#oq-11">OQ-11</a>, 1 h 30 min) ran 640 different markers at 10<sup>-7</sup>. All three runs below are complete (every marker slowed down or was lost):</p>
 <table class="caption-top table">
 <colgroup>
@@ -768,7 +847,7 @@ c_\text{out}^{\,n+1}\,\frac{c_\text{in}^{\,n+1} x^{n+1} - c_\text{in}^{\,n} x^{n
 </tbody>
 </table>
 <p>At 10<sup>-5</sup> the orbit integration error moves alphas outward; they are lost before the late, ion-heating part of the slowing-down. From 10<sup>-6</sup> to 10<sup>-7</sup> the electron share of the birth power is unchanged (0.660, 0.661) and the ion share falls by 5% (<span class="claim">0.348 at 10<sup>-6</sup>, 0.331 at 10<sup>-7</sup></span><a href="../../../Blog/tokamak-toolkit/claims.html#c-058" class="cid st-reviewed">C-058</a>), with the energy books closing four times better: 10<sup>-6</sup> is not converged for ion heating. The two runs use different marker samples, and their Monte Carlo noise has not been measured separately. Thirteen of 6400 markers in the discarded 10<sup>-5</sup> run aborted: some left the EQDSK’s field grid, which extends only 0.2 m beyond the separatrix, and the rest exceeded ASCOT5’s collision-noise buffer.</p>
-<p><strong>The production run of the second job is discarded.</strong> Its 6400 markers at 10<sup>-6</sup> ran with a per-marker time cap of 600 s, sized from the 78 CPU-s average above. ASCOT5 charges each marker the <em>wall</em> time of every step of the vectorised batch it is in (<code>p.cputime[i] += A5_WTIME - cputime_last</code>), so the cap stopped <span class="claim">2823 of 6400 markers, 18% of the birth power</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-057" class="cid st-measured">C-057</a> while still energetic. tkit now defaults to no cap (the SLURM wall limit bounds the run), records the unfinished share with every profile, and <code>ascot-apply</code> refuses profiles with more than 1% of the birth power unfinished. The 640-marker check at 10<sup>-6</sup> in the same job (3.7% unfinished) is discarded too; the 10<sup>-7</sup> check, with a cap four times longer, finished every marker.</p>
+<p><strong>The production run of the second job is discarded.</strong> Its 6400 markers at 10<sup>-6</sup> ran with a per-marker time cap of 600 s, sized from the 78 CPU-s average above. That estimate used the wrong accounting basis. ASCOT5 charges each marker the <em>wall</em> time of every step of the vectorised batch it belongs to (<code>p.cputime[i] += A5_WTIME - cputime_last</code>), so the cap stopped <span class="claim">2823 of 6400 markers, 18% of the birth power</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-057" class="cid st-measured">C-057</a> while still energetic. tkit now defaults to no cap (the SLURM wall limit bounds the run), records the unfinished share with every profile, and <code>ascot-apply</code> refuses profiles with more than 1% of the birth power unfinished. The 640-marker check at 10<sup>-6</sup> in the same job (3.7% unfinished) is discarded too; the 10<sup>-7</sup> check, with a cap four times longer, finished every marker.</p>
 <p><strong>Comparison with TORAX’s local alpha model</strong> (t = 5 s, on TORAX’s cells):</p>
 <table class="caption-top table">
 <colgroup>
@@ -857,7 +936,7 @@ Figure&nbsp;1: Alpha heating of electrons (left) and ions (right) on TORAX’s c
 </table>
 <p><strong>Birth power accounted for.</strong> The marker weights sum to AFSI’s birth rate to the last digit, so the markers’ birth power is the rate times their mean birth energy. That mean is <span class="claim">3.573 MeV, 1.5% above 3.52 MeV</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-063" class="cid st-measured">C-063</a>. With the AFSI rate (+0.4% over TORAX’s) and the 3.52 against 3.5 MeV per alpha (+0.6%), it accounts for the whole 2.5% by which the birth power exceeds TORAX’s alpha power. The 1.3-1.4% “unexplained” excess of the first two jobs was the same quantity measured on 640 markers, whose mean birth energy scatters by ±0.012 MeV (±0.35%). Thermal motion of the reacting D and T raises the mean alpha energy above 3.52 MeV; whether that accounts for all of the 1.5% has not been computed (<a href="../../../Blog/tokamak-toolkit/ceilings.html#k-011">K-011</a> stays open until it has, and before ASCOT5 is used for neutral-beam ions).</p>
 <p><strong>Totals and shape.</strong> From birth power to TORAX’s cells: losses across the separatrix remove 0.7%, markers stopped at the thermal limit 0.8%, the energy books add 0.6%, and the interpolation onto TORAX’s cells 0.2%. The heating lies slightly further out than TORAX’s local model puts it, which deposits each alpha’s energy where it is born: the centroid and the half-power radius are larger in the production run and in each of the three 640-marker samples.</p>
-<p><strong>The core is not resolved cell by cell</strong> (<a href="../../../Blog/tokamak-toolkit/ceilings.html#k-012">K-012</a>). Outside <span class="math inline">\(\hat\rho = 0.3\)</span> every sample agrees with TORAX’s local model to 2-5% (NRMSD, normalised by the peak). Inside it, neighbouring cells of the production run differ by up to 21% (electrons) and 41% (ions), and its NRMSD from TORAX’s model there (13% for electrons, 20% for ions) is no smaller than the 640-marker samples’ (10-11% and 12-22%). If the scatter were sampling noise it would fall by about three with ten times the markers; it did not. Near the axis the equal-width <span class="math inline">\(\rho_\text{pol}\)</span> bins hold little volume, which is the candidate cause; it has not been tested. Ion heating in the innermost cell is below TORAX’s local value in all four samples (110-186 kW/m<sup>3</sup> against 211); electron heating is not consistently below. Neither is used: the totals, the electron/ion split and the shape moments are what M1 takes from ASCOT5.</p>
+<p><strong>The core is not resolved cell by cell</strong> (<a href="../../../Blog/tokamak-toolkit/ceilings.html#k-012">K-012</a>). Total power and radial moments can therefore be compared, but the innermost individual cells are not accepted reference profiles. Outside <span class="math inline">\(\hat\rho = 0.3\)</span> every sample agrees with TORAX’s local model to 2-5% (NRMSD, normalised by the peak). Inside it, neighbouring cells of the production run differ by up to 21% (electrons) and 41% (ions), and its NRMSD from TORAX’s model there (13% for electrons, 20% for ions) is no smaller than the 640-marker samples’ (10-11% and 12-22%). If the scatter were sampling noise it would fall by about three with ten times the markers; it did not. Near the axis the equal-width <span class="math inline">\(\rho_\text{pol}\)</span> bins hold little volume, which is the candidate cause; it has not been tested. Ion heating in the innermost cell is below TORAX’s local value in all four samples (110-186 kW/m<sup>3</sup> against 211); electron heating is not consistently below. Neither is used: the totals, the electron/ion split and the shape moments are what M1 takes from ASCOT5.</p>
 <p><strong>Effect on TORAX.</strong> Held fixed from 5 s to 7 s, the production profiles change stored energy by <span class="claim">-0.009% in stored energy (central T_e +0.3%, T_e and T_i profiles 0.4% and 0.5%)</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-067" class="cid st-measured">C-067</a>, within the 640-marker result. The coupling-interval error of holding the heating fixed at all (<span class="claim">-0.3% (central T_e -1.0%)</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-047" class="cid st-reviewed">C-047</a>) is thirty times larger.</p>
 <p><strong>Correctness.</strong> <code>tests/physics/test_ascot_alpha.py</code>: the AFSI birth rate matches TORAX’s to 2%; markers carry the whole source with equal weights; the energy books close to 3% (markers stopped at 1.5 MeV); profiles handed to TORAX arrive cell by cell to 10<sup>-12</sup>; a restart with held profiles keeps the alpha power fixed. <code>tests/regression/test_cli_ascot_apply.py</code>: the comparison reproduces TORAX’s totals and is exactly zero for identical profiles.</p>
 <p><strong>Design decisions.</strong></p>
@@ -871,7 +950,7 @@ Figure&nbsp;1: Alpha heating of electrons (left) and ions (right) on TORAX’s c
 </section>
 <section id="aurora" class="level2">
 <h2 class="anchored" data-anchor-id="aurora">Aurora: impurity transport</h2>
-<p><a href="https://github.com/fsciortino/Aurora">Aurora</a> (MIT) models impurity transport and radiation. It builds and its Fortran core runs (smoke test); atomic data is not downloaded yet and it is not used by any run so far.</p>
+<p><a href="https://github.com/fsciortino/Aurora">Aurora</a> (MIT) models impurity transport and radiation. In the integration recorded here, its build and Fortran-core smoke test pass. Atomic data has not been downloaded, and none of these runs uses Aurora.</p>
 </section>
 <section id="changelog" class="level2">
 <h2 class="anchored" data-anchor-id="changelog">Changelog</h2>

@@ -68,6 +68,9 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Search"
   }
 }</script>
+<script src="../../../site_libs/quarto-diagram/mermaid.min.js"></script>
+<script src="../../../site_libs/quarto-diagram/mermaid-init.js"></script>
+<link href="../../../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
 
 
 <link rel="stylesheet" href="../../../styles.css">
@@ -158,8 +161,29 @@ ul.task-list li input[type="checkbox"] {
 <div class="entry-meta">
 <p><span class="chip fixed">bug fix</span> <span class="chip measured">measurement</span> Entry 66 · milestone M4</p>
 </div>
-<p>The owner chose a standard-settings reference for the MAST Upgrade transport comparison, with negative heat coefficients projected to zero and a stop limit on the size of the projected heat flux. A review of the saved job shows that it reached that limit and failed (<span class="claim">the projected-reference job failed after 108 s when the log reported 3.93119 gB against the 1 gB stop limit; no completed reference was saved</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-217" class="cid st-measured">C-217</a>). No completed reference trajectory exists, so the candidate’s coupled temperature acceptance remains unevaluable.</p>
-<p>The runner checked the limit before saving its diagnostic history. The log retains the magnitude, but the triggering face, state and channel were lost. The revised runner saves each accepted-state projection before checking the limit and retains raw triggering diagnostics on a stop. It also keeps nonfinite coefficients invalid, and the result reviewer requires complete guard evidence and comparison inputs bound to the executed package.</p>
+<p>The proposed MAST Upgrade reference stopped at its heat-flux limit, leaving no completed trajectory for the candidate temperature comparison (<span class="claim">the projected-reference job failed after 108 s when the log reported 3.93119 gB against the 1 gB stop limit; no completed reference was saved</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-217" class="cid st-measured">C-217</a>). The owner had selected standard solver settings with negative heat coefficients set to zero, a modification called projection, and a stop limit on the affected heat flux.</p>
+<p>The runner checked the limit before saving its diagnostic history. The log retains the magnitude, but the triggering face, state and channel were lost. The revised runner saves the projection diagnostics at each accepted state before checking the limit. On a stop, it retains the raw face, state and channel that triggered it. Nonfinite coefficients remain invalid. The result reviewer requires complete guard evidence and comparison inputs traceable to the executed package.</p>
+<div class="tk-mermaid" tabindex="0" role="region" aria-label="Scrollable diagram">
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+<pre class="mermaid mermaid-js">#| fig-cap: "The reporting fix saves the evidence before enforcing the unchanged stop limit."
+#| fig-alt: "At each accepted state, retain raw coefficients and projection diagnostics, then check the limit. A pass continues; a failure stops with the triggering face, state and channel retained."
+%%{init: {"flowchart": {"useMaxWidth": false}}}%%
+flowchart TD
+  State["Accepted state"] --&gt; Save["Save raw coefficients and projection diagnostics"]
+  Save --&gt; Limit{"Projection within stop limit?"}
+  Limit --&gt;|Yes| Continue["Continue"]
+  Limit --&gt;|No| Stop["Stop; retain triggering evidence"]
+</pre>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+</div>
 <p>Synthetic tests exercise the stop through the real loop with the physical solver forbidden. The frozen training manifest and model hashes remain consistent with the approved experiment. The plan now records the consumed failed job and the missing evidence. The current model, guard and acceptance limits remain unchanged.</p>
 <section id="whats-next" class="level2">
 <h2 class="anchored" data-anchor-id="whats-next">What’s next</h2>

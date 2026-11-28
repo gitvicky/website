@@ -68,6 +68,9 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Search"
   }
 }</script>
+<script src="../../../site_libs/quarto-diagram/mermaid.min.js"></script>
+<script src="../../../site_libs/quarto-diagram/mermaid-init.js"></script>
+<link href="../../../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
 
 
 <link rel="stylesheet" href="../../../styles.css">
@@ -159,12 +162,35 @@ ul.task-list li input[type="checkbox"] {
 <p><span class="chip fixed">bug fix</span> <span class="chip built">new component</span> Entry 97 · milestone M5</p>
 </div>
 <p>We needed the ITER transport trajectories to solve a consistent discrete equation before their time-step comparison could support uncertainty analysis. The <a href="../../../Blog/tokamak-toolkit/primer.html">primer</a> explains why the neural transport model operates behind a guard and a physics fallback.</p>
-<p>Earlier trajectories could finish with finite outputs and a zero solver flag while retaining substantial physical residuals. Continuing the same iteration, adding damping and learning a damping choice did not establish a remedy. A discrete operator audit also found that stabilization changed the equation being iterated. A small linearized update was insufficient evidence of a physical root.</p>
-<p>We changed the experimental integration in three places. A strict Newton solve uses the unstabilized native residual and retains the previous iterate if its line search fails. A continuous transition blends the admissible surrogate with fallback near guard boundaries and smooths the particle diffusion/convection switch. An invalid proposed time step restores the complete previous state and auxiliary data before trying a smaller step (<span class="claim">the new research baseline uses a continuous guarded closure, Newton trials accepted only after residual decrease, and adaptive rollback of the complete state and auxiliary data</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-304" class="cid st-measured">C-304</a>).</p>
+<p>Earlier trajectories could finish with finite outputs and a zero solver flag while retaining substantial physical residuals: mismatches in the discrete transport equations. Continuing the same iteration, adding damping and learning a damping choice did not establish a remedy. A discrete operator audit also found that stabilization changed the equation being iterated. A small linearized update did not establish that those equations were satisfied.</p>
+<p>We changed the experimental integration in three places. A strict Newton solve tests the original transport equation, without the added stabilization terms, and keeps the previous iterate if its line search finds no acceptable update. A continuous transition blends the admissible surrogate with fallback near guard boundaries and smooths the particle diffusion/convection switch. An invalid proposed time step restores the complete previous state and auxiliary data before trying a smaller step (<span class="claim">the new research baseline uses a continuous guarded closure, Newton trials accepted only after residual decrease, and adaptive rollback of the complete state and auxiliary data</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-304" class="cid st-measured">C-304</a>).</p>
 <p><strong>The continuous transition changes the transport closure.</strong> Its passing result belongs to this new baseline. It does not make the old hard-switch equations converged, and the historical failed runs stay failed. Existing production defaults are unchanged; the validated acceptance protocol is carried by frozen research adapters.</p>
-<p>The final adapters check channelwise physical residuals, the exact native residual, global balances, positivity and finiteness before accepting a step. An explicit crash stops this study. The residual gates pass across the complete ensemble (<span class="claim">maximum accepted physical-channel L1 is 1.76 × 10<sup>−9</sup> against a 10<sup>−8</sup> gate, and native mean L1 is 1.01 × 10<sup>−14</sup> against 10<sup>−10</sup>; no crash occurs</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-307" class="cid st-measured">C-307</a>). Failed trials remain visible: <span class="claim">372,141 accepted proposals and 2,659 rejected proposals are retained in 23,100 raw chunks; rejected-step rollback and retry schedules pass reconstruction</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-308" class="cid st-measured">C-308</a>.</p>
+<div class="tk-mermaid" tabindex="0" role="region" aria-label="Scrollable diagram">
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+<pre class="mermaid mermaid-js">#| fig-cap: "A trial advances the trajectory only after the physical checks pass; a rejected time step restores all saved state."
+#| fig-alt: "A saved accepted state starts a trial solve using continuous transport. Passing physical checks accepts the new state. A failed proposed time step restores profiles and auxiliary data, reduces the step, and retries."
+%%{init: {"flowchart": {"useMaxWidth": false}}}%%
+flowchart TD
+    A["Saved accepted state"] --&gt; B["Trial solve with continuous transport"]
+    B --&gt; C{"Physical acceptance checks pass?"}
+    C --&gt;|Yes| D["Accept new state"]
+    C --&gt;|No| E["Restore profiles and auxiliary data"]
+    E --&gt; F["Reduce proposed time step"]
+    F --&gt; B
+</pre>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+</div>
+<p>The final adapters check each channel’s physical residual, the exact native residual, global balances, positivity and finiteness before accepting a step. An explicit crash stops this study. The residual gates pass across the complete ensemble (<span class="claim">maximum accepted physical-channel L1 is 1.76 × 10<sup>−9</sup> against a 10<sup>−8</sup> gate, and native mean L1 is 1.01 × 10<sup>−14</sup> against 10<sup>−10</sup>; no crash occurs</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-307" class="cid st-measured">C-307</a>). Failed trials remain visible: <span class="claim">372,141 accepted proposals and 2,659 rejected proposals are retained in 23,100 raw chunks; rejected-step rollback and retry schedules pass reconstruction</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-308" class="cid st-measured">C-308</a>.</p>
 <p>An independent NumPy auditor reconstructs the physical defects from retained cell terms and checks the actual retry schedule, raw profile continuity and reporting endpoints. It shares the declared discrete equations with the solver; it is not a second independent plasma model. Complete auxiliary rollback is additionally checked in the source and synthetic controls.</p>
-<p>The accompanying <a href="../../../Blog/tokamak-toolkit/log/98-full-iter-ensemble-passes-convergence.html">full-ensemble result</a> reports both adjacent maximum-step comparisons. M5 now has a passing numerical baseline for this closure. Physical-model review and any later uncertainty study remain separate work.</p>
+<p>The accompanying <a href="../../../Blog/tokamak-toolkit/log/98-full-iter-ensemble-passes-convergence.html">full-ensemble result</a> reports both adjacent maximum-step comparisons. M5 now has a passing numerical baseline for this transport closure, the rule that supplies fluxes from the plasma state. Physical-model review and any later uncertainty study remain separate work.</p>
 <p>Technical details → <a href="../../../Blog/tokamak-toolkit/technical/solver-learning.html#continuous-closure">continuous closure</a> and <a href="../../../Blog/tokamak-toolkit/technical/solver-learning.html#rejected-step-rollback">rejected-step rollback</a>.</p>
 <div class="entry-links">
 <p><strong>Technical details →</strong> <a href="../../../Blog/tokamak-toolkit/technical/solver-learning.html#continuous-closure">Physical-residual solves and ensemble convergence › continuous closure</a> · <a href="../../../Blog/tokamak-toolkit/technical/solver-learning.html#rejected-step-rollback">Physical-residual solves and ensemble convergence › rejected step rollback</a><br>

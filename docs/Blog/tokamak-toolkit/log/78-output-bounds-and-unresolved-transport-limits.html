@@ -158,7 +158,7 @@ ul.task-list li input[type="checkbox"] {
 <div class="entry-meta">
 <p><span class="chip built">new component</span> <span class="chip measured">measurement</span> Entry 78 · milestone M4</p>
 </div>
-<p>The output-bound calculation now runs on the saved surrogate members. It checks each export against JAX, bounds the output across the declared input box and splits that box within an explicit budget. The results differ between the three surrogates.</p>
+<p>We now calculate output bounds for each saved surrogate member: an enclosure that must contain every prediction within a declared range of inputs, called an input box. We first check exported predictions against the original <a href="../../../Blog/tokamak-toolkit/glossary.html">JAX</a> model, then bound the outputs and subdivide the box within an explicit budget. The electron-cyclotron (EC), pedestal and transport models give different results.</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -181,13 +181,14 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 </tbody>
 </table>
-<p>For EC, each launcher family keeps every other input range from the stored training box. The serving clamps limit absorbed power, deposition centres and minimum widths. Bounds on current and maximum width remain much broader than the outputs sampled inside the box. Finite enclosure therefore does not yet mean a useful physical limit.</p>
-<p>The old pedestal diagnostic saved its predictions but omitted the network inputs. The updated diagnostic records those inputs and the model hash. A fresh run supplied the visited span; the proof box widens it by a stated margin within the upstream domain. All pressure and half-width solutions are retained, including the solution used by TORAX. There is still no comparison with labelled EPED data.</p>
+<p>For EC, each launcher family keeps every other input range from the stored training box. The serving clamps limit absorbed power, deposition centres and minimum widths. Bounds on current and maximum width remain much broader than the outputs sampled inside the box. A finite enclosure excludes numerical overflow, but can still be too wide to constrain physical behaviour usefully.</p>
+<p>The old pedestal diagnostic saved its predictions but omitted the network inputs. The updated diagnostic records those inputs and the model hash. A fresh run supplied the visited span; the proof box widens it by a stated margin within the original model’s input domain. All pressure and half-width solutions are retained, including the solution used by TORAX. There is still no comparison with labelled EPED data.</p>
 <p>For transport, the finite bounds in signed-log training space are so wide that the inverse transform overflows. The reports retain those bounds and mark the physical result unknown. This is a limitation of the bound calculation within its budget, not evidence that the network reaches those extremes or a reason to change the acceptance limits.</p>
 <p>Each split covers the original domain completely. Sampled extrema check enclosure and measure tightness; they never substitute for proof. The audit binds the model, property, source and evidence, and checks the retained partitions. Production guards still use their existing contracts.</p>
 <section id="whats-next" class="level2">
 <h2 class="anchored" data-anchor-id="whats-next">What’s next</h2>
 <p>Tighter transport bounds are needed before V5 can supply physical guard domains. The remaining M4 work also includes local robustness, the EC coupled comparison, guard integration and the owner’s final certification review. MAST-U’s accepted scope limitation remains in force.</p>
+<p>Technical details → <a href="../../../Blog/tokamak-toolkit/technical/verification.html#output-bounds">output bounds</a>.</p>
 <div class="entry-links">
 <p><strong>Technical details →</strong> <a href="../../../Blog/tokamak-toolkit/technical/verification.html#output-bounds">Verification › output bounds</a><br>
 <strong>Decisions →</strong> <a href="../../../Blog/tokamak-toolkit/decisions.html#oq-22">OQ-22</a> · <a href="../../../Blog/tokamak-toolkit/decisions.html#oq-24">OQ-24</a> · <a href="../../../Blog/tokamak-toolkit/decisions.html#oq-26">OQ-26</a> · <a href="../../../Blog/tokamak-toolkit/decisions.html#oq-42">OQ-42</a></p>

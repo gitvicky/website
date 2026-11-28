@@ -157,7 +157,7 @@ ul.task-list li input[type="checkbox"] {
 <div class="entry-meta">
 <p><span class="chip built">new component</span> Entry 1 · milestone M1</p>
 </div>
-<p>We are building a tokamak plasma simulation in which slow physics modules can be replaced by neural networks. Each network sits behind a guard that checks whether the current plasma state is inside the conditions it was trained on, and switches to a physics model when it is not. The <a href="../../../Blog/tokamak-toolkit/primer.html">primer</a> describes the setting. This entry covers the nonlinear solver used inside each time step.</p>
+<p>We added a Newton-Raphson solver to handle the nonlinear equations inside each simulation time step. The challenge is feedback: temperatures determine heat fluxes, which in turn change the temperatures. The <a href="../../../Blog/tokamak-toolkit/primer.html">primer</a> explains the wider simulation, where neural networks can replace slow physics modules. A guard checks each network’s training domain and switches to a physics model outside it.</p>
 <section id="the-problem" class="level2">
 <h2 class="anchored" data-anchor-id="the-problem">The problem</h2>
 <p>Each time step solves a nonlinear system. The heat flux out of the plasma depends on the temperature profile, and the temperature profile depends on the heat flux. Milestone M0 solved this with Picard iteration: evaluate the fluxes at the current guess, solve the resulting linear system, blend with the previous guess, and repeat a fixed number of times.</p>
@@ -166,7 +166,7 @@ ul.task-list li input[type="checkbox"] {
 <section id="what-we-changed" class="level2">
 <h2 class="anchored" data-anchor-id="what-we-changed">What we changed</h2>
 <p>We replaced Picard with Newton-Raphson, with two conditions. First, the number of iterations is fixed, not “until converged”, because the whole simulation is compiled as one program and differentiated end to end, and a data-dependent loop length makes that harder. The final residual is reported instead of convergence being assumed. Second, each iteration also computes the Picard update and keeps whichever of the two has the smaller residual. The new solver therefore does no worse than Picard on any iteration, and Picard remains available as the fallback the owner asked for.</p>
-<p>The Jacobian is computed by automatic differentiation, not by hand.</p>
+<p>The Jacobian—the derivatives of the equations with respect to the unknown profiles—is computed by automatic differentiation.</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">

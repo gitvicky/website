@@ -157,8 +157,8 @@ ul.task-list li input[type="checkbox"] {
 <div class="entry-meta">
 <p><span class="chip built">new component</span> Entry 50 · milestone M4</p>
 </div>
-<p>The saved trapped gyro-Landau fluid (TGLF) reference cannot establish acceptance for the retained MAST Upgrade candidate. It rejects a face the candidate serves. Its saved profiles and final mask contain no raw coefficient or rejection-reason evidence that identifies the cause.</p>
-<p>A separate diagnostic runner is now prepared. It preserves the existing scenario, solver settings, guards and every face. After stepping, it records inputs, raw reference and fallback coefficients, generic guard features and masks at every accepted state. Its report reconstructs the guard exactly, retains overlapping reasons and identifies the investigated face explicitly.</p>
+<p>A diagnostic runner is ready to explain why the trapped gyro-Landau fluid (TGLF) reference rejects a radial cell face used by the MAST Upgrade (MAST-U) candidate. At that face the reference uses fallback transport, so it cannot establish candidate acceptance. The saved profiles and final selection mask do not identify the rejection cause: raw coefficients and rejection reasons were not retained.</p>
+<p>The runner preserves the existing scenario, solver settings, guards and every face. After stepping, it records inputs, raw reference and fallback coefficients, generic guard features and masks at every accepted state. The report reconstructs each guard decision from those records, retains all applicable rejection reasons and explicitly identifies the investigated face.</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -177,7 +177,7 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 </tbody>
 </table>
-<p>The smoke uses a training equilibrium and synthetic worker responses. It forbids the physical TGLF solver and produces no physics labels or acceptance metrics. The immutable source package binds original inputs, the consumed candidate, full resolved configuration and dependency versions/bytes. Historical missing dependency bytes remain missing; this preparation does not supply retrospective evidence.</p>
+<p>The smoke uses a training equilibrium and synthetic worker responses. It forbids the physical TGLF solver and produces no physics labels or acceptance metrics. The fixed execution package records the original inputs, candidate model, complete configuration, dependency versions and dependency file contents. Historical missing dependency bytes remain missing; this preparation does not supply retrospective evidence.</p>
 <p>The concrete diagnostic job needs the owner’s approval in <a href="../../../Blog/tokamak-toolkit/decisions.html#oq-31">OQ-31</a>. It may reproduce the same rejected face. Its purpose is to explain that rejection before reviewing a physically justified remedy. The separately proposed feedback-sampling change still needs its own frozen recipe and compute review.</p>
 <p><a href="../../../Blog/tokamak-toolkit/ceilings.html#k-030">K-030</a> remains open. The current model and guard stay selected. No new production fitting, reference compute, synchronization or replacement has occurred.</p>
 <p><strong>What’s next.</strong> Review the prepared diagnostic request, then inspect its result before deciding whether a reference remedy or sampling experiment should proceed.</p>

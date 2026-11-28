@@ -161,6 +161,7 @@ window.Quarto = {
   <li><a href="#against-the-criteria" id="toc-against-the-criteria" class="nav-link" data-scroll-target="#against-the-criteria">Against the criteria</a></li>
   <li><a href="#closure" id="toc-closure" class="nav-link" data-scroll-target="#closure">Closure</a></li>
   <li><a href="#deviations-so-far" id="toc-deviations-so-far" class="nav-link" data-scroll-target="#deviations-so-far">Deviations so far</a></li>
+  <li><a href="#historical-ec-pilot-checkpoint" id="toc-historical-ec-pilot-checkpoint" class="nav-link" data-scroll-target="#historical-ec-pilot-checkpoint">Historical EC pilot checkpoint</a></li>
   </ul>
 </nav>
     </div>
@@ -198,7 +199,7 @@ window.Quarto = {
 <li>The surrogate is differentiable and runs inside the M1 loop.</li>
 <li>The end-to-end speed-up is measured and reported.</li>
 </ol>
-<p>M3 has no human gate in the brief. The brief left the accuracy target to the configuration; the owner chose to set it after a first baseline (<a href="../../../Blog/tokamak-toolkit/decisions.html#oq-18">OQ-18</a>). It was set on 3 Oct 2026 (<a href="../../../Blog/tokamak-toolkit/decisions.html#oq-19">OQ-19</a>): median relative error of the ensemble mean at most 0.30 on Q<sub>e</sub> and on Q<sub>i</sub> (cases with |Q| above 1 gyro-Bohm unit), on each machine’s held-out split of dataset v3. The final monotone transport ensembles now pass that target: <span class="claim">MAST-U: Q_e 17.8%, Q_i 25.2%; ITER: Q_e 7.2%, Q_i 10.8%; all meet the 30% target</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-129" class="cid st-measured">C-129</a>. The milestone remains in progress.</p>
+<p>M3 has no human gate in the brief. The brief left the accuracy target to the configuration; the owner chose to set it after a first baseline (<a href="../../../Blog/tokamak-toolkit/decisions.html#oq-18">OQ-18</a>). It was set on 3 Oct 2026 (<a href="../../../Blog/tokamak-toolkit/decisions.html#oq-19">OQ-19</a>): median relative error of the ensemble mean at most 0.30 on Q<sub>e</sub> and on Q<sub>i</sub> (cases with |Q| above 1 gyro-Bohm unit), on each machine’s held-out split of dataset v3. The final monotone transport ensembles pass that target: <span class="claim">MAST-U: Q_e 17.8%, Q_i 25.2%; ITER: Q_e 7.2%, Q_i 10.8%; all meet the 30% target</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-129" class="cid st-measured">C-129</a>. The closure section below records the later acceptance of the complete M3 package.</p>
 </section>
 <section id="tasks" class="level2">
 <h2 class="anchored" data-anchor-id="tasks">Tasks</h2>
@@ -268,7 +269,7 @@ window.Quarto = {
 </tr>
 <tr class="even">
 <td>compute request and saved-trace review</td>
-<td>cancellation traced to a recurring node start-up failure; resubmission ran; trace component attribution unresolved</td>
+<td>accounting suggested a recurring node start-up failure, without operator confirmation; resubmission ran; trace component attribution unresolved</td>
 <td>entries 28, <a href="../../../Blog/tokamak-toolkit/log/35-matched-comparison-tglf-v3-qlknn.html">35</a></td>
 </tr>
 <tr class="odd">
@@ -322,6 +323,10 @@ window.Quarto = {
 <li><strong>Accuracy target measured on dataset v3</strong>, not on the M2 datasets (<a href="../../../Blog/tokamak-toolkit/decisions.html#oq-19">OQ-19</a>); errors on the M2 test splits are reported, not gated.</li>
 </ul>
 <p>Technical details → <a href="../../../Blog/tokamak-toolkit/technical/surrogates.html">Surrogates</a>.</p>
+</section>
+<section id="historical-ec-pilot-checkpoint" class="level2">
+<h2 class="anchored" data-anchor-id="historical-ec-pilot-checkpoint">Historical EC pilot checkpoint</h2>
+<p>The following notes record the pilot before the production contracts were settled. They explain the sequence leading to closure, rather than listing current blockers.</p>
 <p>The corrected original ITER numerical pilot completes with readable native heating and signed-current profiles (<span class="claim">the corrected EC reference completes in 83.16 s with readable native profiles</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-156" class="cid st-measured">C-156</a>). Native accounting and descriptive saved-reference comparisons are retained; the rendered PostScript page is blank. Production EC coupling contracts, grouped sampling and ITER boundary choices remain open.</p>
 <p>Repository checks: <span class="claim">56 focused checks pass in full and Tier-A-only modes</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-157" class="cid st-tested">C-157</a>. The generated status combines fresh affected-file reports with retained reports for unchanged tests; it is not a fresh full-suite execution.</p>
 

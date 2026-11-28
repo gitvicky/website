@@ -6,9 +6,9 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-09-21">
+<meta name="dcterms.date" content="2026-11-28">
 
-<title>TORAX backend and the ITER hybrid reference runs – Vignesh Gopakumar</title>
+<title>JOREK fine-grid checks, Tier A coupling, and L1 closeout – Vignesh Gopakumar</title>
 <style>
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
@@ -71,7 +71,7 @@ ul.task-list li input[type="checkbox"] {
 
 
 <link rel="stylesheet" href="../../../styles.css">
-<link rel="stylesheet" href="../toktoit.css">
+<link rel="stylesheet" href="../tokamak-toolkit.css">
 </head>
 
 <body class="nav-fixed">
@@ -107,6 +107,10 @@ ul.task-list li input[type="checkbox"] {
     <a class="nav-link" href="../../../Blog/blog.html"> 
 <span class="menu-text">Blog</span></a>
   </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../Blog/tokamak-toolkit/index.html"> 
+<span class="menu-text">Tokamak Toolkit</span></a>
+  </li>  
 </ul>
           </div> <!-- /navcollapse -->
             <div class="quarto-navbar-tools">
@@ -124,9 +128,10 @@ ul.task-list li input[type="checkbox"] {
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">TORAX backend and the ITER hybrid reference runs</h1>
+<h1 class="title">JOREK fine-grid checks, Tier A coupling, and L1 closeout</h1>
   <div class="quarto-categories">
-    <div class="quarto-category">built</div>
+    <div class="quarto-category">measured</div>
+    <div class="quarto-category">decision</div>
   </div>
   </div>
 
@@ -138,7 +143,7 @@ ul.task-list li input[type="checkbox"] {
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">September 21, 2026</p>
+      <p class="date">November 28, 2026</p>
     </div>
   </div>
   
@@ -151,42 +156,64 @@ ul.task-list li input[type="checkbox"] {
 
 
 <div class="entry-meta">
-<p><span class="chip built">new component</span> Entry 2 · milestone M1</p>
+<p><span class="chip measured">measurement</span> <span class="chip decision">decision</span> Entry 109 · milestone JOREK (alongside M5)</p>
 </div>
-<p>Milestone M1 asks us to reproduce a published benchmark. The owner chose the <strong>ITER hybrid scenario</strong> (<a href="../../../Blog/toktoit/decisions.html#oq-6">OQ-6</a>), which ships with <strong>TORAX</strong>, the open-source JAX transport code from Google DeepMind that we build on. It has two variants: a five-second flat-top case, which is cheap to run, and an eighty-second current ramp-up, which is harder and closer to a real discharge.</p>
-<p>First we had to run TORAX and convert its output into our own data structures. Errors at this stage are easy to miss: two codes can differ in units, in where the radial grid points sit, or in the definition of a quantity, and still produce reasonable-looking profiles.</p>
-<section id="checking-the-conversion" class="level2">
-<h2 class="anchored" data-anchor-id="checking-the-conversion">Checking the conversion</h2>
-<p>The two codes’ conventions differ in three places: temperatures in keV versus eV, profile arrays that include the boundary points versus arrays that do not, and a geometric factor defined with respect to volume in one code and to the radial coordinate in the other.</p>
-<p>To check the conversion, we recomputed two quantities that TORAX also reports, from our converted data, and compared them with TORAX’s values:</p>
+<p>We ran a bounded JOREK coupling campaign under <a href="../../../Blog/tokamak-toolkit/decisions.html#oq-53">OQ-53</a> to test whether doubled-resolution ITER pedestal scans converge within budget, promote the J5 workflow into a reusable Tier A module, and decide whether to train an online stability surrogate. The <a href="../../../Blog/tokamak-toolkit/primer.html">Primer</a> explains why magnetohydrodynamic (MHD) stability stays outside the compiled transport loop.</p>
+<section id="fine-grid-checks" class="level2">
+<h2 class="anchored" data-anchor-id="fine-grid-checks">Fine-grid checks</h2>
+<p>To avoid repeating thousands of round-off steps on the doubled mesh, we built a cubic Bezier eigenmode transfer tool (<code>scripts/jorek/j5_seed_fine_grid.py</code>) that maps coarse-grid modes across the non-dyadic radial subdivision using two-dimensional Newton-Raphson inversion and the exact Jacobian derivative transform (<span class="claim">1.97 × 10<sup>−6</sup> m coordinate RMS residual with bit-for-bit n = 0 preservation across the 79 to 159 radial subdivision</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-329" class="cid st-tested">C-329</a>). We then executed two doubled-grid checks alongside an independent verification audit:</p>
 <table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
 <thead>
 <tr class="header">
-<th>quantity, recomputed from converted data</th>
-<th>agreement</th>
+<th>check</th>
+<th>outcome</th>
+<th>Decision 7 verdict</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>total heating power</td>
-<td><span class="claim">better than 10<sup>−8</sup></span><a href="../../../Blog/toktoit/claims.html#c-010" class="cid st-tested">C-010</a></td>
+<td>Case (a), n = 12 and 16 (Option 0B)</td>
+<td>clean linear phases; localization flips from edge to axis</td>
+<td>not converged</td>
 </tr>
 <tr class="even">
-<td>stored thermal energy</td>
-<td><span class="claim">10<sup>−16</sup></span><a href="../../../Blog/toktoit/claims.html#c-009" class="cid st-tested">C-009</a></td>
+<td>Case (b), n = 20, Bezier-seeded (Option 0A)</td>
+<td>2,100 healthy steps; growth rate drops by three-fifths</td>
+<td>not converged</td>
+</tr>
+<tr class="odd">
+<td>MAST-U double-null feasibility</td>
+<td>smoothed boundary passes <code>check_grid</code> and 50 axisymmetric steps</td>
+<td>health-gate sign mismatch</td>
+</tr>
+<tr class="even">
+<td>ITER EPEDNN pedestal audit</td>
+<td>stopped at axisymmetric health gate before linear scans</td>
+<td>needs FF′ reconciliation</td>
 </tr>
 </tbody>
 </table>
-<p>The stored energy first differed by <span class="claim">0.3% low</span><a href="../../../Blog/toktoit/claims.html#c-034" class="cid st-measured">C-034</a>, consistently. The conversion was correct. The difference came from impurity ions: an ITER plasma contains a small amount of heavy impurities, added to radiate power before it reaches the walls, and their pressure contributes to the stored energy. Our first calculation left them out. Including them brought the agreement to round-off.</p>
-<p>A difference of that size could have been attributed later to surrogate error. Finding it here means it is accounted for as a missing term.</p>
+<p>In Option 0B, both case (a) modes reached clean linear phases but failed the unchanged Decision 7 criterion (<span class="claim">n = 12 shifts −25.4% (82.9 to 61.8 kHz, rms 0.0037) and n = 16 shifts −1.7% (70.6 to 69.4 kHz, rms 0.0017), with both flipping localization from edge to axis (psi_N = 0.01) in 3.34 node-h</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-330" class="cid st-measured">C-330</a>). In Option 0A, the Bezier-seeded case (b) mode ran cleanly on its first solver execution and settled well below the coarse-grid rate (<span class="claim">2,160 s<sup>−1</sup> over 2,100 healthy steps (t = 22 to 2071, 1.08 decades growth, R<sup>2</sup> = 0.9988 on [1600, 2071], 3.75 node-h), −60.2% below 80 x 128 (5,419 s<sup>−1</sup>) and still slowly settling</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-331" class="cid st-preliminary">C-331</a>). Both measurements show that the coarse grid is not yet spatially converged for ITER high-n pedestal modes.</p>
 </section>
-<section id="reference-runs" class="level2">
-<h2 class="anchored" data-anchor-id="reference-runs">Reference runs</h2>
-<p>Both scenarios now have stored reference runs. Each has a provenance record with the exact configuration, code version and commit, and both reproduce bit for bit when re-run. On one datacentre GPU, the eighty-second ramp-up takes <span class="claim">under 4 s</span><a href="../../../Blog/toktoit/claims.html#c-023" class="cid st-measured">C-023</a> after compilation.</p>
-<p><strong>Where this stands</strong>: M1 in progress. The benchmark scenario is settled (<a href="../../../Blog/toktoit/decisions.html#oq-6">OQ-6</a>); the tolerance is not.</p>
+<section id="tier-a-coupling-and-scenarios" class="level2">
+<h2 class="anchored" data-anchor-id="tier-a-coupling-and-scenarios">Tier A coupling and scenarios</h2>
+<p>We promoted the J5 scripts into <code>tkit.physics.jorek_stability</code> (<code>TIER = "A"</code>, host-side outside <code>jax.jit</code> and <code>lax.scan</code>), adding automated current-profile reconciliation, radial safety-factor diagnostics, IMAS Data Dictionary 4.1.1 <code>mhd_linear</code> and <code>mhd</code> export in <code>tkit.adapters.jorek</code>, and the <code>tkit jorek-check</code> command. Unit and independent regression tests verify dry-run freezes and fake-executable lifecycles in both standard and Tier-A-only modes (<span class="claim">75 of 75 JOREK unit tests and 4 of 4 independent regression tests pass in standard and TKIT_TIER_A_ONLY=1 modes</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-332" class="cid st-tested">C-332</a>).</p>
+<p>Eleven checksum-bound dry-run cases were prepared across ITER EPEDNN, MAST-U FreeGSNKE, and an n = 1 internal-kink check. For MAST-U, the raw double-null separatrix inverted the mesh Jacobian at the X-point corners; contracting and Fourier-smoothing the boundary resolved the inversion and completed axisymmetric time-stepping before stopping on an IMAS-versus-JOREK poloidal-flux sign mismatch in the health check (<span class="claim">0.95× contraction and m &lt;= 8 Fourier smoothing remove X-point Jacobian inversion (Z = ±1.05 m), pass check_grid, and complete 50 axisymmetric steps (t = 21.11) with positive density and temperature</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-333" class="cid st-measured">C-333</a>). The ITER EPEDNN case was caught by the axisymmetric health gate before spending linear-scan compute because its lower-poloidal-beta equilibrium needs FF′ reconciliation first.</p>
+</section>
+<section id="l1-closeout-decision" class="level2">
+<h2 class="anchored" data-anchor-id="l1-closeout-decision">L1 closeout decision</h2>
+<p>The campaign finished well inside its compute cap, with doubled-grid cost exceeding the pre-registered surrogate threshold (<span class="claim">11.04 of 20.0 node-h spent (2,827 core-h across 8 jobs; 8.96 node-h unused), with 160 x 256 runs costing roughly 850–960 core-h for 1–2 modes against the 500 core-h/state surrogate gate</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-334" class="cid st-reviewed">C-334</a>). Under Owner Gate C (<a href="../../../Blog/tokamak-toolkit/decisions.html#oq-53">OQ-53</a>), JOREK coupling closes at L1 offline stability auditing (<code>tkit.physics.jorek_stability</code> and <code>tkit jorek-check</code>), and an L3 JOREK-trained surrogate inside <code>lax.scan</code> is not pursued. This entry remains a draft pending owner publication review.</p>
+<p>Technical details → <a href="../../../Blog/tokamak-toolkit/technical/jorek.html#l1-coupling-and-closeout">JOREK</a>. Decision → <a href="../../../Blog/tokamak-toolkit/decisions.html#oq-53">OQ-53</a>.</p>
+<hr>
+<p><em>JOREK acknowledgement.</em> JOREK is developed by the JOREK team and is open source under the GNU LGPL v3. Results here use JOREK at commit <code>01a52be3</code>. Citations: M. Hoelzl et al., Nuclear Fusion 61, 065001 (2021); M. Hoelzl et al., Nuclear Fusion 66, 116006 (2026). For a list of JOREK team members, refer to the author list of M. Hoelzl, G.T.A. Huijsmans, F.J. Artola, E. Nardon, M. Becoulet, N. Schwarz, A. Cathey, S.J.P. Pamela et al., Nuclear Fusion 64, 112016 (2024).</p>
 <div class="entry-links">
-<p><strong>Technical details →</strong> <a href="../../../Blog/toktoit/technical/backends.html#transport-code">Backends › transport code</a> · <a href="../../../Blog/toktoit/technical/imas-adapters.html">IMAS adapters</a><br>
-<strong>Decisions →</strong> <a href="../../../Blog/toktoit/decisions.html#oq-6">OQ-6</a></p>
+<p><strong>Technical details →</strong> <a href="../../../Blog/tokamak-toolkit/technical/jorek.html#l1-coupling-and-closeout">JOREK › l1 coupling and closeout</a><br>
+<strong>Decisions →</strong> <a href="../../../Blog/tokamak-toolkit/decisions.html#oq-37">OQ-37</a> · <a href="../../../Blog/tokamak-toolkit/decisions.html#oq-43">OQ-43</a> · <a href="../../../Blog/tokamak-toolkit/decisions.html#oq-53">OQ-53</a></p>
 </div>
 
 
@@ -627,11 +654,11 @@ window.document.addEventListener("DOMContentLoaded", function (event) {
     </div>
   </div>
 </footer>
-<div class="toktoit-footer">
-Code and first draft by Claude (Anthropic), working to a brief by Vignesh Gopakumar,
+<div class="tk-footer">
+Code and first draft by Claude (Anthropic) and Codex, working to a brief by Vignesh Gopakumar,
 who reviewed and approved this page.
-<a href="../../../Blog/toktoit/about.html">How this is built</a> ·
-<a href="../../../Blog/toktoit/index.html">toktoit home</a>
+<a href="../../../Blog/tokamak-toolkit/about.html">How this is built</a> ·
+<a href="../../../Blog/tokamak-toolkit/index.html">Tokamak Toolkit home</a>
 </div>
 
 

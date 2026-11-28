@@ -68,6 +68,9 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Search"
   }
 }</script>
+<script src="../../../site_libs/quarto-diagram/mermaid.min.js"></script>
+<script src="../../../site_libs/quarto-diagram/mermaid-init.js"></script>
+<link href="../../../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
 
 
 <link rel="stylesheet" href="../../../styles.css">
@@ -157,10 +160,32 @@ ul.task-list li input[type="checkbox"] {
 <div class="entry-meta">
 <p><span class="chip built">new component</span> Entry 30 · milestone M3</p>
 </div>
-<p>We need to read electron-cyclotron (EC) heating and driven current before coupling them to transport. The <a href="../../../Blog/tokamak-toolkit/primer.html">Primer</a> explains this source coupling; terminology is in the <a href="../../../Blog/tokamak-toolkit/glossary.html">Glossary</a>. The selected reference writes profiles with different averages in centimetre–gram–second (CGS) units. Their units, radial coordinate and physical meaning must be explicit.</p>
-<p>We added a host-side reader that preserves those distinctions. It converts units to SI, retains the native bins and reduced-boundary flag, and hashes the exact bytes read. Missing channels, ambiguous units, invalid grids and missing or nonfinite values fail explicitly. Current signs are preserved.</p>
+<p>We need to read electron-cyclotron (EC) heating and driven current before coupling them to transport. The <a href="../../../Blog/tokamak-toolkit/primer.html">Primer</a> explains this source coupling; terminology is in the <a href="../../../Blog/tokamak-toolkit/glossary.html">Glossary</a>. GENRAY, the selected reference, writes profiles with different averaging conventions in centimetre–gram–second (CGS) units. Their units, radial coordinate and physical meaning must be explicit.</p>
+<p>We added a reader outside the compiled transport loop that preserves those distinctions. It converts units to SI, retains the native bins and reduced-boundary flag, and hashes the exact bytes read. Missing channels, ambiguous units, invalid grids and missing or nonfinite values fail explicitly. Current signs are preserved.</p>
 <p>The reader reports volume-integrated power and area-integrated toroidal current against the corresponding reference totals. These are diagnostics: no physical acceptance tolerance has been selected. Focused checks pass in both modes: <span class="claim">24 focused tests pass in full and Tier-A-only modes</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-151" class="cid st-tested">C-151</a>. They use synthetic output files, so they establish reader behaviour rather than reference-physics accuracy. The fixtures are constructed separately from the reader, but are not an independent physical reference. Installed-wheel checks also pass in both modes; the displayed full-suite statistics remain historical.</p>
 <p>The transport solver expects the surface average of current dotted with magnetic field for its EC current source. The reference’s current-density profiles need an explicit field/sign and geometry conversion before coupling. Its native bins also need mapping to the transport grid. Neither conversion is inferred here.</p>
+<div class="tk-mermaid" tabindex="0" role="region" aria-label="Scrollable diagram">
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+<pre class="mermaid mermaid-js">#| fig-cap: "Conceptual EC data boundary. Reading and accounting checks precede the still-pending transport conversion."
+#| fig-alt: "GENRAY native output is validated and converted to SI while retaining native bins and signed channels. Integral diagnostics are available. Current-definition conversion and radial remapping for TORAX remain future work."
+%%{init: {"flowchart": {"useMaxWidth": false}}}%%
+flowchart TD
+    N["GENRAY native output"] --&gt; V["Validate units, channels and grid"]
+    V --&gt; S["SI profiles with native bins and signs"]
+    S --&gt; D["Compare integrals with stored totals"]
+    S -. "not yet implemented" .-&gt; C["Current convention and radial conversion"]
+    C -.-&gt; T["TORAX source inputs"]
+</pre>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+</div>
 <p>Two upstream ITER regression decks are prepared for the owner’s baseline choice. At this reader checkpoint, no reference execution, EC labels or training are claimed. The independent ITER pedestal port still needs its branch and boundary prescription; M3 remains open. The <a href="../../../Blog/tokamak-toolkit/log/34-genray-corrected-numerical-pilot.html">later numerical pilot</a> exercises the reader on freshly generated reference output.</p>
 <p>Technical details → <a href="../../../Blog/tokamak-toolkit/technical/surrogates.html#genray-output">EC native-output boundary</a>. Decision → <a href="../../../Blog/tokamak-toolkit/decisions.html#oq-21">OQ-21</a>.</p>
 <div class="entry-links">

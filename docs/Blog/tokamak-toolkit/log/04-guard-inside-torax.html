@@ -158,7 +158,7 @@ ul.task-list li input[type="checkbox"] {
 <div class="entry-meta">
 <p><span class="chip built">new component</span> <span class="chip fixed">bug fix</span> Entry 4 · milestone M1</p>
 </div>
-<p>The guard decides where the neural transport model may be used. At every radius and time step it checks three things for QLKNN (a neural network trained to reproduce the QuaLiKiz turbulence code): whether the plasma state is inside the region the network was trained on, whether its output is finite and physically possible, and whether its ensemble uncertainty is below a threshold. Where any check fails, a physics model is used instead and the substitution is recorded. The fraction of the plasma using the fallback is reported for every run.</p>
+<p>The guard decides which radial locations may use the neural transport model. At every time step it checks three things for QLKNN (a neural network trained to reproduce the QuaLiKiz turbulence code): whether the plasma state is inside the region the network was trained on, whether its output is finite and physically possible, and whether the disagreement between ensemble members is below an uncertainty threshold. Where any check fails, a physics model is used instead and the substitution is recorded. The fraction of the plasma using the fallback is reported for every run.</p>
 <p>Until now the guard ran in our own test loop. With TORAX doing the physics, it has to run inside TORAX. TORAX lets users register their own transport models, so our guarded model contains two: QLKNN as the surrogate, and an empirical model (Bohm/gyro-Bohm) as the fallback. It evaluates both, selects per radius, and lets TORAX apply its usual post-processing to the combined result.</p>
 <section id="identity-test" class="level2">
 <h2 class="anchored" data-anchor-id="identity-test">Identity test</h2>
@@ -193,9 +193,9 @@ ul.task-list li input[type="checkbox"] {
 </table>
 <p>The third row shows that the guard switches between models when it should, and that the trace records where.</p>
 </section>
-<section id="why-it-matters" class="level2">
-<h2 class="anchored" data-anchor-id="why-it-matters">Why it matters</h2>
-<p>Nothing in the results looked wrong. A five percent difference in core temperature is within the range usually attributed to model choice. Found after the surrogates were added, it would likely have been attributed to the surrogate, and could have been compensated by retraining instead of being fixed. Every wrapper we add now gets the same identity test first.</p>
+<section id="what-the-identity-test-caught" class="level2">
+<h2 class="anchored" data-anchor-id="what-the-identity-test-caught">What the identity test caught</h2>
+<p>The profiles looked plausible despite the mismatch. A five percent difference in core temperature is within the range usually attributed to model choice. Found after the surrogates were added, it would likely have been attributed to the surrogate, and could have been compensated by retraining instead of being fixed. Every wrapper we add now gets the same identity test first.</p>
 <p><strong>Where this stands</strong>: M1 in progress; the guard now runs inside TORAX.</p>
 <div class="entry-links">
 <p><strong>Technical details →</strong> <a href="../../../Blog/tokamak-toolkit/technical/guard.html">Guard and fallback</a> · <a href="../../../Blog/tokamak-toolkit/technical/guard.html#post-mortem-smoothing">Guard and fallback › post mortem smoothing</a></p>

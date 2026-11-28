@@ -101,6 +101,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     "search-label": "Search"
   }
 }</script>
+<script src="../../../site_libs/quarto-diagram/mermaid.min.js"></script>
+<script src="../../../site_libs/quarto-diagram/mermaid-init.js"></script>
+<link href="../../../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
 
   <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
   <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
@@ -244,7 +247,8 @@ window.Quarto = {
 
 <section id="purpose" class="level2">
 <h2 class="anchored" data-anchor-id="purpose">Purpose</h2>
-<p>Advance the plasma state in time while the physics modules disagree with each other: transport coefficients depend on the profiles, and the profiles depend on the transport coefficients. Serves brief invariants 3 (nothing impure inside the compiled region) and 4 (the whole simulation differentiable end to end), and is the place where a guarded surrogate is substituted for a physics module.</p>
+<p>Advance the plasma state in time while making the physics modules mutually consistent: transport coefficients depend on the profiles, and the profiles depend on the transport coefficients. Serves brief invariants 3 (nothing impure inside the compiled region) and 4 (the whole simulation differentiable end to end), and is the place where a guarded surrogate is substituted for a physics module.</p>
+<p>There are three routes to distinguish. The method below describes the toolkit’s toy core loop; the <a href="#fixed-step-driver">fixed-step driver</a> calls TORAX’s own step implementation. The later <a href="../../../Blog/tokamak-toolkit/technical/solver-learning.html">research solver</a> adds a continuous closure, physical-residual acceptance checks and adaptive rollback. Its convergence result does not apply to every earlier route.</p>
 </section>
 <section id="method" class="level2">
 <h2 class="anchored" data-anchor-id="method">Method</h2>
@@ -254,6 +258,32 @@ window.Quarto = {
 </section>
 <section id="algorithm" class="level2">
 <h2 class="anchored" data-anchor-id="algorithm">Algorithm</h2>
+<div class="tk-mermaid" tabindex="0" role="region" aria-label="Scrollable diagram">
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+<pre class="mermaid mermaid-js">#| fig-cap: "One step in the toy core loop. After nonlinear iteration, models are evaluated at the final trial and their coefficients are frozen for the corrector."
+#| fig-alt: "The old state supplies equilibrium and the initial trial. Trials repeatedly evaluate guarded transport and sources and update profiles. After the fixed iteration count, models are evaluated again at the final trial. A corrector uses those frozen coefficients, followed by the sawtooth interface and trace output."
+%%{init: {"flowchart": {"useMaxWidth": false}}}%%
+flowchart TD
+  old["Old accepted state"] --&gt; eq["Evaluate equilibrium"]
+  eq --&gt; trial["Trial profiles"]
+  trial --&gt; models["Guarded transport and sources"]
+  models --&gt; iteration["Newton or Picard update"]
+  iteration --&gt;|"More fixed iterations"| trial
+  iteration --&gt;|"Iteration budget complete"| final["Re-evaluate models at final trial"]
+  final --&gt; corrector["Freeze coefficients; solve corrector"]
+  corrector --&gt; event["Apply sawtooth interface"]
+  event --&gt; trace["Return state, residual and trace"]
+</pre>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+</div>
 <p><strong>Algorithm 1 — one step</strong> (as in <code>tkit.core.loop.make_step</code>):</p>
 <pre><code>eq   &lt;- equilibrium(state)                  # quasi-static, recomputed once per step
 p_k  &lt;- nonlinear_iteration(state.profiles) # Algorithm 2 or 3, fixed iteration count
@@ -265,6 +295,7 @@ emit  trace(profiles, fluxes, sources, ok_masks, residual)</code></pre>
 <section id="the-corrector-solve-deliberately" class="level3">
 <h3 class="anchored" data-anchor-id="the-corrector-solve-deliberately">The corrector solve, deliberately</h3>
 <p>The accepted state is the exact solution of one final solve with coefficients frozen at the last iterate, rather than the last iterate itself. Consequence: the discrete particle and energy balances hold exactly for the coefficients that are <em>recorded in the trace</em>, however poorly the nonlinear iteration converged. Without it, non-convergence silently corrupts conservation; with it, non-convergence shows up only where it should, in the reported residual.</p>
+<p>Conservation with frozen coefficients does not establish nonlinear self-consistency. That requires the coefficients recomputed from the accepted profiles to satisfy the coupled equations too. This distinction motivates the later <a href="../../../Blog/tokamak-toolkit/technical/solver-learning.html">physical-residual checks</a>.</p>
 </section>
 </section>
 <section id="nonlinear-iteration" class="level2">

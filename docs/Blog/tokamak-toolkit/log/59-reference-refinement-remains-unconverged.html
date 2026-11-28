@@ -158,7 +158,7 @@ ul.task-list li input[type="checkbox"] {
 <div class="entry-meta">
 <p><span class="chip measured">measurement</span> <span class="chip negative">negative result</span> Entry 59 · milestone M4</p>
 </div>
-<p>The bounded reference diagnostic completes and retains every planned case. Its independent saved-output audit reconstructs the results from signed species outputs, checks spectral accounting and baseline reproduction, and verifies native completion and the local archive copy.</p>
+<p>The reference flux has not converged: electron heat flux changes sign across the tested resolution settings at every selected state in both backends. The bounded diagnostic completed and retained every planned case. An independent audit reconstructs the results from saved signed species outputs, checks the spectral sums and baseline reproduction, and verifies solver completion and the local archive copy.</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -177,8 +177,8 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 </tbody>
 </table>
-<p>Electron heat changes sign across the tested levels at every selected state in both backends. The basis ladder produces much larger changes than the separate quadrature and high-wavenumber ladders. It changes the basis used in width optimization together with the final eigenvalue basis, so it does not isolate which part causes the sensitivity. Backend differences also remain at the finest combined level.</p>
-<p>The full observed flux ranges are retained. They measure numerical sensitivity, not a certified uncertainty bound. Choosing the finest result, averaging the backends or clipping the negative values would hide evidence without establishing a valid reference. The low-wavenumber grid and other unresolved numerical controls still require investigation.</p>
+<p>Changing basis size produces much larger flux changes than refining integration quadrature or high-wavenumber resolution separately. However, the basis sequence changes two settings together: the basis used to search for a mode width and the basis used in the final eigenvalue solve. It therefore cannot identify which stage causes the sensitivity. Backend differences also remain at the finest combined level.</p>
+<p>The retained flux ranges show how strongly the answer depends on the tested settings. They do not bound its error relative to a converged answer. Choosing the finest result, averaging the backends or clipping the negative values would hide evidence without establishing a valid reference. The low-wavenumber grid and other unresolved numerical controls still require investigation.</p>
 <p>The run uses the owner’s approved alternate shared-work storage. Its authoritative local archive completes and matches checksums; the Simvue mirror is unavailable, and no remote synchronization occurs. Earlier failed execution and preparation attempts remain recorded separately.</p>
 <p><strong>What’s next.</strong> Isolate width-search basis from final-basis effects before any coupled reference remedy. The current model, guard, temperature criterion and reference-coverage ceiling remain unchanged. M4 and the candidate’s coupled acceptance remain open.</p>
 <div class="entry-links">

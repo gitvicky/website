@@ -68,6 +68,9 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Search"
   }
 }</script>
+<script src="../../../site_libs/quarto-diagram/mermaid.min.js"></script>
+<script src="../../../site_libs/quarto-diagram/mermaid-init.js"></script>
+<link href="../../../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
 
 
 <link rel="stylesheet" href="../../../styles.css">
@@ -158,9 +161,30 @@ ul.task-list li input[type="checkbox"] {
 <div class="entry-meta">
 <p><span class="chip built">new component</span> <span class="chip hardened">enforced rule</span> Entry 60 · milestone M4</p>
 </div>
-<p>The preceding refinement changed the width-search basis together with the final solve basis. Its large flux differences therefore could not distinguish those effects. A bounded factorial diagnostic now varies each setting while holding the other fixed, preserving every remaining saved input.</p>
-<p>The reporting checks pass (<span class="claim">54 focused synthetic checks pass in each mode, including separated basis effects, interactions, signed channels, incomplete evidence and consumed-control drift; 553 unchanged recorded checks are retained separately</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-204" class="cid st-tested">C-204</a>). They exercise separated effects, interactions, signed flux, missing evidence and disagreement with consumed controls. The original output driver now records native selected widths and search growth alongside the retained mode spectra. It links the same pinned solver library. Preparation checks the single-pass conditions needed to interpret the registers; the wrapper’s missing diagnostics remain an explicit limit.</p>
-<p>The package is frozen, verified from its actual execution directory and submitted once under the standing bounded-compute and diagnostic-storage permissions. Controls reproduce the preceding basis cells before scientific interpretation. Submission does not establish convergence. The current model, guard and acceptance criteria remain fixed; the separate feedback-sampling proposal remains unrun.</p>
+<p>A new diagnostic separates the two numerical choices that changed together in the previous refinement. TGLF first searches for a mode width, then solves the final eigenvalue problem; each stage uses its own basis size. The diagnostic tests combinations of those sizes, allowing one to change while the other and all remaining saved inputs stay fixed.</p>
+<p>The reporting checks pass (<span class="claim">54 focused synthetic checks pass in each mode, including separated basis effects, interactions, signed channels, incomplete evidence and consumed-control drift; 553 unchanged recorded checks are retained separately</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-204" class="cid st-tested">C-204</a>). They check changes from each setting alone, interactions between settings, signed flux, missing evidence and disagreement with previously executed controls. The original output driver now records native selected widths and search growth alongside the retained mode spectra. It links the same pinned solver library. Preparation checks the single-pass conditions needed to interpret the registers; the wrapper’s missing diagnostics remain an explicit limit.</p>
+<div class="tk-mermaid" tabindex="0" role="region" aria-label="Scrollable diagram">
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+<pre class="mermaid mermaid-js">#| fig-cap: "Vary each basis independently to separate search effects from final-solve effects."
+#| fig-alt: "One diagnostic branch changes the width-search basis while holding the final basis fixed. The other changes the final basis while holding the search basis fixed. Both retain signed fluxes for comparison."
+%%{init: {"flowchart": {"useMaxWidth": false}}}%%
+flowchart TD
+  Inputs["Same saved plasma inputs"] --&gt; Search["Vary search basis; hold final basis fixed"]
+  Inputs --&gt; Final["Hold search basis fixed; vary final basis"]
+  Search --&gt; Compare["Compare signed fluxes and interactions"]
+  Final --&gt; Compare
+</pre>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+</div>
+<p>The package is frozen, verified from its actual execution directory and submitted once under the standing bounded-compute and diagnostic-storage permissions. Before interpreting new combinations, the control cases must reproduce the preceding study’s matching settings. Submission does not establish convergence. The current model, guard and acceptance criteria remain fixed; the separate feedback-sampling proposal remains unrun.</p>
 <div class="entry-links">
 <p><strong>Technical details →</strong> <a href="../../../Blog/tokamak-toolkit/technical/verification.html#reference-basis-study">Verification › reference basis study</a><br>
 <strong>Decisions →</strong> <a href="../../../Blog/tokamak-toolkit/decisions.html#oq-33">OQ-33</a> · <a href="../../../Blog/tokamak-toolkit/decisions.html#oq-35">OQ-35</a></p>

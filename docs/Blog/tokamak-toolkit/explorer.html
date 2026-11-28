@@ -10,20 +10,46 @@
 <!-- explorer:start -->
 <section id="tk-explorer" aria-label="Interactive integrated modelling explorer">
   <div class="ex-intro">
-    <h2>Integrated modelling for MAST-U and ITER</h2>
-    <p>A tokamak confines a hot, electrically charged gas called plasma using magnetic fields. To calculate how that plasma changes, we need models for its magnetic shape, heating, transport of heat and particles, and edge conditions. Each model depends on quantities calculated by the others.</p>
-    <p>Choose a machine, establish the scenario assumptions, then follow a plasma update. Each module explains its role, inputs, outputs, governing relation and implementation limits. The evidence section separates numerical checks from physical validation.</p>
+    <p class="ex-eyebrow">Start here · An interactive introduction</p>
+    <h2>How do we model a plasma?</h2>
+    <p>A tokamak uses magnetic fields to confine plasma: a hot, electrically charged gas. This project connects models of its shape, heating and heat loss to calculate how the plasma changes over time.</p>
+    <p>Choose MAST-U or ITER. Follow one plasma update, see where fast learned models fit, and discover what the results establish. No plasma physics background needed.</p>
     <p class="ex-caption"><a href="primer.html">An introduction to the plasma physics</a></p>
   </div>
   <div class="ex-choices" role="group" aria-label="Choose a tokamak">
-    <button type="button" class="ex-machine" data-machine="mastu" aria-pressed="false"><span class="ex-machine-art" data-art="mastu" aria-hidden="true"></span><span class="ex-machine-copy"><strong>MAST-U</strong><span>Equilibrium and transport in a spherical tokamak geometry.</span><span class="ex-enter">Explore MAST-U</span></span></button>
-    <button type="button" class="ex-machine" data-machine="iter" aria-pressed="false"><span class="ex-machine-art" data-art="iter" aria-hidden="true"></span><span class="ex-machine-copy"><strong>ITER</strong><span>Coupled heating, transport and edge models in an ITER benchmark.</span><span class="ex-enter">Explore ITER</span></span></button>
+    <button type="button" class="ex-machine" data-machine="mastu" aria-pressed="false"><span class="ex-machine-art" data-art="mastu" aria-hidden="true"></span><span class="ex-machine-copy"><strong>MAST-U</strong><span>Start with a simulated spherical tokamak. Connect its magnetic shape to heat transport.</span><span class="ex-machine-outcome">Static geometry · Accuracy gap remains</span><span class="ex-enter">Explore MAST-U · Start walkthrough</span></span></button>
+    <button type="button" class="ex-machine" data-machine="iter" aria-pressed="false"><span class="ex-machine-art" data-art="iter" aria-hidden="true"></span><span class="ex-machine-copy"><strong>ITER</strong><span>Follow a benchmark linking heating, heat transport and the plasma edge.</span><span class="ex-machine-outcome">Coupled benchmark · Numerical check passed</span><span class="ex-enter">Explore ITER · Start walkthrough</span></span></button>
   </div>
   <p class="ex-caption">MAST here refers to the MAST Upgrade (MAST-U) modelling route. The drawings are schematic. The MAST-U cases use simulated MAST-U-like geometry; the ITER cases are modelling benchmarks.</p>
   <noscript><p>Enable JavaScript for the interactive map. Read the <a href="technical/backends.html">machine backends</a>, <a href="technical/verification.html">verification results</a>, or <a href="technical/index.html">technical guide</a> without it.</p></noscript>
   <div id="ex-mission" hidden>
-    <div class="ex-mission-head"><div><p class="ex-caption" id="ex-machine-label"></p><h3 id="ex-mission-title" tabindex="-1">How the models fit together</h3></div><div class="ex-progress"><span id="ex-progress-text" role="status"></span><button type="button" id="ex-reset">Start again</button></div></div>
+    <div class="ex-mission-head"><div><p class="ex-eyebrow" id="ex-machine-label"></p><h3 id="ex-mission-title" tabindex="-1">One plasma update, explained</h3></div><button type="button" id="ex-reset">Start again</button></div>
     <p id="ex-machine-summary"></p>
+    <section id="ex-tour" aria-label="Guided machine walkthrough">
+      <nav class="ex-tour-steps" aria-label="Walkthrough steps">
+        <button type="button" data-tour-step="0"><span>1</span> Set up</button>
+        <button type="button" data-tour-step="1"><span>2</span> Connect</button>
+        <button type="button" data-tour-step="2"><span>3</span> Speed up</button>
+        <button type="button" data-tour-step="3"><span>4</span> Update</button>
+        <button type="button" data-tour-step="4"><span>5</span> Check</button>
+      </nav>
+      <div class="ex-tour-stage">
+        <figure class="ex-tour-figure"><div id="ex-tour-visual"></div><figcaption id="ex-tour-caption"></figcaption></figure>
+        <div class="ex-tour-copy">
+          <p class="ex-eyebrow" id="ex-tour-position" role="status"></p>
+          <h3 id="ex-tour-title" tabindex="-1"></h3>
+          <p id="ex-tour-summary"></p>
+          <dl class="ex-tour-explanation" id="ex-tour-explanation"></dl>
+          <p class="ex-tour-takeaway" id="ex-tour-takeaway"></p>
+          <button type="button" id="ex-tour-more" aria-controls="ex-reference">Explore this step in detail</button>
+        </div>
+      </div>
+      <div class="ex-tour-nav"><button type="button" id="ex-tour-back">Previous step</button><span>Read at your own pace</span><button type="button" id="ex-tour-next">Next step</button></div>
+    </section>
+    <details id="ex-reference" class="ex-reference">
+    <summary>Explore the model, equations and recorded evidence</summary>
+    <p class="ex-caption">Go deeper: inspect each module, play the data exchanges, try the guard, or read the recorded results.</p>
+    <p id="ex-progress-text" class="ex-caption" role="status"></p>
     <nav class="ex-section-nav" aria-label="Explorer sections">
       <button type="button" data-section="ex-scope-title">1. Scenario</button>
       <button type="button" data-section="ex-coupling-title">2. Coupling</button>
@@ -63,6 +89,7 @@
     </div>
     <section class="ex-lab" aria-labelledby="ex-lab-title"><div><h3 id="ex-lab-title" tabindex="-1">4. Understand surrogate selection</h3><p>A surrogate is a model trained to approximate a more expensive calculation. Before using its prediction, the guard checks the inputs and outputs against specified limits. Change a check below to see when the fallback is used.</p><p id="ex-guard-scope" class="ex-limit"></p><p class="ex-caption">Conceptual hard-switch demonstration only; finite values are assumed. These switches do not run a physics model or reproduce a certified domain. Ensemble agreement is not a calibrated uncertainty interval.</p></div><div class="ex-guard-demo"><div class="ex-toggles"><label><input type="checkbox" id="ex-domain" checked> Input inside the model domain</label><label><input type="checkbox" id="ex-agreement" checked> Ensemble agreement acceptable</label><label><input type="checkbox" id="ex-physical" checked> Output passes physical checks</label></div><div class="ex-guard-route" aria-hidden="true"><span>Plasma state</span><b>→</b><span>Guard</span><b>→</b><span id="ex-route">Surrogate</span></div><p id="ex-guard-result" role="status"></p><a href="technical/guard.html">How the guard is implemented</a></div></section>
     <section class="ex-evidence" aria-labelledby="ex-evidence-heading"><h3 id="ex-evidence-heading" tabindex="-1">5. Read the evidence and its limits</h3><p>Implementation status is not a validation verdict. Read each result with its recorded scenario, acceptance criterion and claim status.</p><details class="ex-evidence-guide"><summary>What the different checks establish</summary><dl class="ex-scope-grid"><div><dt>Numerical convergence</dt><dd>Refining the time step tests sensitivity to the numerical protocol. It does not establish agreement with an experiment or remove model bias.</dd></div><div><dt>Reference comparison</dt><dd>Comparing profiles with a declared reference tests accuracy in that case. A failed or non-evaluable comparison cannot support a validation claim.</dd></div><div><dt>Formal local robustness</dt><dd>A proof bounds a stated property inside a specified input region. An unresolved proof is not a counterexample; an out-of-domain input is outside that contract.</dd></div></dl></details><div class="ex-evidence-head"><div><h4 id="ex-evidence-title"></h4></div></div><div id="ex-evidence-content"></div></section>
+    </details>
     <section class="ex-impact"><h3 id="ex-impact-title"></h3><p id="ex-impact-text"></p><div class="ex-reading"><a href="technical/index.html">Technical notes</a><a href="claims.html">Results and evidence</a><a href="action-plan.html">Remaining work</a></div></section>
   </div>
   <footer class="ex-footer"><a href="about.html">Methods and authorship</a></footer>
@@ -70,6 +97,6 @@
 <script src="explorer-data.js"></script>
 <script src="explorer.js"></script>
 <!-- explorer:end -->
-<p style="max-width:1440px;margin:1rem auto;font:13px/1.6 system-ui,sans-serif">Code and first draft by Claude (Anthropic) and Codex, working to a brief by Vignesh Gopakumar. The owner approved publication of this explorer. Full blog navigation requires the rendered website.</p>
+<p style="max-width:1440px;margin:1rem auto;font:13px/1.6 system-ui,sans-serif">Code and first draft by Claude (Anthropic) and Codex, working to a brief by Vignesh Gopakumar. This walkthrough update is prepared for owner review. Full blog navigation requires the rendered website.</p>
 </body>
 </html>

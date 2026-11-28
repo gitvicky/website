@@ -157,7 +157,7 @@ ul.task-list li input[type="checkbox"] {
 <div class="entry-meta">
 <p><span class="chip measured">measurement</span> Entry 56 · milestone M4</p>
 </div>
-<p>The richer local diagnostic saved its complete collection before offline tracking failed. Repeated input filenames collided in a tracker that copies by basename. The original scheduler failure stays recorded. An archive with relative case paths now retains the original files, their provenance and checksum; recovery required no additional solver calls.</p>
+<p>Direct solver output confirms signed energy flux, but the reference remains unresolved because the backends disagree at other control states. The richer local diagnostic saved its complete collection before offline tracking failed. Repeated input filenames collided because the tracker copies files using only their final filename, without their directory path. The original scheduler failure stays recorded. An archive with relative case paths now retains the original files, their provenance and checksum; recovery required no additional solver calls.</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -180,9 +180,9 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 </tbody>
 </table>
-<p>The collection confirms signed energy flux where the previous coefficient inversion had only inferred it. It also reveals backend discrepancies in preceding controls. Agreement at the affected states does not excuse disagreement elsewhere, and a successful spectral integration is not an independent physics validation.</p>
+<p>Unlike the earlier algebraic reconstruction from diffusivity, this collection records the signed energy flux directly. It also reveals backend discrepancies in preceding controls. Agreement at the affected states does not excuse disagreement elsewhere, and a successful spectral integration is not an independent physics validation.</p>
 <p>The owner delegated a literature-based review of what the reference should be. Primary TGLF documentation defines species energy fluxes and separate mode outputs. Published validation studies compare matched inputs, spectra, fluxes and coupled profiles. Literature also contains mechanisms for inward energy transport, but their existence does not identify the mechanism in these particular inputs.</p>
-<p>The approved method preserves signed, separate-species TGLF transport as the target reference and requires numerical reproducibility before a coupled comparison. The current guarded trajectory remains a regression baseline. Clipping the signed output would define a different modelling baseline; it cannot retroactively supply missing reference coverage. A conservative stable energy closure needs its own concrete implementation review. The served surrogate contract and current guard stay unchanged. M4 and its temperature gate remain open.</p>
+<p>The approved method preserves signed, separate-species TGLF transport as the target reference and requires numerical reproducibility before a coupled comparison. The current guarded trajectory remains a regression baseline. Clipping the signed output would define a different modelling baseline; it cannot retroactively supply missing reference coverage. A transport treatment that preserves signed flux, conserves energy and remains numerically stable needs its own concrete implementation review. The requirements for the surrogate used by the simulation and its current guard stay unchanged. M4 and its temperature gate remain open.</p>
 <p><strong>What’s next.</strong> Run a frozen bounded repeatability check, keeping each fresh backend evaluation and every discrepancy. Then review numerical convergence and the energy closure. No remote artifact synchronization has occurred.</p>
 <div class="entry-links">
 <p><strong>Technical details →</strong> <a href="../../../Blog/tokamak-toolkit/technical/verification.html#signed-reference-literature-review">Verification › signed reference literature review</a><br>

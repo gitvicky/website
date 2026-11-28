@@ -67,6 +67,9 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Search"
   }
 }</script>
+<script src="../../../site_libs/quarto-diagram/mermaid.min.js"></script>
+<script src="../../../site_libs/quarto-diagram/mermaid-init.js"></script>
+<link href="../../../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
 
   <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
   <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
@@ -202,6 +205,30 @@ window.Quarto = {
 </section>
 <section id="conventions-common-to-all-four" class="level2">
 <h2 class="anchored" data-anchor-id="conventions-common-to-all-four">Conventions common to all four</h2>
+<p>Read each mapping in two parts: which physical quantity a field represents, then the unit or coordinate conversion needed to represent the same quantity in the other format. The geometric minor radius and boundary toroidal-flux radius must stay distinct.</p>
+<div class="tk-mermaid" tabindex="0" role="region" aria-label="Scrollable diagram">
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+<pre class="mermaid mermaid-js">#| fig-cap: "Two complementary adapter checks: round-trip consistency and comparison with the source code's own physical quantity."
+#| fig-alt: "A core state is exported to an IMAS record and imported back for a round-trip comparison. Separately, the exported physical quantity is compared with the source code's own value; this catches assumptions shared by import and export."
+%%{init: {"flowchart": {"useMaxWidth": false}}}%%
+flowchart TD
+  state["Core state"] --&gt; export["Exported IMAS record"]
+  export --&gt; imported["Imported core state"]
+  state --&gt; roundtrip["Round-trip comparison"]
+  imported --&gt; roundtrip
+  export --&gt; independent["Physical-quantity comparison"]
+  native["Source code's own quantity"] --&gt; independent
+</pre>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+</div>
 <ul>
 <li>Homogeneous time, one time slice per IDS.</li>
 <li>Uncertainty: where a state object carries an ensemble spread (<code>std</code>), it is written to the node’s <code>_error_upper</code> and <code>_error_lower</code> as a symmetric error bar, and read back from there.</li>

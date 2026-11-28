@@ -68,6 +68,9 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Search"
   }
 }</script>
+<script src="../../../site_libs/quarto-diagram/mermaid.min.js"></script>
+<script src="../../../site_libs/quarto-diagram/mermaid-init.js"></script>
+<link href="../../../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
 
   <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
   <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
@@ -188,7 +191,7 @@ window.Quarto = {
 </div>
 <!-- Results complete and audited 2026-10-07; retained as a draft for owner review and the
 existing amber disclosure review. -->
-<p>The version 1 datasets fill a uniform box of TGLF inputs, most of it far from the plasmas the coupled simulation produces (<a href="../../../Blog/tokamak-toolkit/log/19-active-learning-round-1.html">entry 19</a>). <a href="../../../Blog/tokamak-toolkit/decisions.html#oq-19">OQ-19</a> decided that dataset v3 samples where the loop goes: TGLF inputs taken from TORAX states along simulated trajectories, one family of scenarios per machine. The accuracy target, a median relative error of 0.30 on <span class="math inline">\(Q_e\)</span> and <span class="math inline">\(Q_i\)</span>, is measured on v3’s held-out split.</p>
+<p>The version 1 datasets fill a uniform box of TGLF inputs, most of it far from the plasmas the coupled simulation produces (<a href="../../../Blog/tokamak-toolkit/log/19-active-learning-round-1.html">entry 19</a>). <a href="../../../Blog/tokamak-toolkit/decisions.html#oq-19">OQ-19</a> decided that dataset v3 should sample the states visited by the coupled simulation: TGLF inputs taken from TORAX states along simulated trajectories, one family of scenarios per machine. The accuracy target, a median relative error of 0.30 on <span class="math inline">\(Q_e\)</span> and <span class="math inline">\(Q_i\)</span>, is measured on v3’s held-out split.</p>
 <section id="scenario-families-and-states" class="level2">
 <h2 class="anchored" data-anchor-id="scenario-families-and-states">Scenario families and states</h2>
 <p>For ITER we run three TORAX examples, the RAPTOR L-mode benchmark of M1, the ITER hybrid flat-top and the ITER current ramp-up, with heating power and density scaled up and down, and with the case’s own transport model or Bohm/gyro-Bohm. For MAST-U there is no TORAX example, so we run TORAX on FreeGSNKE MAST-U-like free-boundary equilibria: eight equilibria chosen to spread over the 42 of M2, two Bohm/gyro-Bohm strengths, two heating powers, two densities, with and without a pedestal. The profiles are simulated, not measured; no experimental data are used. Runs: <span class="claim">128 MAST-U runs and 39 ITER runs, all completed; 32 and 8 of them held out for the test split</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-124" class="cid st-measured">C-124</a>.</p>
@@ -197,7 +200,31 @@ existing amber disclosure review. -->
 </section>
 <section id="held-out-runs-and-perturbation" class="level2">
 <h2 class="anchored" data-anchor-id="held-out-runs-and-perturbation">Held-out runs and perturbation</h2>
-<p>The test split is made of whole runs that training never sees. For MAST-U these are all runs on two of the eight equilibria, so the test shapes are new. Test points are the held-out states as they are, because the target is to be met on the distribution the loop produces. Training points are a quarter unperturbed states and three quarters copies of states with their kinetic inputs perturbed: temperature gradients, <span class="math inline">\(T_i/T_e\)</span>, <span class="math inline">\(\beta_e\)</span> and collisionality multiplied by log-normal factors, the density gradient and <span class="math inline">\(Z_\mathrm{eff}\)</span> shifted, and the flow shear, which TORAX’s TGLF-type models set to zero, drawn from its approved range in half of the copies. The geometry of a copy is never perturbed. Copies outside the region are redrawn: <span class="claim">90000 training points (22500 unperturbed) and 10000 test points per machine; more than 99.99% of perturbed copies fell inside the region at the first draw</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-127" class="cid st-measured">C-127</a>.</p>
+<p>We split by whole run before making perturbed copies, so related states cannot leak into the test set. For MAST-U these are all runs on two of the eight equilibria, so the test shapes are new. Test points are the held-out states as they are, because the target is to be met on the distribution the loop produces. Training points are a quarter unperturbed states and three quarters copies of states with their kinetic inputs perturbed: temperature gradients, <span class="math inline">\(T_i/T_e\)</span>, <span class="math inline">\(\beta_e\)</span> and collisionality multiplied by log-normal factors, the density gradient and <span class="math inline">\(Z_\mathrm{eff}\)</span> shifted, and the flow shear, which TORAX’s TGLF-type models set to zero, drawn from its approved range in half of the copies. The geometry of a copy is never perturbed. Copies outside the region are redrawn: <span class="claim">90000 training points (22500 unperturbed) and 10000 test points per machine; more than 99.99% of perturbed copies fell inside the region at the first draw</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-127" class="cid st-measured">C-127</a>.</p>
+<div class="tk-mermaid" tabindex="0" role="region" aria-label="Scrollable diagram">
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+<pre class="mermaid mermaid-js">#| fig-cap: "Conceptual v3 sampling flow. Whole runs are separated before training inputs are perturbed."
+#| fig-alt: "TORAX trajectories yield local TGLF inputs. Approved-region filtering precedes a split by whole run. Training states include perturbed copies; held-out states remain unperturbed. TGLF supplies labels for both."
+%%{init: {"flowchart": {"useMaxWidth": false}}}%%
+flowchart TD
+    R["TORAX trajectories"] --&gt; I["Local TGLF inputs on cell faces"]
+    I --&gt; A["Keep approved kinetic and radial region"]
+    A --&gt; S{"Split by whole run"}
+    S --&gt; T["Training states and kinetic perturbations"]
+    S --&gt; H["Held-out states unchanged"]
+    T --&gt; L["TGLF labels"]
+    H --&gt; L
+</pre>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+</div>
 </section>
 <section id="tglf-labels" class="level2">
 <h2 class="anchored" data-anchor-id="tglf-labels">TGLF labels</h2>

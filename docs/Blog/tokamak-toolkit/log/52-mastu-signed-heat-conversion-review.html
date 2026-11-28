@@ -158,8 +158,8 @@ ul.task-list li input[type="checkbox"] {
 <div class="entry-meta">
 <p><span class="chip measured">measurement</span> <span class="chip negative">negative result</span> Entry 52 · milestone M4</p>
 </div>
-<p>We reviewed the completed reference diagnostic without running another physics solver. Its raw negative heat diffusivities already explain why the guard uses fallback. The next question is whether their signs arise when heat flux is converted to diffusivity.</p>
-<p>We reconstructed temperatures and geometry from the saved trajectory and inverted the recorded conversion. All negative channels have temperatures decreasing outward. The conversion’s denominator correction changes none of their signs. The resulting fluxes are algebraically inferred values, not independently saved solver outputs. Their magnitudes are below the floor used by the offline flux accuracy gate, which supplies no guarantee in this region.</p>
+<p>The saved coefficients imply inward heat flux at the rejected MAST-U face. A read-only review found that conversion from flux to diffusivity does not reverse their signs. This narrows the diagnosis of the guard rejection without another physics-solver run.</p>
+<p>We reconstructed temperatures and geometry from the saved trajectory and inverted the recorded conversion. In every channel with negative diffusivity, temperature decreases outward. The conversion’s denominator correction changes none of their signs. The resulting fluxes are algebraically inferred values, not independently saved solver outputs. Their magnitudes fall below the minimum flux used to score offline accuracy. Passing that accuracy test therefore provides no guarantee for these small fluxes.</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -182,8 +182,8 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 </tbody>
 </table>
-<p>The guard checks raw transport before the diffusivity floor is applied. Moving clipping before that check would change the reference model. The current nonnegative surrogate heat outputs also cannot reproduce inward heat flux. Neither observation establishes a physically justified replacement closure.</p>
-<p>The installed in-memory solver wrapper does not expose mode spectra. Another unchanged trajectory replay would therefore leave the mode evidence missing. A richer local-state diagnostic is proposed; its output route and compute request remain to be prepared and reviewed. No new solver, training or cluster job ran. The current model, guard, faces and tolerances remain selected; <a href="../../../Blog/tokamak-toolkit/ceilings.html#k-030">K-030</a> stays open. Nothing was synchronized, replaced or published.</p>
+<p>The guard checks raw transport coefficients before a lower bound is applied to diffusivity. Moving clipping before that check would change the reference model. The current nonnegative surrogate heat outputs also cannot reproduce inward heat flux. Neither observation establishes a physically justified replacement closure.</p>
+<p>The installed in-memory solver wrapper does not expose the contributions from individual modes and wavenumbers. Another unchanged trajectory replay would therefore leave the mode evidence missing. A richer local-state diagnostic is proposed; its output route and compute request remain to be prepared and reviewed. No new solver, training or cluster job ran. The current model, guard, faces and tolerances remain selected; <a href="../../../Blog/tokamak-toolkit/ceilings.html#k-030">K-030</a> stays open. Nothing was synchronized, replaced or published.</p>
 <p><strong>What’s next.</strong> Owner review of reference physics, followed by preparation of any additional diagnostic or changed closure under its own concrete review.</p>
 <div class="entry-links">
 <p><strong>Technical details →</strong> <a href="../../../Blog/tokamak-toolkit/technical/verification.html#signed-heat-conversion-review">Verification › signed heat conversion review</a><br>

@@ -68,6 +68,9 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Search"
   }
 }</script>
+<script src="../../../site_libs/quarto-diagram/mermaid.min.js"></script>
+<script src="../../../site_libs/quarto-diagram/mermaid-init.js"></script>
+<link href="../../../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
 
   <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
   <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
@@ -187,10 +190,33 @@ window.Quarto = {
 <div class="entry-meta">
 <p><span class="chip decision">decision</span> <span class="chip built">new component</span> Entry 36 · milestone M3</p>
 </div>
-<p>Two surrogates remain for M3: electron-cyclotron (EC) heating and current drive, learned from the GENRAY ray-tracing code, and the ITER pedestal, taken from a pretrained EPED neural network (EPEDNN). Both had been selected (<a href="../../../Blog/tokamak-toolkit/decisions.html#oq-21">OQ-21</a>), but not how their outputs become TORAX inputs. The <a href="../../../Blog/tokamak-toolkit/primer.html">Primer</a> explains sources and the pedestal; terms are in the <a href="../../../Blog/tokamak-toolkit/glossary.html">Glossary</a>.</p>
-<p>We wrote one recommendation per open convention, and the owner accepted all of them as written.</p>
-<p><strong>EC labels.</strong> The current-drive calculation stays the one in the upstream ITER deck (an adjoint method). A second method with momentum conservation is run on a few cases as a check only. Electron heating keeps GENRAY’s two channels, wave-particle and collisional, separately. The current label is GENRAY’s flux-surface average of <span class="math inline">\(j \cdot B\)</span> divided by <span class="math inline">\(B_0\)</span>. We read the GENRAY source to find which <span class="math inline">\(B_0\)</span> this is: the vacuum toroidal field at the geometric centre stored in the equilibrium file, which is also TORAX’s definition. TORAX’s input is the same average without the division, so the coupling multiplies by TORAX’s own <span class="math inline">\(B_0\)</span>. Current is signed positive along the plasma current. Profiles go onto TORAX’s radial coordinate by a remap that keeps the volume integral of heating and the area integral of current exact in every cell. GENRAY’s radial coordinate ends slightly inside the last closed surface, and the remap rescales it with the equilibrium’s safety-factor profile. Labels are per megawatt injected. Accuracy targets are set after a first baseline.</p>
+<p>Two surrogates remain for M3: electron-cyclotron (EC) heating and current drive, learned from the GENRAY ray-tracing code, and the ITER pedestal, taken from a pretrained EPED neural network (EPEDNN). <a href="../../../Blog/tokamak-toolkit/decisions.html#oq-21">OQ-21</a> selected both references. The remaining decision was how to convert each reference’s outputs into TORAX inputs. The <a href="../../../Blog/tokamak-toolkit/primer.html">Primer</a> explains sources and the pedestal; terms are in the <a href="../../../Blog/tokamak-toolkit/glossary.html">Glossary</a>.</p>
+<p>The owner accepted the proposed conversions and fallback rules for both interfaces.</p>
+<p><strong>EC labels.</strong> The current-drive calculation stays the one in the upstream ITER deck (an adjoint method). A second method with momentum conservation is run on a few cases as a check only. Electron heating keeps GENRAY’s two channels, wave-particle and collisional, separately. The current label is GENRAY’s flux-surface average of <span class="math inline">\(j \cdot B\)</span> divided by <span class="math inline">\(B_0\)</span>, where <span class="math inline">\(j\)</span> is current density and <span class="math inline">\(B\)</span> is magnetic field. We read the GENRAY source to find which <span class="math inline">\(B_0\)</span> this is: the vacuum toroidal field at the geometric centre stored in the equilibrium file, which is also TORAX’s definition. TORAX’s input is the same average without the division, so the coupling multiplies by TORAX’s own <span class="math inline">\(B_0\)</span>. Current is signed positive along the plasma current. Profiles go onto TORAX’s radial coordinate by a remap that keeps the volume integral of heating and the area integral of current exact in every cell. GENRAY’s radial coordinate ends slightly inside the last closed surface, and the remap rescales it with the equilibrium’s safety-factor profile. Labels are per megawatt injected. Accuracy targets are set after a first baseline.</p>
 <p><strong>ITER pedestal.</strong> EPEDNN returns a total pedestal pressure and a pedestal half-width in normalised poloidal flux, for three stability models and three solutions each. We use the model with both diamagnetic corrections and its first solution, which is also the upstream default. Ion and electron temperatures are equal at the pedestal top, so the temperature is the pressure divided by the electron density plus the total ion density. The pedestal density is the prescribed one, which is also an EPEDNN input. The pedestal top lies at one minus twice the half-width in poloidal flux; the upstream source documents the width as a half width. The equilibrium maps that point to TORAX’s toroidal-flux coordinate. Where the network’s inputs leave its training box, or an output is not finite, the prescribed pedestal is used instead. MAST-U keeps its prescribed pedestal.</p>
+<div class="tk-mermaid" tabindex="0" role="region" aria-label="Scrollable diagram">
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+<pre class="mermaid mermaid-js">#| fig-cap: "Conceptual conversion contracts. EC profiles and pedestal outputs enter TORAX through separate interfaces."
+#| fig-alt: "EC heating and signed current are converted using the agreed field convention and conservative radial remap. EPEDNN pressure and width are converted after solution selection using density, composition and equilibrium. Invalid pedestal inputs or outputs use the prescribed fallback."
+%%{init: {"flowchart": {"useMaxWidth": false}}}%%
+flowchart TD
+    E["GENRAY heating and signed current"] --&gt; C["Field convention and conservative remap"]
+    C --&gt; S["TORAX heating and current sources"]
+    P["EPEDNN pressure and half-width"] --&gt; B["Select solution; convert temperature and radius"]
+    B --&gt; G{"Pedestal validity checks pass?"}
+    G -- "yes" --&gt; T["Converted ITER pedestal"]
+    G -- "no" --&gt; F["Prescribed pedestal fallback"]
+</pre>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+</div>
 <p>The pedestal conversion is now code: pure JAX, compiled and differentiable, with the fallback selected per call. On the upstream ITER example it gives <span class="claim">pedestal pressure 0.0772 MPa, T_ped 3.59 keV at n_e,ped 7e19 m^-3, top at psi_norm 0.935</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-162" class="cid st-measured">C-162</a>. The checks are partly independent: the branch selection is compared with the network’s raw output vector, the temperature and coordinate conversions with hand calculations, and the fallback with inputs outside the box. They do not test the physics of the pedestal; the network is used as selected. The EC pipeline and pedestal checks pass in both modes (<span class="claim">19 focused checks (13 EC pipeline, 6 pedestal contract) pass in full and Tier-A-only modes</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-163" class="cid st-tested">C-163</a>).</p>
 <p>The EC conventions are applied in the labelling run of the next entry. The pedestal conversion is not yet connected to TORAX. Remaining for <a href="../../../Blog/tokamak-toolkit/decisions.html#oq-21">OQ-21</a>: the EC accuracy targets.</p>
 <p>Technical details → <a href="../../../Blog/tokamak-toolkit/technical/surrogates.html#ec-contract">EC label conventions</a>, <a href="../../../Blog/tokamak-toolkit/technical/surrogates.html#pedestal-contract">pedestal conversion</a>. Decision → <a href="../../../Blog/tokamak-toolkit/decisions.html#oq-21">OQ-21</a>.</p>

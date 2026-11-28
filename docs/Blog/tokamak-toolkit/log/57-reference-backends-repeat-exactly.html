@@ -157,7 +157,7 @@ ul.task-list li input[type="checkbox"] {
 <div class="entry-meta">
 <p><span class="chip measured">measurement</span> Entry 57 · milestone M4</p>
 </div>
-<p>A bounded diagnostic evaluated each selected local state twice in each solver backend, with unchanged inputs and a fresh process for every call. Every backend reproduced its own signed species energy flux exactly. The earlier differences between backends persisted, including the largest discrepancy in a control state.</p>
+<p>Each reference backend exactly repeats its own fluxes, but the two backends still disagree. The bounded diagnostic evaluated each selected local state twice per backend, using unchanged inputs and a fresh process for every call. The earlier differences persisted, including the largest discrepancy at a control state.</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -176,9 +176,9 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 </tbody>
 </table>
-<p>This narrows the numerical investigation. The discrepancy is reproducible, so another identical collection would supply little new evidence. It still does not identify whether the difference comes from build arithmetic, internal inputs or eigenvalue search behavior. Numerical refinement and implementation comparison are needed before choosing a replacement reference.</p>
+<p>The disagreement is reproducible rather than a difference between repeated calls. Another identical collection would therefore supply little new evidence. It still does not identify whether the difference comes from build arithmetic, internal inputs or eigenvalue search behavior. Numerical refinement and implementation comparison are needed before choosing a replacement reference.</p>
 <p>The archive tracking correction also worked in the completed batch job. The checksum-bound archive preserves relative paths for every replicate; its one offline tracking copy matches the original. Earlier failed attempts stay failed and retained. This new successful diagnostic is also consumed and will not be submitted again.</p>
-<p>The literature-based signed reference specification stays conditional. Exact repeatability is distinct from numerical convergence, physical validity and the temperature acceptance gate. The current surrogate and guard remain selected, and the uncovered-face ceiling stays open.</p>
+<p>The literature-based signed reference specification stays conditional. Exact repeatability means the same calculation gives the same answer. It does not show that refinement leaves the answer unchanged, that the physics is valid, or that the coupled temperature criterion passes. The current surrogate and guard remain selected, and the uncovered-face ceiling stays open.</p>
 <p><strong>What’s next.</strong> Review numerical refinement and a conservative stable energy closure before another coupled reference. No model replacement or artifact synchronization occurred.</p>
 <div class="entry-links">
 <p><strong>Technical details →</strong> <a href="../../../Blog/tokamak-toolkit/technical/verification.html#reference-repeatability">Verification › reference repeatability</a><br>

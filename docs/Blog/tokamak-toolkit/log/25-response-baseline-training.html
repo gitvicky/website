@@ -157,10 +157,10 @@ ul.task-list li input[type="checkbox"] {
 <div class="entry-meta">
 <p><span class="chip built">new component</span> Entry 25 · milestone M3</p>
 </div>
-<p>The RF and pedestal data interfaces now connect to a reusable ensemble trainer. It accepts the declared features and outputs of a reference dataset, so the numerical training pipeline can be tested before choosing new physics closures.</p>
+<p>A reusable ensemble trainer now connects to the radio-frequency (RF) and pedestal data interfaces. It learns declared input-output pairs from a reference dataset. Synthetic data let us check fitting, saved models and held-out evaluation before selecting the physics models that will supply production labels.</p>
 <section id="keep-the-holdout-intact" class="level2">
 <h2 class="anchored" data-anchor-id="keep-the-holdout-intact">Keep the holdout intact</h2>
-<p>Failed labels are filtered inside each saved split. They do not trigger a fresh split, and related cases stay together. For profile labels, cells become training rows only after cases have been selected. The caller must explicitly choose the layout that combines case features with the supplied radial coordinate. There is no interpolation or coordinate conversion.</p>
+<p>Failed labels are filtered inside each saved split. They do not trigger a fresh split, and related cases stay together. For radial-profile labels, we select whole cases before treating their cells as training rows. This keeps cells from the same case out of different splits. The caller must explicitly choose the layout that combines case features with the supplied radial coordinate. There is no interpolation or coordinate conversion.</p>
 <p>Normalisation is fitted on the training rows alone. Each ensemble member keeps its best validation checkpoint, and the test set is scored after fitting. Errors are reported in each output’s declared units, alongside a constant training-mean baseline. Ensemble spread is a diagnostic here; it has not been calibrated as a coverage guarantee.</p>
 </section>
 <section id="inference-carries-what-it-needs" class="level2">

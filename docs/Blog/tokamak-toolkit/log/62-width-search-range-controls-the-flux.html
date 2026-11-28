@@ -68,6 +68,9 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Search"
   }
 }</script>
+<script src="../../../site_libs/quarto-diagram/mermaid.min.js"></script>
+<script src="../../../site_libs/quarto-diagram/mermaid-init.js"></script>
+<link href="../../../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
 
 
 <link rel="stylesheet" href="../../../styles.css">
@@ -157,9 +160,32 @@ ul.task-list li input[type="checkbox"] {
 <div class="entry-meta">
 <p><span class="chip measured">measurement</span> Entry 62 · milestone M4</p>
 </div>
-<p>The owner chose more numerical refinement before deciding how the MAST-U reference should treat its small negative heat fluxes. One bounded diagnostic extended the final basis to 16 functions and widened TGLF’s width search. It completed, and its saved outputs pass an independent audit with all controls reproduced (<span class="claim">3029 integrity checks pass on the complete 78-pair extension and all 36 control comparisons reproduce job 2687308; NBASIS_MAX 16 still moves electron flux by up to 0.48 gB per step, and widening the width search from 1.65 to 3.3 changes it from about 1e-3 gB to as much as 181 gB</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-206" class="cid st-measured">C-206</a>).</p>
-<p>Neither change settles the flux. The near-zero values seen at the previous largest basis disappear again at larger bases, and the last step still moves the electron flux by up to 0.48 gB. Widening the width search matters far more: the default range turns out to be binding, and letting the search move past it turns a residual of about 1e-3 gB into as much as 181 gB at one state. At the standard settings, the two negative values become clearly positive.</p>
-<p>Across three bounded studies the “refined” flux at these states spans more than five orders of magnitude. The standard settings, which labelled all the training data, therefore act as a convention that defines the model here rather than as an approximation to a converged answer. How to use that convention for the reference goes back to the owner. The current model, guard and acceptance criteria are unchanged.</p>
+<p>Widening TGLF’s mode-width search changes the MAST-U reference flux far more than increasing the final basis size. The owner requested this further refinement before deciding how to treat the small negative heat fluxes. The bounded diagnostic extended the final basis to 16 functions and widened the search range. It completed, and its saved outputs pass an independent audit with all controls reproduced (<span class="claim">3029 integrity checks pass on the complete 78-pair extension and all 36 control comparisons reproduce job 2687308; NBASIS_MAX 16 still moves electron flux by up to 0.48 gB per step, and widening the width search from 1.65 to 3.3 changes it from about 1e-3 gB to as much as 181 gB</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-206" class="cid st-measured">C-206</a>).</p>
+<p>Neither change settles the flux. The near-zero values seen at the previous largest basis disappear again at larger bases, and the last basis-refinement step still moves the electron flux by up to 0.48 gB, in gyro-Bohm flux units. Widening the width search matters far more: the search reaches the default range’s upper limit, and allowing larger widths turns a residual of about 1e-3 gB into as much as 181 gB at one state. At the standard settings, the two negative values become clearly positive.</p>
+<div class="tk-mermaid" tabindex="0" role="region" aria-label="Scrollable diagram">
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+<pre class="mermaid mermaid-js">#| fig-cap: "Changing the search range changes the reference target, not just the surrogate fit."
+#| fig-alt: "At the same plasma state, standard and widened width-search settings each produce a reference flux. Their disagreement is numerical sensitivity; neither branch establishes convergence."
+%%{init: {"flowchart": {"useMaxWidth": false}}}%%
+flowchart TD
+  State["Same plasma state"] --&gt; Standard["Standard width-search range"]
+  State --&gt; Wider["Wider width-search range"]
+  Standard --&gt; Old["Flux used to label training data"]
+  Wider --&gt; New["Changed reference flux"]
+  Old --&gt; Compare["Numerical sensitivity; convergence unresolved"]
+  New --&gt; Compare
+</pre>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+</div>
+<p>Across three bounded studies the “refined” flux at these states spans more than five orders of magnitude. The standard settings labelled all the training data. At these states, they define which numerical model the surrogate learns; the study has not established that their flux approximates a converged answer. How to use that convention for the reference goes back to the owner. The current model, guard and acceptance criteria are unchanged.</p>
 <div class="entry-links">
 <p><strong>Technical details →</strong> <a href="../../../Blog/tokamak-toolkit/technical/verification.html#reference-extension-results">Verification › reference extension results</a><br>
 <strong>Decisions →</strong> <a href="../../../Blog/tokamak-toolkit/decisions.html#oq-33">OQ-33</a> · <a href="../../../Blog/tokamak-toolkit/decisions.html#oq-35">OQ-35</a> · <a href="../../../Blog/tokamak-toolkit/decisions.html#oq-36">OQ-36</a></p>

@@ -157,7 +157,7 @@ ul.task-list li input[type="checkbox"] {
 <div class="entry-meta">
 <p><span class="chip fixed">bug fix</span> Entry 7 · milestone M1</p>
 </div>
-<p>This log requires the technical pages to be detailed enough for someone to re-implement the code from them. Writing those pages for the first time found a bug in the IMAS export.</p>
+<p>Writing the IMAS export equations exposed a radius-conversion bug that round-trip tests had missed. The export and import used the same wrong radius, so converting out and back cancelled the error. The simulation’s internal values were unaffected.</p>
 <section id="what-was-wrong" class="level2">
 <h2 class="anchored" data-anchor-id="what-was-wrong">What was wrong</h2>
 <p>Every code in this project gives radial position as a normalised radius from 0 to 1. IMAS, the fusion data standard we use at the code’s boundaries, also requires the radius in metres. The conversion multiplies by the plasma’s radius at the edge. There are two candidates for that radius: the geometric half-width of the plasma, and a radius defined from the magnetic flux it encloses. IMAS uses the second. Our export used the first.</p>
@@ -180,7 +180,7 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 </tbody>
 </table>
-<p>Every exported equilibrium therefore had its radius in metres too small by that factor, the derivative of the volume with respect to radius too large by the same factor, and one geometric average off by its square.</p>
+<p>For these shaped plasmas, the exported radius in metres was too small by that factor, the derivative of the volume with respect to radius too large by the same factor, and one geometric average off by its square.</p>
 </section>
 <section id="why-the-tests-did-not-catch-it" class="level2">
 <h2 class="anchored" data-anchor-id="why-the-tests-did-not-catch-it">Why the tests did not catch it</h2>

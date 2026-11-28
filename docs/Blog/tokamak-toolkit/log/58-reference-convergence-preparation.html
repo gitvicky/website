@@ -158,7 +158,7 @@ ul.task-list li input[type="checkbox"] {
 <div class="entry-meta">
 <p><span class="chip built">new component</span> <span class="chip fixed">bug fix</span> Entry 58 · milestone M4</p>
 </div>
-<p>The next reference diagnostic varies numerical resolution at the same saved states. Separate basis, quadrature and high-wavenumber ladders retain the original settings as controls; two combined levels check whether the refinements interact. Both backends keep their own signed species outputs at every level.</p>
+<p>The next diagnostic tests whether the reference flux settles as numerical resolution increases. At the same saved states, it varies basis size, integration quadrature and high-wavenumber resolution separately. Each sequence retains the original settings as a control; two combined levels test interactions. Both backends retain signed species outputs at every level.</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -177,9 +177,9 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 </tbody>
 </table>
-<p>Reporting preserves the full observed flux range and the changes between successive levels. Those quantities measure numerical sensitivity; they are not certified error bounds or confidence intervals. The selected wavenumber control leaves the low-wavenumber nodes unchanged, so the study cannot certify full spectral convergence. It also leaves mode count and width-search resolution fixed.</p>
+<p>The report preserves the full observed flux range and the change between successive resolution settings. Those quantities measure numerical sensitivity; they are not certified error bounds or confidence intervals. The selected wavenumber refinement leaves the low-wavenumber sampling points unchanged, so it cannot establish convergence of the whole spectrum. It also leaves mode count and width-search resolution fixed.</p>
 <p>The first submission failed during preflight, before any physical solver call. Moving to a different working directory exposed two relative evidence paths. The controller now resolves those paths before freezing the package. A separate preparation attempt encountered the requested project’s storage quota; the owner approved alternate shared-work storage for this diagnostic. Both failures remain recorded, and the corrected package must pass verification from its actual run directory before another submission.</p>
-<p>The current model, guard and temperature criterion remain fixed. Reference admissibility depends on the numerical results and a subsequent reviewed energy treatment. The separate feedback-sampling proposal is still unapproved.</p>
+<p>The current model, guard and temperature criterion remain fixed. Using the result as an acceptable reference depends on numerical convergence and a subsequent review of how signed energy transport enters the coupled solver. The separate feedback-sampling proposal is still unapproved.</p>
 <p><strong>What’s next.</strong> Execute and audit the bounded refinement study, retaining every disagreement and unresolved resolution limit before choosing further reference work. No external artifact synchronization occurs.</p>
 <div class="entry-links">
 <p><strong>Technical details →</strong> <a href="../../../Blog/tokamak-toolkit/technical/verification.html#reference-convergence">Verification › reference convergence</a><br>

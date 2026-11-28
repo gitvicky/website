@@ -101,6 +101,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     "search-label": "Search"
   }
 }</script>
+<script src="../../../site_libs/quarto-diagram/mermaid.min.js"></script>
+<script src="../../../site_libs/quarto-diagram/mermaid-init.js"></script>
+<link href="../../../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
 
   <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
   <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
@@ -232,6 +235,29 @@ window.Quarto = {
 </section>
 <section id="the-decision" class="level2">
 <h2 class="anchored" data-anchor-id="the-decision">The decision</h2>
+<p>This section describes binary selection: each evaluation point uses either the surrogate or its fallback. The later ITER research baseline uses a <a href="../../../Blog/tokamak-toolkit/technical/solver-learning.html#continuous-closure">continuous handover inside the admissible region</a>. The two policies share rejection limits but define different transport closures.</p>
+<div class="tk-mermaid" tabindex="0" role="region" aria-label="Scrollable diagram">
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+<pre class="mermaid mermaid-js">#| fig-cap: "Binary guard policy at one evaluation point. The diagram shows selection logic; compiled implementations can evaluate both branches."
+#| fig-alt: "Input features and surrogate prediction enter checks for domain, finiteness, spread when available, and output bounds. Passing selects the surrogate and its spread. Failure selects the fallback and clears unused surrogate spread. Both routes record the guard decision."
+%%{init: {"flowchart": {"useMaxWidth": false}}}%%
+flowchart TD
+  input["Features and surrogate prediction"] --&gt; gate{"Domain, finite values, spread and bounds pass?"}
+  gate --&gt;|"Yes"| surrogate["Select surrogate and spread"]
+  gate --&gt;|"No"| fallback["Select fallback; clear surrogate spread"]
+  surrogate --&gt; record["Return response and decision mask"]
+  fallback --&gt; record
+</pre>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+</div>
 <p>At each face, with features <span class="math inline">\(x\)</span> (see <a href="../../../Blog/tokamak-toolkit/technical/core-state.html#transport-features">core state</a>), ensemble mean <span class="math inline">\(y\)</span> and spread <span class="math inline">\(\sigma\)</span>:</p>
 <p><span class="math display">\[\text{ok} = \underbrace{x \in \mathcal D}_{\text{trained here}}
 \ \wedge\ \underbrace{\sigma \le \tau}_{\text{members agree}}
@@ -241,6 +267,7 @@ window.Quarto = {
 <p><span class="math display">\[y_\text{out} = \begin{cases} y &amp; \text{ok} \\ y_\text{fallback} &amp; \text{otherwise}\end{cases}
 \qquad \sigma_\text{out} = \begin{cases} \sigma &amp; \text{ok} \\ 0 &amp; \text{otherwise.}\end{cases}\]</span></p>
 <p>The spread is zeroed where the fallback is used, deliberately: the fallback is a physics model with no ensemble, and carrying the rejected surrogate’s spread would attach an uncertainty to a number that didn’t produce it.</p>
+<p>That zero is a bookkeeping choice, not a claim that the fallback has zero physical error. Likewise, agreement between ensemble members is not calibrated reference accuracy.</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># tkit/core/guard.py (GuardedTransportSurrogate.evaluate)</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> <span class="va">self</span>.features(eq, p)</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>y0, s0 <span class="op">=</span> jax.lax.stop_gradient(<span class="va">self</span>.ensemble(x))</span>

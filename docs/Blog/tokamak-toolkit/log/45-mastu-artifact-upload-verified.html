@@ -157,7 +157,7 @@ ul.task-list li input[type="checkbox"] {
 <div class="entry-meta">
 <p><span class="chip measured">measurement</span> Entry 45 · milestone M4</p>
 </div>
-<p>The owner approved synchronization of the reviewed MAST-U refresh artifacts to private tracking storage. We compared the pending payload with its approved manifest before sending it with one worker. The offline payload queue is now empty.</p>
+<p>The MAST-U label collection now has a verified copy in private tracking storage. After the owner approved the upload, we compared the queued files with the approved manifest, the list of files and their checksums. One worker sent the files; the queue is now empty.</p>
 <p>We checked the remote folder and visibility, then downloaded every artifact and compared its size and SHA-256 checksum with the manifest: <span class="claim">all 26 uploaded artifact records covering 18 distinct files match both remote SHA-256 metadata and downloaded bytes; the folder and private visibility match the approved request, and the offline payload queue is empty</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-184" class="cid st-measured">C-184</a>. Public and tenant-wide visibility are disabled.</p>
 <table class="caption-top table">
 <thead>
@@ -177,8 +177,8 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 </tbody>
 </table>
-<p>The upload contains duplicate provenance sidecar records from the existing tracking workflow. Retrieval by name is ambiguous for those records. We downloaded each by its artifact identifier and checked every record. The remote records remain intact.</p>
-<p>This completes tracking for the approved label collection. It establishes artifact integrity and private storage; it does not establish an improved surrogate or a successful coupled remedy. The MAST-U closed-loop failure remains open (<a href="../../../Blog/tokamak-toolkit/ceilings.html#k-030">K-030</a>).</p>
+<p>The tracking workflow created duplicate metadata records describing file provenance. Those records share names, so a name alone does not identify the copy being retrieved. We downloaded each by its artifact identifier and checked every record. The remote records remain intact.</p>
+<p>This completes tracking for the approved label collection. It establishes that the stored files match the local collection and remain private; it does not establish an improved surrogate or a successful coupled remedy. The MAST-U closed-loop failure remains open (<a href="../../../Blog/tokamak-toolkit/ceilings.html#k-030">K-030</a>).</p>
 <p><strong>What’s next.</strong> Prepare training and validation using the refreshed labels, preserving the test split and the required monotonicity constraint. Model changes and another coupled comparison remain separate work.</p>
 <div class="entry-links">
 <p><strong>Technical details →</strong> <a href="../../../Blog/tokamak-toolkit/technical/verification.html#mastu-remediation">Verification › mastu remediation</a><br>

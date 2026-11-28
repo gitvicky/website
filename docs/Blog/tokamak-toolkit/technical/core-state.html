@@ -101,6 +101,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     "search-label": "Search"
   }
 }</script>
+<script src="../../../site_libs/quarto-diagram/mermaid.min.js"></script>
+<script src="../../../site_libs/quarto-diagram/mermaid-init.js"></script>
+<link href="../../../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
 
   <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
   <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
@@ -237,7 +240,35 @@ window.Quarto = {
 </section>
 <section id="state-objects" class="level2">
 <h2 class="anchored" data-anchor-id="state-objects">State objects</h2>
+<p>This page defines the core interfaces established for the toy loop. The <a href="../../../Blog/tokamak-toolkit/technical/backends.html">backends</a> describe how TORAX and equilibrium codes map onto them; trained model feature conventions are documented under <a href="../../../Blog/tokamak-toolkit/technical/surrogates.html">surrogates</a>.</p>
 <p>All state is immutable JAX pytrees (Equinox modules). Updating means building a new object; nothing is mutated. That is what lets the whole simulation be compiled, vectorised over ensemble members or samples with <code>vmap</code>, and differentiated.</p>
+<p>The cell/face distinction determines array shapes: a profile is stored inside each radial cell, while a transport coefficient acts at the boundary between cells. <code>Fluxes</code> is the interface name for those coefficients; it does not store the heat flow itself.</p>
+<div class="tk-mermaid" tabindex="0" role="region" aria-label="Scrollable diagram">
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+<pre class="mermaid mermaid-js">#| fig-cap: "Core model interface: profiles and geometry produce coefficients, sources and validity masks. The solver uses them to update the profiles."
+#| fig-alt: "Cell-centred profiles and equilibrium geometry feed transport and source models. Transport returns face coefficients and a face mask; sources return cell sources and a cell mask. Both feed the profile solver, and their masks enter the trace."
+%%{init: {"flowchart": {"useMaxWidth": false}}}%%
+flowchart TD
+  state["Profiles and equilibrium"] --&gt; transport["Transport model"]
+  state --&gt; source["Source model"]
+  transport --&gt; faces["Face coefficients and validity mask"]
+  source --&gt; cells["Cell sources and validity mask"]
+  faces --&gt; solve["Implicit profile solve"]
+  cells --&gt; solve
+  solve --&gt; next["Updated profiles"]
+  faces --&gt; trace["Recorded trace"]
+  cells --&gt; trace
+</pre>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+</div>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
@@ -290,7 +321,7 @@ window.Quarto = {
 </tbody>
 </table>
 <p>Face values of cell quantities are linear interpolation with constant extrapolation at the ends; <span class="math inline">\(V'\)</span> on faces is forced to zero on the axis, which is what makes the axis a zero-flux boundary in the <a href="../../../Blog/tokamak-toolkit/technical/transport-solver.html">transport solver</a>.</p>
-<p><strong>The equilibrium is quasi-static</strong>: recomputed once per time step from the profiles, not evolved.</p>
+<p><strong>The core equilibrium interface is quasi-static</strong>: evaluated once per time step, rather than evolved as an additional state equation. An implementation can return prescribed geometry; this interface does not imply a live free-boundary solve in every scenario.</p>
 <section id="uncertainty-travels-with-the-data-deliberately" class="level3">
 <h3 class="anchored" data-anchor-id="uncertainty-travels-with-the-data-deliberately">Uncertainty travels with the data, deliberately</h3>
 <p><code>Fluxes</code> and <code>Sources</code> each carry an optional <code>std</code> with <em>the same structure</em> as themselves: the ensemble spread of a surrogate, or <code>None</code> for a physics model. The loop records it every step in <code>Trace.flux_std</code> (zeros for physics models), the <a href="../../../Blog/tokamak-toolkit/technical/guard.html">guard</a> zeroes it wherever the fallback was used, and the <a href="../../../Blog/tokamak-toolkit/technical/imas-adapters.html">IMAS adapters</a> export it as error bars. The alternative, a separate uncertainty channel beside the data, makes it easy for the two to drift apart.</p>
@@ -355,11 +386,11 @@ window.Quarto = {
 </tbody>
 </table>
 <p>Gradients are differences between neighbouring cell centres; zero on the axis face, and the last interior value repeated on the boundary face.</p>
-<p><strong>Known issue (<a href="../../../Blog/tokamak-toolkit/ceilings.html#k-008">K-008</a>): this is not QLKNN’s convention.</strong> QLKNN, as TORAX feeds it, takes <span class="math inline">\(R/L_u = -R_0\,(\partial u/\partial r_\text{mid})/u\)</span>, with <span class="math inline">\(r_\text{mid}\)</span> the midplane minor radius of each flux surface. The two agree only for circular geometry. On the ITER hybrid scenario they differ from <span class="claim">+19%</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-032" class="cid st-measured">C-032</a> in the core to about a third at the edge. No published number depends on it, because every guard used so far has an open box or an arbitrary demonstration box. It matters from M4 on, when the guard’s box is a <em>verified</em> domain and must live in the surrogate’s own input space. Which convention the features should use is a modelling choice; the owner has deferred it to M3, when the first trained surrogate exists (<a href="../../../Blog/tokamak-toolkit/decisions.html#oq-10">OQ-10</a>).</p>
+<p><strong>Historical feature-convention issue (<a href="../../../Blog/tokamak-toolkit/ceilings.html#k-008">K-008</a>).</strong> The following records the early demonstration guard; trained transport interfaces are described on the <a href="../../../Blog/tokamak-toolkit/technical/surrogates.html#in-the-loop">surrogates page</a>. QLKNN, as TORAX feeds it, takes <span class="math inline">\(R/L_u = -R_0\,(\partial u/\partial r_\text{mid})/u\)</span>, with <span class="math inline">\(r_\text{mid}\)</span> the midplane minor radius of each flux surface. The two agree only for circular geometry. On the ITER hybrid scenario they differ from <span class="claim">+19%</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-032" class="cid st-measured">C-032</a> in the core to about a third at the edge. No published number depends on it, because every guard used so far has an open box or an arbitrary demonstration box. It matters from M4 on, when the guard’s box is a <em>verified</em> domain and must live in the surrogate’s own input space. Which convention the features should use is a modelling choice; the owner has deferred it to M3, when the first trained surrogate exists (<a href="../../../Blog/tokamak-toolkit/decisions.html#oq-10">OQ-10</a>).</p>
 </section>
 <section id="ensembles" class="level2">
 <h2 class="anchored" data-anchor-id="ensembles">Ensembles</h2>
-<p><code>MLPEnsemble</code> stacks <span class="math inline">\(M\)</span> independent multilayer perceptrons (default 5 members, width 64, depth 2, GELU) along a leading axis and evaluates them with <code>vmap</code>. Inputs and outputs are normalised by fitted means and standard deviations; a mask applies softplus to chosen output columns so positivity is structural rather than learned. It returns the member mean and standard deviation, which is exactly what the guard consumes. It exists and is tested for shapes and spread (<code>tests/unit/test_ensemble.py</code>), but nothing has been trained yet: that is M3.</p>
+<p><code>MLPEnsemble</code> stacks <span class="math inline">\(M\)</span> independent multilayer perceptrons (default 5 members, width 64, depth 2, GELU) along a leading axis and evaluates them with <code>vmap</code>. Inputs and outputs are normalised by fitted means and standard deviations; a mask applies softplus to chosen output columns so positivity is structural rather than learned. It returns the member mean and standard deviation, which is exactly what the guard consumes. It exists and is tested for shapes and spread (<code>tests/unit/test_ensemble.py</code>). This is the original generic ensemble component; the later <a href="../../../Blog/tokamak-toolkit/technical/surrogates.html">trained ensembles</a> have their own architectures and evidence.</p>
 </section>
 <section id="changelog" class="level2">
 <h2 class="anchored" data-anchor-id="changelog">Changelog</h2>

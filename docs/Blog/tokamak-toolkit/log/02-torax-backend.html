@@ -158,10 +158,10 @@ ul.task-list li input[type="checkbox"] {
 <p><span class="chip built">new component</span> Entry 2 · milestone M1</p>
 </div>
 <p>Milestone M1 asks us to reproduce a published benchmark. The owner chose the <strong>ITER hybrid scenario</strong> (<a href="../../../Blog/tokamak-toolkit/decisions.html#oq-6">OQ-6</a>), which ships with <strong>TORAX</strong>, the open-source JAX transport code from Google DeepMind that we build on. It has two variants: a five-second flat-top case, which is cheap to run, and an eighty-second current ramp-up, which is harder and closer to a real discharge.</p>
-<p>First we had to run TORAX and convert its output into our own data structures. Errors at this stage are easy to miss: two codes can differ in units, in where the radial grid points sit, or in the definition of a quantity, and still produce reasonable-looking profiles.</p>
+<p>Before comparing physics, we had to check the adapter that converts TORAX output into our data structures. A plausible profile is not enough: codes can disagree about units, radial grid locations or quantity definitions without producing an obvious visual error.</p>
 <section id="checking-the-conversion" class="level2">
 <h2 class="anchored" data-anchor-id="checking-the-conversion">Checking the conversion</h2>
-<p>The two codes’ conventions differ in three places: temperatures in keV versus eV, profile arrays that include the boundary points versus arrays that do not, and a geometric factor defined with respect to volume in one code and to the radial coordinate in the other.</p>
+<p>The adapter must account for three convention differences: temperatures in keV versus eV, profile arrays that include the boundary points versus arrays that do not, and a geometric factor defined with respect to volume in one code and to the radial coordinate in the other.</p>
 <p>To check the conversion, we recomputed two quantities that TORAX also reports, from our converted data, and compared them with TORAX’s values:</p>
 <table class="caption-top table">
 <thead>

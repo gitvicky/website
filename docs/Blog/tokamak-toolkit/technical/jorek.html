@@ -67,6 +67,9 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Search"
   }
 }</script>
+<script src="../../../site_libs/quarto-diagram/mermaid.min.js"></script>
+<script src="../../../site_libs/quarto-diagram/mermaid-init.js"></script>
+<link href="../../../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
 
   <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
   <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
@@ -175,6 +178,13 @@ window.Quarto = {
   <li><a href="#ceilings" id="toc-ceilings" class="nav-link" data-scroll-target="#ceilings">Ceilings</a></li>
   <li><a href="#changelog" id="toc-changelog" class="nav-link" data-scroll-target="#changelog">Changelog</a></li>
   <li><a href="#grid-budget-disposition" id="toc-grid-budget-disposition" class="nav-link" data-scroll-target="#grid-budget-disposition">Fine-grid resource disposition</a></li>
+  <li><a href="#l1-coupling-and-closeout" id="toc-l1-coupling-and-closeout" class="nav-link" data-scroll-target="#l1-coupling-and-closeout">Fine-grid seeding, Tier A coupling, and L1 closeout</a>
+  <ul class="collapse">
+  <li><a href="#phase-0-bezier-eigenmode-seeding-and-160-256-checks" id="toc-phase-0-bezier-eigenmode-seeding-and-160-256-checks" class="nav-link" data-scroll-target="#phase-0-bezier-eigenmode-seeding-and-160-256-checks">Phase 0: Bezier eigenmode seeding and 160 × 256 checks</a></li>
+  <li><a href="#phase-1-reusable-tier-a-coupling-architecture" id="toc-phase-1-reusable-tier-a-coupling-architecture" class="nav-link" data-scroll-target="#phase-1-reusable-tier-a-coupling-architecture">Phase 1: Reusable Tier A coupling architecture</a></li>
+  <li><a href="#phase-2-scenario-preparation-and-bounded-execution" id="toc-phase-2-scenario-preparation-and-bounded-execution" class="nav-link" data-scroll-target="#phase-2-scenario-preparation-and-bounded-execution">Phase 2: Scenario preparation and bounded execution</a></li>
+  <li><a href="#phase-3-owner-gate-c-l1-closeout-verdict" id="toc-phase-3-owner-gate-c-l1-closeout-verdict" class="nav-link" data-scroll-target="#phase-3-owner-gate-c-l1-closeout-verdict">Phase 3: Owner Gate C — L1 closeout verdict</a></li>
+  </ul></li>
   </ul>
 </nav>
     </div>
@@ -195,7 +205,7 @@ window.Quarto = {
     <div>
     <div class="quarto-title-meta-heading">Modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date-modified">October 28, 2026</p>
+      <p class="date-modified">November 28, 2026</p>
     </div>
   </div>
     
@@ -208,7 +218,31 @@ window.Quarto = {
 
 <section id="purpose" class="level2">
 <h2 class="anchored" data-anchor-id="purpose">Purpose</h2>
-<p>JOREK is a nonlinear extended-MHD code with a flux-aligned finite-element grid that includes the X-point, scrape-off layer and divertor. The Tokamak Toolkit uses it as an external, open (Tier A) reference for MHD stability, which its transport loop does not model. It serves brief invariants 1–3: JOREK runs outside JAX, is never called inside compiled code, and is never a runtime dependency of a surrogate.</p>
+<p>JOREK is a nonlinear extended magnetohydrodynamics (MHD) code. Its flux-aligned finite-element grid can include an X-point, scrape-off layer and divertor. The toolkit uses it as an external, open (Tier A) reference for stability that the transport loop does not model. It serves brief invariants 1–3: JOREK runs outside JAX and is never a runtime dependency of a surrogate.</p>
+<p>The ITER calculations below use a fixed boundary at the separatrix, without a vacuum region or X-point. Those choices limit the stability conclusions even though JOREK supports more general geometries. Both cases have time-step evidence; the required fine-grid comparison remains incomplete after the <a href="#grid-budget-disposition">resource stop</a>. No growth rate meets the full acceptance rule.</p>
+<p>Use the <a href="#adapter">adapter</a> and <a href="#runner">runner</a> sections to follow data handling. The <a href="#iter-equilibrium">equilibrium</a> section explains the boundary choice. The <a href="#j5">stability record</a> distinguishes case (a), the original EQDSK equilibrium, from case (b), the equilibrium recomputed from evolved TORAX profiles.</p>
+<div class="tk-mermaid" tabindex="0" role="region" aria-label="Scrollable diagram">
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+<pre class="mermaid mermaid-js">#| fig-cap: "JOREK produces offline reference evidence from a saved plasma state."
+#| fig-alt: "Saved profiles and equilibrium information are converted to explicit JOREK inputs. An equilibrium solve and agreement check precede stability scans. Saved energies then enter growth-rate and convergence analysis, outside the transport loop."
+%%{init: {"flowchart": {"useMaxWidth": false}}}%%
+flowchart TD
+  Saved["Saved plasma profiles and equilibrium information"] --&gt; Adapter["Adapter: units and explicit input files"]
+  Adapter --&gt; Equilibrium["JOREK equilibrium solve and agreement check"]
+  Equilibrium --&gt; Scans["Offline stability scans"]
+  Scans --&gt; Energies["Saved energies and mode locations"]
+  Energies --&gt; Analysis["Growth-rate fit and convergence checks"]
+</pre>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+</div>
 </section>
 <section id="scope" class="level2">
 <h2 class="anchored" data-anchor-id="scope">Scope</h2>
@@ -225,22 +259,22 @@ window.Quarto = {
 <tr class="odd">
 <td>A</td>
 <td>linear pedestal-stability scans over toroidal mode number, ITER hybrid first, then MAST-U</td>
-<td>ITER: case (a) closed on the time-step check; case (b) running (<a href="#j5">J5</a>)</td>
+<td>ITER: time-step checks passed; 160 × 256 checks ran and returned not converged (<a href="#l1-coupling-and-closeout">L1 closeout</a>); MAST-U axisymmetric feasibility demonstrated</td>
 </tr>
 <tr class="even">
 <td>B</td>
 <td>n = 1 internal-kink check of the sawtooth trigger, same pipeline</td>
-<td>after A</td>
+<td>dry-run package frozen; not executed under L1 closeout</td>
 </tr>
 <tr class="odd">
 <td>C</td>
 <td>a surrogate of a JOREK quantity behind a guard</td>
-<td>decided after A’s cost is known</td>
+<td>not pursued under <a href="../../../Blog/tokamak-toolkit/decisions.html#oq-53">OQ-53</a> (160 × 256 cost exceeds surrogate gate)</td>
 </tr>
 <tr class="even">
 <td>D</td>
 <td>nonlinear ELM crash runs</td>
-<td>reference runs only, later</td>
+<td>reference runs only, deferred</td>
 </tr>
 <tr class="odd">
 <td>E</td>
@@ -321,13 +355,13 @@ Build notes
 n = \rho\, n_0,\qquad T_\mathrm{eV} = \frac{T}{e\,\mu_0\, n_0},\qquad
 t_\mathrm{SI} = t\,\sqrt{\mu_0\rho_0},\qquad \gamma_\mathrm{SI} = \frac{\gamma}{\sqrt{\mu_0\rho_0}},
 \]</span></p>
-<p>using the constants of the pinned JOREK version (<code>models/constants.f90</code>), not CODATA. Single-temperature models evolve <span class="math inline">\(T = T_e + T_i\)</span>, with <span class="math inline">\(p = \rho T/\mu_0\)</span>. The toroidal mode number of Fourier component <span class="math inline">\(k\)</span> (1-based) is <span class="math inline">\(\lfloor k/2\rfloor\, n_\mathrm{period}\)</span>.</p>
+<p>using the constants of the pinned JOREK version (<code>models/constants.f90</code>), not CODATA. Here <span class="math inline">\(\rho\)</span> is JOREK’s normalised density, not the toolkit’s radial coordinate. Single-temperature models evolve <span class="math inline">\(T = T_e + T_i\)</span>, with <span class="math inline">\(p = \rho T/\mu_0\)</span>. The toroidal mode number of Fourier component <span class="math inline">\(k\)</span> (1-based) is <span class="math inline">\(\lfloor k/2\rfloor\, n_\mathrm{period}\)</span>.</p>
 <p>What the adapter covers:</p>
 <ul>
 <li><strong>Profile files</strong> are two bare numeric columns (<span class="math inline">\(\psi_N\)</span>, value). JOREK’s reader stops silently at the first unparseable line, so the writer emits no header and reads every file back for an exact match.</li>
 <li><strong>Namelists</strong> are written one entry per line, with full precision and no space before subscripts. Index ranges such as <code>fbnd(2:4)</code> and both quote styles are supported. A parser for JOREK inputs is included.</li>
 <li><strong>Energy reader.</strong> It reads magnetic and kinetic energy per Fourier component from a restart file, and checks the array shapes and that the stored time unit matches the normalisation.</li>
-<li><strong>Growth rates</strong> are a least-squares fit of <span class="math inline">\(\tfrac12\ln E\)</span> against time over a window the caller must give. No default window is offered, because choosing the linear phase is part of the analysis.</li>
+<li><strong>Growth rates</strong> are a least-squares fit of <span class="math inline">\(\tfrac12\ln E\)</span> against time, because mode energy is proportional to squared amplitude. The caller must supply the fit window. No default window is offered, because choosing the linear phase is part of the analysis.</li>
 </ul>
 <p><strong>Correctness.</strong> - The conversion matches the units JOREK stored in three restart files (<span class="claim">time and resistivity units computed by the toolkit match the values JOREK stored in three restart files to 1e-15 relative</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-213" class="cid st-tested">C-213</a>). - A rewritten MAST-U input gives an identical restart file (<span class="claim">the MAST-U input (356 entries) parsed and rewritten by the toolkit gives, with one thread, a restart file identical in every dataset to a run of the original input</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-214" class="cid st-measured">C-214</a>). - The tests are in <span class="claim">26 tests pass in normal and Tier-A-only modes: unit conversion, profile files, namelists, the energy reader, and the runner with fake executables (snapshots, retry, timeout, provenance)</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-215" class="cid st-tested">C-215</a>.</p>
 <p><strong>Design decisions.</strong> - <em>Conversion only, deliberately.</em> JOREK’s own scripts hard-code physics choices: the scrape-off-layer extension, diffusivities, resistivity and grid sizes. Here each of them is a required input, so it reaches the owner as a decision (<a href="../../../Blog/tokamak-toolkit/decisions.html#oq-39">OQ-39</a>). - <em>Native HDF5, not IMAS output.</em> JOREK’s IDS writer needs the IMAS Fortran access layer, and its Python scripts use the pre-2.0 IMAS API.</p>
@@ -343,7 +377,7 @@ t_\mathrm{SI} = t\,\sqrt{\mu_0\rho_0},\qquad \gamma_\mathrm{SI} = \frac{\gamma}{
 <li>A provenance record is written beside every retained file. <code>result.json</code> records ranks, threads and whether the run is bitwise repeatable.</li>
 </ol>
 <p>Two measured JOREK properties shape it (<span class="claim">an assertion in the element search tree aborts 3 of 8 grid set-up runs at 8 OpenMP threads and 0 of 8 at 1 thread; two 4-thread runs of the same input differ at round-off, while 1-thread runs repeat bit for bit</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-212" class="cid st-measured">C-212</a>): - Threaded runs are not bitwise repeatable, so only one-thread runs are marked repeatable. - Threaded runs intermittently abort on an assertion in the element search tree during grid set-up, before any time step. The wrapper retries only that case, only before the first step, and keeps every attempt.</p>
-<p>On the real program the wrapper reproduces a manual run exactly. A completed run is not physical acceptance.</p>
+<p>On the real program the wrapper reproduces a manual run exactly. Its status describes execution only: a completed process can still fail equilibrium agreement, growth-fit quality or numerical convergence.</p>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
@@ -370,7 +404,7 @@ Post-mortem: a GMRES abort recorded as a completed run (2026-10-24)
 </section>
 <section id="iter-equilibrium" class="level2">
 <h2 class="anchored" data-anchor-id="iter-equilibrium">ITER hybrid equilibrium</h2>
-<p>Input: the ITER hybrid EQDSK distributed with TORAX (COCOS 2, <span class="math inline">\(I_p\)</span> 11.77 MA, <span class="math inline">\(B_0\)</span> 5.3 T). A JOREK stability run starts from an equilibrium JOREK solves itself, from a boundary, a pressure profile and FF′. The acceptance tolerance (<a href="../../../Blog/tokamak-toolkit/decisions.html#oq-39">OQ-39</a>, decision 2) is q within 2% of the source over <span class="math inline">\(\psi_N\)</span> 0.1–0.95, and <span class="math inline">\(I_p\)</span> within 1%, before any stability run.</p>
+<p>Input: the ITER hybrid EQDSK distributed with TORAX (COCOS 2, <span class="math inline">\(I_p\)</span> 11.77 MA, <span class="math inline">\(B_0\)</span> 5.3 T). A JOREK stability run starts from an equilibrium JOREK solves itself, from a boundary, a pressure profile and the current-profile term FF′. EQDSK is the saved equilibrium format. The acceptance tolerance (<a href="../../../Blog/tokamak-toolkit/decisions.html#oq-39">OQ-39</a>, decision 2) is q within 2% of the source over <span class="math inline">\(\psi_N\)</span> 0.1–0.95, and <span class="math inline">\(I_p\)</span> within 1%, before any stability run.</p>
 <p><strong>Current route: fixed boundary on the EQDSK separatrix.</strong> The boundary is the EQDSK separatrix itself: 300 points on the flux surface <span class="math inline">\(\psi = \psi_\mathrm{bnd}\)</span>, ordered by angle about the geometric centre, with no X-point and a polar flux-aligned grid (<code>scripts/jorek/iter_lcfs_input.py</code>). Pressure and FF′ are those of the first route below. JOREK <code>model303</code> solves the fixed-boundary equilibrium on one core.</p>
 <table class="caption-top table">
 <thead>
@@ -452,6 +486,31 @@ Post-mortem: the edge mismatch came from the converter’s boundary (2026-10-16)
 </section>
 <section id="j5" class="level2">
 <h2 class="anchored" data-anchor-id="j5">Linear stability scans (J5)</h2>
+<p>The record below follows the studies in order. A fitted positive growth rate is a candidate instability result. Acceptance also requires time-step and spatial-grid checks; passing one does not establish the other. The later <a href="#grid-budget-disposition">resource disposition</a> records why the fine-grid result remains incomplete.</p>
+<div class="tk-mermaid" tabindex="0" role="region" aria-label="Scrollable diagram">
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+<pre class="mermaid mermaid-js">#| fig-cap: "A growth-rate fit needs separate temporal and spatial checks before acceptance."
+#| fig-alt: "After equilibrium acceptance and a consistent linear-phase fit, halve the time step and double the radial and poloidal resolution. Both must pass with the same mode location. The retained fine-grid result is incomplete, so full acceptance is unavailable."
+%%{init: {"flowchart": {"useMaxWidth": false}}}%%
+flowchart TD
+  Equilibrium["Accepted equilibrium"] --&gt; Fit["Consistent linear-phase fit"]
+  Fit --&gt; Time["Halve time step; retain mode location"]
+  Fit --&gt; Grid["Double radial and poloidal resolution"]
+  Time --&gt; Both{"Both convergence checks pass?"}
+  Grid --&gt; Both
+  Both --&gt;|Yes| Accepted["Accepted within stated model limits"]
+  Both --&gt;|Grid result incomplete| Incomplete["No fully accepted growth rate"]
+</pre>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+</div>
 <section id="j5-settings" class="level3">
 <h3 class="anchored" data-anchor-id="j5-settings">Settings</h3>
 <p>Owner decisions <a href="../../../Blog/tokamak-toolkit/decisions.html#oq-39">OQ-39</a> (16 Oct) and <a href="../../../Blog/tokamak-toolkit/decisions.html#oq-41">OQ-41</a> (25 Oct):</p>
@@ -497,8 +556,8 @@ Post-mortem: the edge mismatch came from the converter’s boundary (2026-10-16)
 </tr>
 </tbody>
 </table>
-<p>Each job runs an axisymmetric start, then a health gate, then all n in parallel from that state. The gate requires the minimum of ψ within 1e-3 (relative) of the equilibrium’s axis value, since a deeper minimum signals a blow-up, and positive density and temperature. Two keys that JOREK’s own IMAS input script sets (<code>eta_coul_log_dep</code>, <code>T_min_ZKpar</code>) don’t exist in <code>model303</code> and are left out.</p>
-<p><strong>Growth-rate analysis</strong> (<code>scripts/jorek/j5_growth.py</code>). γ is the least-squares slope of ½ ln E of the total (magnetic + kinetic) energy over an energy band. A phase counts as linear only if the two half-windows and the separate magnetic and kinetic fits agree within 2%, over at least 20 points. The band, 1e-15 to 1e-7, was chosen after inspecting the case (a) traces; the first rule, a steady per-step rate over the final segment, cannot work when every run ends in a solver abort and some modes exchange energy between the magnetic and kinetic parts every few steps. Location is the peak of the RMS perturbation over <span class="math inline">\(\psi_N\)</span> bins: axis if the peak is below 0.05, edge at or above 0.8, otherwise core. Since case (b), it is reported from both the temperature (<code>class</code>) and the flow perturbation (<code>class_u</code>). ω<em>ᵢ and γ/ω</em> are estimates computed from the profiles, not JOREK outputs.</p>
+<p>Each scan job starts with an axisymmetric state, checks its health, and then launches the separate toroidal-mode calculations from that state. The gate requires the minimum of ψ within 1e-3 (relative) of the equilibrium’s axis value, since a deeper minimum signals a blow-up, and positive density and temperature. Two keys that JOREK’s own IMAS input script sets (<code>eta_coul_log_dep</code>, <code>T_min_ZKpar</code>) don’t exist in <code>model303</code> and are left out.</p>
+<p><strong>Growth-rate analysis</strong> (<code>scripts/jorek/j5_growth.py</code>). γ is the least-squares slope of ½ ln E of the total (magnetic + kinetic) energy over an energy band. A phase counts as linear only if the two half-windows and the separate magnetic and kinetic fits agree within 2%, over at least 20 points. The band, 1e-15 to 1e-7, was chosen after inspecting the case (a) traces; the first rule, a steady per-step rate over the final segment, cannot work when every run ends in a solver abort and some modes exchange energy between the magnetic and kinetic parts every few steps. Mode location is the peak of the root-mean-square (RMS) perturbation over <span class="math inline">\(\psi_N\)</span> bins: axis if the peak is below 0.05, edge at or above 0.8, otherwise core. Since case (b), it is reported from both the temperature (<code>class</code>) and the flow perturbation (<code>class_u</code>). ω<em>ᵢ and γ/ω</em> are estimates computed from the profiles, not JOREK outputs.</p>
 </section>
 <section id="case-a-n-scan" class="level3">
 <h3 class="anchored" data-anchor-id="case-a-n-scan">Case (a): the EQDSK as given</h3>
@@ -627,14 +686,14 @@ Post-mortem: the edge mismatch came from the converter’s boundary (2026-10-16)
 <p>All four Δt = 0.5 runs have clean linear phases (spread ≤ 1.5%, band sensitivity ≤ 0.3%), keep their location, and end on the GMRES abort after it.</p>
 <p>The doubled grid never got past its axisymmetric start (<span class="claim">about 126 s per step against 9.7 s on 80 x 128 (13x); timed out after 43 of 50 steps, so no doubled-grid linear run started</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-229" class="cid st-measured">C-229</a>). Scaling the step cost by the same factor gives roughly 50–75 s per linear step; the n = 12 and 16 fit windows need about 700–800 steps, so about 10–17 h at 32 cores. These are estimates, not measurements; either way a linear run on this grid needs more than one 6 h job.</p>
 <p>The job also lost compute to a batch-script bug (<span class="claim">about 290 of 1046 core-h: after the last run ended the script waited on its watchdog (an empty wait list became a bare wait); fixed in both job scripts</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-232" class="cid st-measured">C-232</a>). The script waited on its background jobs other than the watchdog, <code>wait $(jobs -p | grep -v …)</code>. When that list was empty, the command became a bare <code>wait</code>, which also waits for the watchdog, and the watchdog never exits. Both J5 job scripts now skip the wait when the list is empty.</p>
-<p><em>Decision <a href="../../../Blog/tokamak-toolkit/decisions.html#oq-41">OQ-41</a>.</em> Case (a) is closed on the Δt check: n = 12 and 16 are “converged in Δt, grid not checked”, not quotable; the other six n are “not measured: core or axis mode faster”. The full check moves to case (b), with up to five one-node jobs of ≤ 6 h, each announced.</p>
+<p><em>Decision <a href="../../../Blog/tokamak-toolkit/decisions.html#oq-41">OQ-41</a>.</em> Case (a) is closed on the Δt check: n = 12 and 16 are “converged in Δt, grid not checked”, not accepted growth rates. Pedestal growth at the other six n is “not measured: core or axis mode faster”. The full check moves to case (b), with up to five one-node jobs of ≤ 6 h, each announced.</p>
 </section>
 <section id="case-b-equilibrium" class="level3">
 <h3 class="anchored" data-anchor-id="case-b-equilibrium">Case (b) equilibrium</h3>
 <p>Case (b) is the TORAX ITER hybrid state at 80 s: pressure from TORAX’s density and temperatures, FF′ from TORAX’s current density with the bootstrap current. The FF′ formula reproduces the EQDSK’s own FF′ from the CHEASE geometry to 2.4%.</p>
 <p>The first solve gave <span class="math inline">\(I_p\)</span> +3.7% (10.89 against 10.5 MA) and q +7.8% (median, <span class="math inline">\(\psi_N\)</span> 0.1–0.5), outside decision 2. The cause is structural: TORAX evolves the current on a fixed CHEASE geometry, so its state is not a Grad–Shafranov equilibrium, and a consistent equilibrium with the same p and j has different flux surfaces and q.</p>
-<p><em>Decision <a href="../../../Blog/tokamak-toolkit/decisions.html#oq-40">OQ-40</a> (a).</em> FF′ is multiplied by one factor k so that <span class="math inline">\(I_p\)</span> = 10.5 MA. Acceptance: <span class="math inline">\(I_p\)</span> within 1%, and p(<span class="math inline">\(\psi_N\)</span>) as TORAX’s by construction. The q difference from TORAX is reported as a known inconsistency of the fixed-geometry TORAX state. Rejected: (b) tuning FF′ until q matches, which moves the current profile away from TORAX’s; (c) a self-consistent free-boundary TORAX state first, a larger piece of work.</p>
-<p><strong>Convergence of the Grad–Shafranov iteration.</strong> Without under-relaxation every case (b) solve stalls (<span class="claim">the iteration cycles between two states for all 200 iterations (axis moves about 5 mm, residual about 7e-3); I_p +3.7% at FF’ x 1, −0.0002% at x 0.952, neither converged</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-234" class="cid st-measured">C-234</a>): the magnetic axis moves between R 6.2986 and 6.3038 m on alternate iterations. The 2026-10-16 solve already had this (residual 8.2e-3) and it was not flagged then. Case (b)’s FF′ is hollow, because the ramp-up current has not yet reached the core, so the axis is weakly pinned. JOREK’s <code>amix</code> 0.5 (<span class="math inline">\(\psi_\mathrm{new}\)</span> = 0.5 <span class="math inline">\(\psi_\mathrm{old}\)</span> + 0.5 <span class="math inline">\(\psi_\mathrm{solve}\)</span>) converges it to 1e-6 in 43 iterations.</p>
+<p><em>Decision <a href="../../../Blog/tokamak-toolkit/decisions.html#oq-40">OQ-40</a> (a).</em> FF′ is multiplied by one factor k so that <span class="math inline">\(I_p\)</span> = 10.5 MA. Acceptance: <span class="math inline">\(I_p\)</span> within 1%, and p(<span class="math inline">\(\psi_N\)</span>) as TORAX’s by construction. The q difference from TORAX is reported, rather than used as an acceptance criterion, because TORAX’s fixed geometry and evolved profiles are not a self-consistent equilibrium. Rejected: (b) tuning FF′ until q matches, which moves the current profile away from TORAX’s; (c) a self-consistent free-boundary TORAX state first, a larger piece of work.</p>
+<p><strong>Convergence of the Grad–Shafranov iteration.</strong> Without under-relaxation every case (b) solve stalls (<span class="claim">the iteration cycles between two states for all 200 iterations (axis moves about 5 mm, residual about 7e-3); I_p +3.7% at FF’ x 1, −0.0002% at x 0.952, neither converged</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-234" class="cid st-measured">C-234</a>): the magnetic axis moves between R 6.2986 and 6.3038 m on alternate iterations. The 2026-10-16 solve already had this (residual 8.2e-3) and it was not flagged then. Case (b)’s FF′ is hollow, because the ramp-up current has not yet reached the core, leaving the axis position weakly constrained. JOREK’s <code>amix</code> 0.5 (<span class="math inline">\(\psi_\mathrm{new}\)</span> = 0.5 <span class="math inline">\(\psi_\mathrm{old}\)</span> + 0.5 <span class="math inline">\(\psi_\mathrm{solve}\)</span>) converges it to 1e-6 in 43 iterations.</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -687,7 +746,7 @@ Post-mortem: the edge mismatch came from the converter’s boundary (2026-10-16)
 </section>
 <section id="case-b-n-scan" class="level3">
 <h3 class="anchored" data-anchor-id="case-b-n-scan">Case (b) n-scan</h3>
-<p>Job 1 of 5 used the case (a) job-2 protocol with three changes: the case directory, the job group, and the health gate’s reference flux on axis. It completed in 5 h 45 min (<span class="claim">no GMRES abort: all 8 runs reached the job time limit at t ≈ 4790 (about 4770 steps); final energies 1e-24 to 1e-20, below the 1e-15..1e-7 fit band, so no γ is fitted</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-236" class="cid st-measured">C-236</a>).</p>
+<p>The first job in the initially approved five-job allocation used the case (a) job-2 protocol with three changes: the case directory, the job group, and the health gate’s reference flux on axis. It completed in 5 h 45 min (<span class="claim">no GMRES abort: all 8 runs reached the job time limit at t ≈ 4790 (about 4770 steps); final energies 1e-24 to 1e-20, below the 1e-15..1e-7 fit band, so no γ is fitted</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-236" class="cid st-measured">C-236</a>).</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 20%">
@@ -742,8 +801,8 @@ Post-mortem: the edge mismatch came from the converter’s boundary (2026-10-16)
 <li><strong>Location.</strong> The growing flow perturbation of n = 20 sits at <span class="math inline">\(\psi_N\)</span> 0.95–1. The temperature perturbation still carries a broad, n-independent start-up component peaked at the axis, so the temperature-based class reads “axis” for every n.&nbsp;<code>j5_growth.py</code> now also reports <code>class_u</code>; case (a)’s classes are unchanged under it.</li>
 <li><strong>Energies.</strong> 1e-24 to 1e-20 at the end, below the case (a) band, so no γ is fitted.</li>
 </ul>
-<p><strong>Job 2</strong> continues every n from its own latest time slice, with unchanged inputs. JOREK’s time slices are full restart files, written by the same routine as <code>jorek_restart.h5</code>; a login-node restart of n = 20 resumed at t = 4771.11, step 4801.</p>
-<p><strong>The grid check does not fit as planned.</strong> Case (b)’s modes emerge from round-off only after t ≈ 3000–4500. A 160 × 256 run repeating that from scratch, at the estimated 30–75 s per step, needs about 40–100 h per mode, far beyond the remaining jobs. JOREK’s <code>jorek2_import_perturbation</code> needs identical grids, and the initial perturbation is hard-coded, so seeding the doubled grid with the 80 × 128 eigenmode would need a source patch. The options go to the owner after job 2.</p>
+<p><strong>Continuation planned after job 1.</strong> Job 2 resumes each n from its own latest time slice, with unchanged inputs. JOREK’s time slices are full restart files, written by the same routine as <code>jorek_restart.h5</code>; a login-node restart of n = 20 resumed at t = 4771.11, step 4801.</p>
+<p><strong>The grid check does not fit as planned.</strong> Case (b)’s modes emerge from round-off only after t ≈ 3000–4500. A 160 × 256 run repeating that from scratch, at the estimated 30–75 s per step, needs about 40–100 h per mode, far beyond the remaining jobs. JOREK’s <code>jorek2_import_perturbation</code> needs identical grids, and the initial perturbation is hard-coded, so seeding the doubled grid with the 80 × 128 eigenmode would need a source patch. At this stage, the options were scheduled for owner review after job 2.</p>
 </section>
 <section id="case-b-job2" class="level3">
 <h3 class="anchored" data-anchor-id="case-b-job2">Case (b) second job</h3>
@@ -795,8 +854,8 @@ Post-mortem: the edge mismatch came from the converter’s boundary (2026-10-16)
 </tbody>
 </table>
 <p>(<span class="claim">γ√(μ₀ρ₀) = 0.00218 (n = 12), 0.00192 (n = 16) and 0.00288 (n = 20), all with the flow perturbation peaked at ψ_N 0.925–0.975; fits over 2400–3400 points, half-window and magnetic/kinetic fits agreeing within 0.6%, and shifting the fit band by a decade changes γ by under 1e-4</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-244" class="cid st-preliminary">C-244</a>, <span class="claim">γ/ω<em>ᵢ = 0.054 (n = 12), 0.036 (n = 16), 0.043 (n = 20), against the EPED-like threshold 0.25; ω</em>ᵢ is an estimate from the profiles, not a JOREK output</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-245" class="cid st-preliminary">C-245</a>.) - <strong>Robustness.</strong> The largest disagreement between half-windows, or between the magnetic and kinetic fits, is 0.6% (n = 16). Shifting the band by a decade either way changes γ by less than 1e-4. - <strong>Order of events.</strong> The rule was fixed in the plan first. One look at interim output with the old case (a) band followed while the job ran. The rule’s code was then written by a session that had not seen the data.</p>
-<p><strong>Time-step check (job 3).</strong> n = 12, 16 and 20 each restart twice from the same job-2 slice, at Δt = 1 and Δt = 0.5. The slice is the first one at or after the mode’s rule-b window start (time-slice indices 7000, 6200 and 4900). The inputs are frozen with checksums, and the comparison window and the 5% test are fixed in <code>j5_dt_check.py</code> before the run. The same job runs the 160 × 256 axisymmetric start on the spare cores.</p>
-<p><strong>Grid check.</strong> A from-scratch doubled-grid check costs about 10–32 chained jobs (<span class="claim">repeating the slow emergence (4 decades only by t ≈ 4700–6900) plus a fit window on 160 × 256 means about 7000–9000 steps per mode, about 60–190 h at an estimated 30–75 s per step, so 10–32 chained jobs for the three modes run together</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-246" class="cid st-preliminary">C-246</a>). JOREK can’t start the fine grid from the coarse mode in this version: <code>jorek2_import_perturbation</code> needs identical grids, and <code>regrid</code> and <code>refinement</code> are marked as not working. <a href="../../../Blog/tokamak-toolkit/decisions.html#oq-43">OQ-43</a> asks the owner how to proceed. The recommendation is the grid check on case (a)’s two faster pedestal modes, with case (b) reported as converged in Δt only.</p>
+<p><strong>Time-step check planned for job 3.</strong> n = 12, 16 and 20 each restart twice from the same job-2 slice, at Δt = 1 and Δt = 0.5. The slice is the first one at or after the mode’s rule-b window start (time-slice indices 7000, 6200 and 4900). The inputs are frozen with checksums, and the comparison window and the 5% test are fixed in <code>j5_dt_check.py</code> before the run. The same job runs the 160 × 256 axisymmetric start on the spare cores.</p>
+<p><strong>Grid check.</strong> A from-scratch doubled-grid check costs about 10–32 chained jobs (<span class="claim">repeating the slow emergence (4 decades only by t ≈ 4700–6900) plus a fit window on 160 × 256 means about 7000–9000 steps per mode, about 60–190 h at an estimated 30–75 s per step, so 10–32 chained jobs for the three modes run together</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-246" class="cid st-preliminary">C-246</a>). JOREK can’t start the fine grid from the coarse mode in this version: <code>jorek2_import_perturbation</code> needs identical grids, and <code>regrid</code> and <code>refinement</code> are marked as not working. At this stage, <a href="../../../Blog/tokamak-toolkit/decisions.html#oq-43">OQ-43</a> asked the owner how to proceed. The recommendation was a grid check on case (a)’s two faster pedestal modes, with case (b) reported as converged in Δt only. The later decision and attempted case (b) grid check are recorded below.</p>
 </section>
 <section id="case-b-dt-check" class="level3">
 <h3 class="anchored" data-anchor-id="case-b-dt-check">Case (b) time-step check</h3>
@@ -847,11 +906,11 @@ Post-mortem: the edge mismatch came from the converter’s boundary (2026-10-16)
 </tr>
 </tbody>
 </table>
-<p>(<span class="claim">restarting n = 12, 16 and 20 from the same saved state at Δt = 1 and Δt = 0.5 changes γ by 1.3e-5, 9.6e-5 and 7.9e-5, against the 5% tolerance of decision 7; the location stays at the pedestal in both runs</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-248" class="cid st-measured">C-248</a>, <span class="claim">the Δt = 1 restarts reproduce the original job’s growth rate over the shared window to 9e-10–3e-8</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-249" class="cid st-measured">C-249</a>, <span class="claim">γ√(μ₀ρ₀) = 0.00218 (n = 12), 0.00192 (n = 16) and 0.00288 (n = 20), flow perturbation peaked at ψ_N 0.925–0.975; converged in time step (<a href="../../../Blog/tokamak-toolkit/claims.html#c-248">C-248</a>)</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-251" class="cid st-preliminary">C-251</a>.) - <strong>Result.</strong> All three pass the decision-7 time-step test by more than two orders of magnitude, with the flow perturbation at the edge in every run. Changing the start-up skip from 100 to 50 or 200 changes the relative changes by under 4%. - <strong>Doubled grid.</strong> The same job ran the 160 × 256 axisymmetric start on 64 spare cores: about 48 s per step, healthy at the end (<span class="claim">50 axisymmetric steps on the 160 × 256 grid in 40 min on 64 cores; the state passed its health check and is kept as the start for a grid check</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-250" class="cid st-measured">C-250</a>). It is kept as the starting state for whichever grid check <a href="../../../Blog/tokamak-toolkit/decisions.html#oq-43">OQ-43</a> selects.</p>
+<p>(<span class="claim">restarting n = 12, 16 and 20 from the same saved state at Δt = 1 and Δt = 0.5 changes γ by 1.3e-5, 9.6e-5 and 7.9e-5, against the 5% tolerance of decision 7; the location stays at the pedestal in both runs</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-248" class="cid st-measured">C-248</a>, <span class="claim">the Δt = 1 restarts reproduce the original job’s growth rate over the shared window to 9e-10–3e-8</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-249" class="cid st-measured">C-249</a>, <span class="claim">γ√(μ₀ρ₀) = 0.00218 (n = 12), 0.00192 (n = 16) and 0.00288 (n = 20), flow perturbation peaked at ψ_N 0.925–0.975; converged in time step (<a href="../../../Blog/tokamak-toolkit/claims.html#c-248">C-248</a>)</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-251" class="cid st-preliminary">C-251</a>.) - <strong>Result.</strong> All three pass the decision-7 time-step test by more than two orders of magnitude, with the flow perturbation at the edge in every run. Changing the start-up skip from 100 to 50 or 200 changes the relative changes by under 4%. - <strong>Doubled grid.</strong> The same job ran the 160 × 256 axisymmetric start on 64 spare cores: about 48 s per step, healthy at the end (<span class="claim">50 axisymmetric steps on the 160 × 256 grid in 40 min on 64 cores; the state passed its health check and is kept as the start for a grid check</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-250" class="cid st-measured">C-250</a>). It is kept as the starting state for the grid check subsequently selected in <a href="../../../Blog/tokamak-toolkit/decisions.html#oq-43">OQ-43</a>.</p>
 </section>
 <section id="case-b-grid-check" class="level3">
 <h3 class="anchored" data-anchor-id="case-b-grid-check">Case (b) grid check</h3>
-<p>The owner chose the full check from round-off (<a href="../../../Blog/tokamak-toolkit/decisions.html#oq-43">OQ-43</a> (b)). n = 12, 16 and 20 run again on 160 × 256. The grid is the only change; Δt = 1 and every other input are as on 80 × 128. Each mode starts from the doubled-grid axisymmetric state of the time-step job. Six-hour jobs form a chain, and each job restarts every mode from its own latest time slice, which carries the energy history. Fixed before any 160 × 256 linear step, with every input frozen by checksum: - <strong>Comparison</strong> (<code>j5_grid_check.py</code>). Rule b is applied to both grids unchanged. A mode passes decision 7 if both fits are linear, the flow perturbation peaks at the edge on both grids, and γ changes by at most the 5% tolerance. The 80 × 128 values recompute exactly from the saved runs. The 160 × 256 fit over the 80 × 128 decade band is reported but not gated. - <strong>Chain stop.</strong> A mode needs no further job once its record reaches the top of its 80 × 128 fit window: 9.04, 9.72 and 10.0 decades above its minimum for n = 12, 16 and 20. It also stops if it ends on the GMRES abort. - <strong>Memory gate.</strong> The job script starts runs one at a time. It starts the next only if the memory left after the first-step peaks seen so far is at least 1.3 times the largest peak.</p>
+<p>The owner chose the full check from round-off (<a href="../../../Blog/tokamak-toolkit/decisions.html#oq-43">OQ-43</a> (b)). The execution plan below restarts n = 12, 16 and 20 on 160 × 256. Its final status is incomplete, as recorded in the <a href="#grid-budget-disposition">resource disposition</a>. The grid is the only change; Δt = 1 and every other input are as on 80 × 128. Each mode starts from the doubled-grid axisymmetric state of the time-step job. Six-hour jobs form a chain, and each job restarts every mode from its own latest time slice, which carries the energy history. Fixed before any 160 × 256 linear step, with every input frozen by checksum: - <strong>Comparison</strong> (<code>j5_grid_check.py</code>). Rule b is applied to both grids unchanged. A mode passes decision 7 if both fits are linear, the flow perturbation peaks at the edge on both grids, and γ changes by at most the 5% tolerance. The 80 × 128 values recompute exactly from the saved runs. The 160 × 256 fit over the 80 × 128 decade band is reported but not gated. - <strong>Chain stop.</strong> A mode needs no further job once its record reaches the top of its 80 × 128 fit window: 9.04, 9.72 and 10.0 decades above its minimum for n = 12, 16 and 20. It also stops if it ends on the GMRES abort. - <strong>Memory gate.</strong> The job script starts runs one at a time. It starts the next only if the memory left after the first-step peaks seen so far is at least 1.3 times the largest peak.</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 25%">
@@ -894,22 +953,24 @@ Post-mortem: the edge mismatch came from the converter’s boundary (2026-10-16)
 </tr>
 </tbody>
 </table>
-<p>(<span class="claim">one linear run on the 160 × 256 grid peaks at 234–238 GB during its first step (270 GB with 4 processes × 32 threads), about four times the 80 × 128 run; two runs fit on one node</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-270" class="cid st-measured">C-270</a>, <span class="claim">a linear step on the 160 × 256 grid takes 6.1 s with 4 processes × 32 threads, 11.2 s with 2 × 64 and 16 s with 2 × 32 (two runs per node); on 80 × 128 it takes 4.2 s with 2 × 16</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-271" class="cid st-measured">C-271</a>.) - In the first job the gate held n = 20 back after n = 12 and 16 had started, as designed. n = 20 now runs as a second chain on its own node, and a mode filter keeps each mode in one chain. - From the second job on, both chains run at 4 × 32. The 4 × 32 and 8 × 16 runs used for timing restart from the axisymmetric state and are not part of the chain. - About seven jobs in all are expected, against an approved envelope of 32.</p>
+<p>(<span class="claim">one linear run on the 160 × 256 grid peaks at 234–238 GB during its first step (270 GB with 4 processes × 32 threads), about four times the 80 × 128 run; two runs fit on one node</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-270" class="cid st-measured">C-270</a>, <span class="claim">a linear step on the 160 × 256 grid takes 6.1 s with 4 processes × 32 threads, 11.2 s with 2 × 64 and 16 s with 2 × 32 (two runs per node); on 80 × 128 it takes 4.2 s with 2 × 16</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-271" class="cid st-measured">C-271</a>.) - In the first job the gate held n = 20 back after n = 12 and 16 had started, as designed. n = 20 was assigned a second chain on its own node. A mode filter keeps each mode in one chain. - From the second job on, both chains run at 4 × 32. The 4 × 32 and 8 × 16 runs used for timing restart from the axisymmetric state and are not part of the chain. - The initial estimate was about seven jobs against an approved envelope of 32. The later resource forecast below supersedes that planning estimate.</p>
 </section>
 </section>
 <section id="ceilings" class="level2">
 <h2 class="anchored" data-anchor-id="ceilings">Ceilings</h2>
 <ul>
-<li>No growth rate passes decision 7 yet. Case (a)’s pedestal modes are converged in Δt only; case (b)’s three pedestal modes are converged in Δt at 80 × 128, and their grid check is running (<a href="../../../Blog/tokamak-toolkit/decisions.html#oq-43">OQ-43</a> (b)).</li>
+<li>No growth rate passes decision 7. Case (a)’s 160 × 256 check failed the 5% and location gates (<span class="claim">n = 12 shifts −25.4% (82.9 to 61.8 kHz, rms 0.0037) and n = 16 shifts −1.7% (70.6 to 69.4 kHz, rms 0.0017), with both flipping localization from edge to axis (psi_N = 0.01) in 3.34 node-h</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-330" class="cid st-measured">C-330</a>); case (b)’s Bezier-seeded n = 20 run dropped −60.2% below 80 × 128 (<span class="claim">2,160 s<sup>−1</sup> over 2,100 healthy steps (t = 22 to 2071, 1.08 decades growth, R<sup>2</sup> = 0.9988 on [1600, 2071], 3.75 node-h), −60.2% below 80 x 128 (5,419 s<sup>−1</sup>) and still slowly settling</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-331" class="cid st-preliminary">C-331</a>). Coarse 80 × 128 ITER high-n pedestal rates are therefore not spatially converged.</li>
 <li>The fixed boundary at the separatrix stabilises peeling modes artificially (no vacuum region).</li>
 <li>The case (b) equilibrium is not TORAX’s: q differs by up to about 14% in the core (<span class="claim">median q difference +10.7% (psi_N 0.1–0.5), +3.2% (0.5–0.9), −4.9% (0.9–0.95); q95 4.64 against 4.89, q_min 1.84 against 1.64</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-235" class="cid st-measured">C-235</a>), by construction of <a href="../../../Blog/tokamak-toolkit/decisions.html#oq-40">OQ-40</a> (a).</li>
-<li>A doubled-grid check of slowly emerging modes costs several node-days: one 160 × 256 linear run needs about 235 GB, so a node holds two (<span class="claim">one linear run on the 160 × 256 grid peaks at 234–238 GB during its first step (270 GB with 4 processes × 32 threads), about four times the 80 × 128 run; two runs fit on one node</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-270" class="cid st-measured">C-270</a>).</li>
+<li>Doubled-grid runs cost roughly 850–960 core-h for one to two modes (<span class="claim">11.04 of 20.0 node-h spent (2,827 core-h across 8 jobs; 8.96 node-h unused), with 160 x 256 runs costing roughly 850–960 core-h for 1–2 modes against the 500 core-h/state surrogate gate</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-334" class="cid st-reviewed">C-334</a>) and need about 235 GB per run (<span class="claim">one linear run on the 160 × 256 grid peaks at 234–238 GB during its first step (270 GB with 4 processes × 32 threads), about four times the 80 × 128 run; two runs fit on one node</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-270" class="cid st-measured">C-270</a>), which exceeds the pre-registered 500 core-h/state gate for training an online surrogate.</li>
+<li>MAST-U FreeGSNKE → IMAS → JOREK axisymmetric stepping succeeds after boundary smoothing (<span class="claim">0.95× contraction and m &lt;= 8 Fourier smoothing remove X-point Jacobian inversion (Z = ±1.05 m), pass check_grid, and complete 50 axisymmetric steps (t = 21.11) with positive density and temperature</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-333" class="cid st-measured">C-333</a>), but stops on an IMAS-versus-JOREK poloidal-flux sign mismatch in the health check; linear scans are not yet run.</li>
 <li>The grid set-up abort under OpenMP is unexplained; it is to be reported upstream.</li>
 </ul>
 </section>
 <section id="changelog" class="level2">
 <h2 class="anchored" data-anchor-id="changelog">Changelog</h2>
 <ul>
+<li>2026-11-28: fine-grid checks (Option 0B and Bezier-seeded Option 0A), reusable Tier A coupling (<code>tkit.physics.jorek_stability</code> and <code>tkit jorek-check</code>), MAST-U feasibility, and L1 closeout verdict under <a href="../../../Blog/tokamak-toolkit/decisions.html#oq-53">OQ-53</a> (entry 109, draft pending owner review).</li>
 <li>2026-10-26: case (b) grid check started, set-up and cost (<a href="../../../Blog/tokamak-toolkit/log/81-grid-check-of-the-case-b-pedestal-modes-set-up-and-cost.html">entry 81</a>).</li>
 <li>2026-10-25: case (b) time-step check passes for n = 12, 16, 20 (<a href="../../../Blog/tokamak-toolkit/log/75-time-step-check-of-the-case-b-pedestal-modes.html">entry 75</a>).</li>
 <li>2026-10-25: case (b) n-scan, second job: three pedestal modes grow (<a href="../../../Blog/tokamak-toolkit/log/73-case-b-n-scan-three-pedestal-modes.html">entry 73</a>).</li>
@@ -918,17 +979,49 @@ Post-mortem: the edge mismatch came from the converter’s boundary (2026-10-16)
 <li>2026-10-16: equilibrium on the EQDSK separatrix (<a href="../../../Blog/tokamak-toolkit/log/67-iter-equilibrium-on-the-eqdsk-separatrix.html">entry 67</a>).</li>
 <li>2026-10-16: scope, build and regression checks (<a href="../../../Blog/tokamak-toolkit/log/63-jorek-integration-scoped-and-built.html">entry 63</a>); adapter and run wrapper (<a href="../../../Blog/tokamak-toolkit/log/64-jorek-adapter-and-runner.html">entry 64</a>); ITER hybrid equilibrium (<a href="../../../Blog/tokamak-toolkit/log/65-iter-hybrid-equilibrium-in-jorek.html">entry 65</a>).</li>
 </ul>
-<hr>
-<p><em>JOREK acknowledgement.</em> JOREK is developed by the JOREK team and is open source under the GNU LGPL v3. Results here use JOREK at commit <code>01a52be3</code>. Citations: M. Hoelzl et al., Nuclear Fusion 61, 065001 (2021); M. Hoelzl et al., Nuclear Fusion 66, 116006 (2026). For a list of JOREK team members, refer to the author list of M. Hoelzl, G.T.A. Huijsmans, F.J. Artola, E. Nardon, M. Becoulet, N. Schwarz, A. Cathey, S.J.P. Pamela et al., Nuclear Fusion 64, 112016 (2024).</p>
 </section>
 <section id="grid-budget-disposition" class="level2">
 <h2 class="anchored" data-anchor-id="grid-budget-disposition">Fine-grid resource disposition</h2>
-<p>An independent native-output replay preserves the unchanged comparison rule and reproduces the retained incomplete result for each selected mode (<span class="claim">all three selected fine-grid checks remain incomplete; the measured-cost projection exceeds the existing compute envelope and further submissions stop</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-291" class="cid st-preliminary">C-291</a>). The mode-specific restart states satisfy the existing health checks. Scheduler records and the complete chain reconcile consumed allocations; no recorded link remains active.</p>
-<p>The resource diagnostic fits the logarithm of magnetic-plus-kinetic mode energy over several recent windows. It takes the largest positive slope, extrapolates to the original decade target, and divides the remaining simulated time by the latest link’s achieved advance. Modes sharing a node are counted together; the separate mode chain adds its cost. A mode with no positive recent slope has no finite forecast. These calculations estimate cost and do not replace the frozen linear-phase fit or yield a physical growth-rate claim.</p>
-<p>Even the optimistic finite part of the current projection exceeds the existing envelope, before assigning any cost to the mode without a forecast. Future slopes could change. This is a scenario based on retained progress, not a rigorous lower bound. The existing owner condition stops additional submissions at this point. Unused nominal allocations cannot be consumed after that gate has fired.</p>
-<p>The fine-grid outcomes remain incomplete. The private decision package retains the exact projection, raw energy parents, healthy restart hashes, accounting and an unchanged next-link plan. A partial continuation would require an explicit owner resource and stopping-rule disposition; no physics, seeding, target or comparison tolerance is changed.</p>
+<p>The earlier round-off fine-grid chain stopped incomplete; no recorded job in either chain remains active. An independent analysis of the saved native outputs applied the unchanged comparison rule and reproduced that result for every selected mode (<span class="claim">all three selected fine-grid checks remain incomplete; the measured-cost projection exceeds the existing compute envelope and further submissions stop</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-291" class="cid st-preliminary">C-291</a>). The mode-specific restart states passed the existing health checks, and scheduler records agreed with the resources consumed by the complete job chains.</p>
+<p>The resource diagnostic estimated how much more compute would reach the original energy-growth target by fitting the logarithm of magnetic-plus-kinetic energy over recent windows, taking the largest positive slope, and extrapolating to the target. Even the optimistic finite part of that forecast exceeded the approved resource envelope, before assigning any cost to the mode with no positive recent slope. The owner’s stopping condition therefore prevented further submissions from round-off.</p>
+</section>
+<section id="l1-coupling-and-closeout" class="level2">
+<h2 class="anchored" data-anchor-id="l1-coupling-and-closeout">Fine-grid seeding, Tier A coupling, and L1 closeout</h2>
+<p>Under <a href="../../../Blog/tokamak-toolkit/decisions.html#oq-53">OQ-53</a> (2026-11-27), the owner authorised a bounded campaign (20.0 node-h cap) to test fine-grid seeding, promote the J5 scripts into a reusable Tier A interface, test MAST-U and ITER EPEDNN scenarios, and settle JOREK’s role in the toolkit.</p>
+<section id="phase-0-bezier-eigenmode-seeding-and-160-256-checks" class="level3">
+<h3 class="anchored" data-anchor-id="phase-0-bezier-eigenmode-seeding-and-160-256-checks">Phase 0: Bezier eigenmode seeding and 160 × 256 checks</h3>
+<ul>
+<li><strong>Cubic Bezier eigenmode transfer (<code>scripts/jorek/j5_seed_fine_grid.py</code>).</strong> J5’s mesh refinement from 80 × 128 to 160 × 256 is non-dyadic (79 to 159 radial elements), so simple node copying does not apply. The seeder maps each coarse-grid bicubic Bezier patch onto the fine-grid control points via 2D Newton-Raphson inversion and the exact Jacobian derivative transform, achieving <span class="claim">1.97 × 10<sup>−6</sup> m coordinate RMS residual with bit-for-bit n = 0 preservation across the 79 to 159 radial subdivision</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-329" class="cid st-tested">C-329</a>.</li>
+<li><strong>Option 0B: case (a) n = 12, 16 at 160 × 256.</strong> Both modes reached clean linear phases but failed the unchanged Decision 7 criterion (<span class="claim">n = 12 shifts −25.4% (82.9 to 61.8 kHz, rms 0.0037) and n = 16 shifts −1.7% (70.6 to 69.4 kHz, rms 0.0017), with both flipping localization from edge to axis (psi_N = 0.01) in 3.34 node-h</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-330" class="cid st-measured">C-330</a>): n = 12 shifted −25.4% (82.9 to 61.8 kHz, rms 0.0037), n = 16 shifted −1.7% (70.6 to 69.4 kHz, rms 0.0017), and both flipped spatial localization from <code>edge</code> to <code>axis</code> (<span class="math inline">\(\psi_N = 0.01\)</span>).</li>
+<li><strong>Option 0A: Bezier-seeded case (b) n = 20 at 160 × 256.</strong> The seeder ran cleanly on its first solver execution, completing 2,100 healthy steps and measuring <span class="claim">2,160 s<sup>−1</sup> over 2,100 healthy steps (t = 22 to 2071, 1.08 decades growth, R<sup>2</sup> = 0.9988 on [1600, 2071], 3.75 node-h), −60.2% below 80 x 128 (5,419 s<sup>−1</sup>) and still slowly settling</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-331" class="cid st-preliminary">C-331</a>. Both Option 0B and Option 0A show that 80 × 128 is not yet grid-converged for ITER high-n pedestal modes.</li>
+</ul>
+</section>
+<section id="phase-1-reusable-tier-a-coupling-architecture" class="level3">
+<h3 class="anchored" data-anchor-id="phase-1-reusable-tier-a-coupling-architecture">Phase 1: Reusable Tier A coupling architecture</h3>
+<p>The J5 coupling workflow was promoted into the library while keeping JOREK strictly outside <code>jax.jit</code> and <code>lax.scan</code>:</p>
+<ul>
+<li><code>src/tkit/physics/jorek_stability.py</code> (<code>TIER = "A"</code>, host-side) automates FF′ / <code>amix</code> plasma-current reconciliation and radial <span class="math inline">\(\Delta q / q\)</span> diagnostics.</li>
+<li><code>src/tkit/adapters/jorek.py</code> adds a typed <code>StabilityResult</code> and IMAS Data Dictionary 4.1.1 <code>mhd_linear</code> and <code>mhd</code> export.</li>
+<li><code>python -m tkit.cli jorek-check</code> provides a CLI entrypoint with <code>--dry-run</code> cluster freezing and fake-executable lifecycle tests.</li>
+<li>Verification: <span class="claim">75 of 75 JOREK unit tests and 4 of 4 independent regression tests pass in standard and TKIT_TIER_A_ONLY=1 modes</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-332" class="cid st-tested">C-332</a>.</li>
+</ul>
+</section>
+<section id="phase-2-scenario-preparation-and-bounded-execution" class="level3">
+<h3 class="anchored" data-anchor-id="phase-2-scenario-preparation-and-bounded-execution">Phase 2: Scenario preparation and bounded execution</h3>
+<p>Eleven checksum-bound dry-run cases were frozen across ITER EPEDNN versus prescribed pedestal, MAST-U FreeGSNKE → IMAS → JOREK, and an n = 1 internal-kink check.</p>
+<ul>
+<li><strong>MAST-U feasibility.</strong> The raw FreeGSNKE double-null separatrix inverted the <code>check_grid</code> Jacobian at the X-point corners (<span class="math inline">\(Z = \pm 1.05\,\mathrm{m}\)</span>). Contracting the boundary by 0.95× and applying <span class="math inline">\(m \le 8\)</span> Fourier smoothing resolved the inversion and completed all 50 axisymmetric steps cleanly (<span class="claim">0.95× contraction and m &lt;= 8 Fourier smoothing remove X-point Jacobian inversion (Z = ±1.05 m), pass check_grid, and complete 50 axisymmetric steps (t = 21.11) with positive density and temperature</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-333" class="cid st-measured">C-333</a>), stopping only on an IMAS-versus-JOREK <span class="math inline">\(\psi\)</span> sign-convention mismatch in the health check.</li>
+<li><strong>ITER EPEDNN.</strong> Caught cleanly by the axisymmetric health gate before spending linear-scan compute: its lower-<span class="math inline">\(\beta_p\)</span> equilibrium requires FF′ reconciliation before time-stepping.</li>
+</ul>
+</section>
+<section id="phase-3-owner-gate-c-l1-closeout-verdict" class="level3">
+<h3 class="anchored" data-anchor-id="phase-3-owner-gate-c-l1-closeout-verdict">Phase 3: Owner Gate C — L1 closeout verdict</h3>
+<p>Total bounded campaign spend was <span class="claim">11.04 of 20.0 node-h spent (2,827 core-h across 8 jobs; 8.96 node-h unused), with 160 x 256 runs costing roughly 850–960 core-h for 1–2 modes against the 500 core-h/state surrogate gate</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-334" class="cid st-reviewed">C-334</a>. Because measured 160 × 256 runs cost roughly 850–960 core-h for one to two modes — exceeding the pre-registered <span class="math inline">\(\ge 500\)</span> core-h/state surrogate gate — and 80 × 128 is not grid-converged for ITER high-n pedestal modes, JOREK coupling closes at <strong>L1 offline stability auditing</strong> (<code>tkit.physics.jorek_stability</code> and <code>tkit jorek-check</code>). An L3 JOREK-trained surrogate inside <code>lax.scan</code> is not pursued.</p>
+<hr>
+<p><em>JOREK acknowledgement.</em> JOREK is developed by the JOREK team and is open source under the GNU LGPL v3. Results here use JOREK at commit <code>01a52be3</code>. Citations: M. Hoelzl et al., Nuclear Fusion 61, 065001 (2021); M. Hoelzl et al., Nuclear Fusion 66, 116006 (2026). For a list of JOREK team members, refer to the author list of M. Hoelzl, G.T.A. Huijsmans, F.J. Artola, E. Nardon, M. Becoulet, N. Schwarz, A. Cathey, S.J.P. Pamela et al., Nuclear Fusion 64, 112016 (2024).</p>
 
 
+</section>
 </section>
 
 </main> <!-- /main -->

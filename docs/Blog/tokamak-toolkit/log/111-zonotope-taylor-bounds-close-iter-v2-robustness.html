@@ -6,9 +6,9 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-10-02">
+<meta name="dcterms.date" content="2026-11-28">
 
-<title>TGLF built, checked and timed for the M2 datasets – Vignesh Gopakumar</title>
+<title>Zonotope-Taylor binary64 bounds close ITER v2 local robustness and tighten EPEDNN – Vignesh Gopakumar</title>
 <style>
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
@@ -71,7 +71,7 @@ ul.task-list li input[type="checkbox"] {
 
 
 <link rel="stylesheet" href="../../../styles.css">
-<link rel="stylesheet" href="../toktoit.css">
+<link rel="stylesheet" href="../tokamak-toolkit.css">
 </head>
 
 <body class="nav-fixed">
@@ -107,6 +107,10 @@ ul.task-list li input[type="checkbox"] {
     <a class="nav-link" href="../../../Blog/blog.html"> 
 <span class="menu-text">Blog</span></a>
   </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../Blog/tokamak-toolkit/index.html"> 
+<span class="menu-text">Tokamak Toolkit</span></a>
+  </li>  
 </ul>
           </div> <!-- /navcollapse -->
             <div class="quarto-navbar-tools">
@@ -124,9 +128,11 @@ ul.task-list li input[type="checkbox"] {
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">TGLF built, checked and timed for the M2 datasets</h1>
+<h1 class="title">Zonotope-Taylor binary64 bounds close ITER v2 local robustness and tighten EPEDNN</h1>
   <div class="quarto-categories">
+    <div class="quarto-category">built</div>
     <div class="quarto-category">measured</div>
+    <div class="quarto-category">decision</div>
   </div>
   </div>
 
@@ -138,7 +144,7 @@ ul.task-list li input[type="checkbox"] {
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">October 2, 2026</p>
+      <p class="date">November 28, 2026</p>
     </div>
   </div>
   
@@ -151,45 +157,50 @@ ul.task-list li input[type="checkbox"] {
 
 
 <div class="entry-meta">
-<p><span class="chip measured">measurement</span> Entry 16 · milestone M2</p>
+<p><span class="chip built">new component</span> <span class="chip measured">measurement</span> <span class="chip decision">decision</span> Entry 111 · milestone M4</p>
 </div>
-<p>M2 produces the training data for the surrogates of M3. The surrogates replace a turbulence model: given local plasma parameters (gradients, safety factor q, magnetic shear, plasma shape, beta), it returns the turbulent heat and particle fluxes (see the <a href="../../../Blog/toktoit/primer.html">Primer</a>). The neural transport model used so far, QLKNN, was trained at a fixed aspect ratio of 3 with no shaping input. MAST-U is a spherical tokamak with an aspect ratio near 1.6, so it is outside that training set, and the brief assumes retraining.</p>
-<p>The data comes from TGLF, a quasilinear turbulence model from General Atomics’ GACODE suite. The owner pointed to the public GACODE repository; it is Apache-2.0, so TGLF and anything trained on it are open (Tier A). We built GACODE on the cluster’s CPU nodes, together with CGYRO, the nonlinear gyrokinetic code in the same suite, which the owner wants for spot checks of TGLF at M4 (<a href="../../../Blog/toktoit/decisions.html#oq-15">OQ-15</a>).</p>
-<section id="what-was-checked" class="level2">
-<h2 class="anchored" data-anchor-id="what-was-checked">What was checked</h2>
-<p>Each part was checked against the suite’s own reference results, not against toktoit code: TGLF’s regression cases, the in-process wrapper that TORAX uses to call TGLF, TORAX’s own TGLF transport-model tests, and CGYRO’s regression suite: <span class="claim">TGLF 9/9 regression cases; tglf2py wrapper 11/11; TORAX TGLF transport-model tests 3/3; CGYRO 21/21</span><a href="../../../Blog/toktoit/claims.html#c-069" class="cid st-measured">C-069</a>. TORAX 1.4.3 needed one upstream TGLF fix, applied as a patch.</p>
-<p>One cluster job (<a href="../../../Blog/toktoit/decisions.html#oq-14">OQ-14</a>) then measured the cost of a TGLF case on inputs drawn from the M2 sampling spaces, with the settings the datasets use: SAT2 saturation rule (as in the TGLF-based network distributed with TORAX, so the two can be compared later), both magnetic-field perturbations on, three species. Result: <span class="claim">2.2-2.5 s per case alone, 2.6 s median in a 64-worker pool; about 700 core-hours per 10^6 cases</span><a href="../../../Blog/toktoit/claims.html#c-068" class="cid st-measured">C-068</a>. Every case in the timing run completed with finite fluxes. At this cost a dataset of 10<sup>5</sup> cases fits in under an hour on one node, so cost does not limit the sample size.</p>
-<p>The same job ran TGLF as TORAX’s transport model on TORAX’s ITER hybrid example. It did not complete a step: <span class="claim">fails at the first step: NaN fluxes on the axis face, about 10^6 gyro-Bohm units on the edge face (<a href="../../../Blog/toktoit/ceilings.html#k-015">K-015</a>)</span><a href="../../../Blog/toktoit/claims.html#c-070" class="cid st-measured">C-070</a>. TORAX’s own TGLF tests pass on the same node, and every TGLF call outside TORAX runs, so the failure is in how the case is set up (no radial domain that excludes the axis and the pedestal) rather than in the build. This is recorded as ceiling <a href="../../../Blog/toktoit/ceilings.html#k-015">K-015</a>. It does not block the datasets, which call TGLF directly, but it must be fixed before TGLF can serve as a reference inside TORAX at M3 and M4.</p>
+<p>Following the M5 Taylor-model deployment, the owner approved testing validated <code>binary64</code> second-order Taylor arithmetic on the M4 neural surrogates (<a href="../../../Blog/tokamak-toolkit/decisions.html#oq-55">OQ-55</a>). First-order <code>CROWN</code> bounds had left three gaps in M4: hundred-fold looseness on the nonlinear <code>EPEDNN</code> pedestal trajectory box, three inconclusive (<code>unknown</code>) local-robustness states on <code>ITER transport v2</code> (<span class="claim">12 states proved, three unknown and five outside domain under the actual local-robustness tolerance</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-326" class="cid st-measured">C-326</a>), and uncoupled per-member looseness on the structured electron-cyclotron (<code>EC</code>) ensemble (<a href="../../../Blog/tokamak-toolkit/technical/verification.html#zonotope-taylor-bounds">technical details</a>).</p>
+<section id="correlation-preserving-taylor-arithmetic" class="level2">
+<h2 class="anchored" data-anchor-id="correlation-preserving-taylor-arithmetic">Correlation-preserving Taylor arithmetic</h2>
+<p>Standard scalar-remainder Taylor models suffer from the wrapping effect on residual networks: whenever a remainder interval passes through a linear layer <code>W</code>, multiplying by <code>|W|</code> discards inter-neuron sign cancellations. In <code>tkit.verify.taylor_bounds</code> (<code>ZonotopeTaylor2</code>), we keep a second-order polynomial <code>(z0, a, H)</code> in input coordinates together with symbolic zonotope error generators <code>G * eps</code> propagated through signed <code>W</code> using C99 <code>FE_DOWNWARD</code> and <code>FE_UPWARD</code> outward rounding. High-dimensional quadratic forms are enclosed in <code>O(D^3)</code> operations via symmetric eigendecomposition, and positive <code>log10</code> transport coordinates use an exact monotone interval bijection before Taylor initialization.</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
-<th>check</th>
-<th>result</th>
+<th>surrogate &amp; property</th>
+<th>historical CROWN result</th>
+<th><code>ZonotopeTaylor2</code> (<code>binary64</code>) result</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>install checks</td>
-<td><span class="claim">TGLF 9/9 regression cases; tglf2py wrapper 11/11; TORAX TGLF transport-model tests 3/3; CGYRO 21/21</span><a href="../../../Blog/toktoit/claims.html#c-069" class="cid st-measured">C-069</a></td>
+<td><code>EPEDNN</code> (<code>pedestal-iter/v1</code>) V5</td>
+<td>wide non-zero-excluding upper intervals</td>
+<td>fortyfold-tighter trajectory bounds (<span class="claim">64-leaf outward-rounded binary64 Zonotope-Taylor bounds narrow GH0 pedestal pressure to [0.0442, 0.0584] MPa (41.0× tighter than CROWN) and width to [0.0348, 0.0413] psi_norm (44.7× tighter), cutting worst-case width/sample-span from 119.1× to 1.98×</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-338" class="cid st-tested">C-338</a>)</td>
 </tr>
 <tr class="even">
-<td>cost per TGLF case</td>
-<td><span class="claim">2.2-2.5 s per case alone, 2.6 s median in a 64-worker pool; about 700 core-hours per 10^6 cases</span><a href="../../../Blog/toktoit/claims.html#c-068" class="cid st-measured">C-068</a></td>
+<td><code>ITER transport v2</code> V6 local</td>
+<td>twelve proved, three unknown (<span class="claim">12 states proved, three unknown and five outside domain under the actual local-robustness tolerance</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-326" class="cid st-measured">C-326</a>)</td>
+<td>all in-domain states proved (<span class="claim">all 15 in-domain V6 states proved, zero unknown and five outside domain at one leaf, tightening previously unknown states 0, 3157 and 7893 from 1.71×, 1.63× and 1.39× of tolerance to 0.039×, 0.121× and 0.100× (13.4×–43.8× tighter)</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-339" class="cid st-tested">C-339</a>)</td>
 </tr>
 <tr class="odd">
-<td>TGLF inside TORAX, ITER hybrid</td>
-<td><span class="claim">fails at the first step: NaN fluxes on the axis face, about 10^6 gyro-Bohm units on the edge face (<a href="../../../Blog/toktoit/ceilings.html#k-015">K-015</a>)</span><a href="../../../Blog/toktoit/claims.html#c-070" class="cid st-measured">C-070</a></td>
+<td><code>EC</code> (<code>ec/v1</code>) interior local</td>
+<td>five uncoupled member passes</td>
+<td>coupled ensemble tightening (<span class="claim">coupled five-member binary64 Zonotope-Taylor bounds tighten interior 1% and 2% EC boxes by 9.0× (40.5× to 4.49× sample span) and 16.6× while running about 5× faster than five uncoupled CROWN passes</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-340" class="cid st-tested">C-340</a>)</td>
 </tr>
 </tbody>
 </table>
 </section>
-<section id="where-this-stands" class="level2">
-<h2 class="anchored" data-anchor-id="where-this-stands">Where this stands</h2>
-<p>M2 is in progress. The datasets that use this build are in <a href="../../../Blog/toktoit/log/17-tglf-datasets-mastu-iter.html">entry 17</a>.</p>
-<p>Technical details → <a href="../../../Blog/toktoit/technical/datasets.html#tglf">Datasets: TGLF</a>. Decisions → <a href="../../../Blog/toktoit/decisions.html#oq-14">OQ-14</a>, <a href="../../../Blog/toktoit/decisions.html#oq-15">OQ-15</a>.</p>
+<section id="closing-iter-v2-v6-and-tightening-v5" class="level2">
+<h2 class="anchored" data-anchor-id="closing-iter-v2-v6-and-tightening-v5">Closing ITER v2 V6 and tightening V5</h2>
+<p>Propagating a single input perturbation vector simultaneously across all twenty <code>ITER transport v2</code> ensemble members in training space before the monotone inverse signed-log transform eliminates inter-member dependency loss. Without splitting a single box, <code>ZonotopeTaylor2</code> proves every in-domain V6 state under the unchanged tolerance, resolving all three previously inconclusive test indices while keeping the five domain-crossing boxes explicitly excluded (<span class="claim">all 15 in-domain V6 states proved, zero unknown and five outside domain at one leaf, tightening previously unknown states 0, 3157 and 7893 from 1.71×, 1.63× and 1.39× of tolerance to 0.039×, 0.121× and 0.100× (13.4×–43.8× tighter)</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-339" class="cid st-tested">C-339</a>).</p>
+<p>On <code>EPEDNN</code>, sensitivity-guided binary partitioning with <code>ZonotopeTaylor2</code> captures cross-input curvatures across the power-law branch, <code>tanh</code>-GELU trunk, squaring map, and density scaling, tightening pedestal pressure and width certificates by more than fortyfold with negligible IEEE directed-rounding overhead (<span class="claim">64-leaf outward-rounded binary64 Zonotope-Taylor bounds narrow GH0 pedestal pressure to [0.0442, 0.0584] MPa (41.0× tighter than CROWN) and width to [0.0348, 0.0413] psi_norm (44.7× tighter), cutting worst-case width/sample-span from 119.1× to 1.98×</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-338" class="cid st-tested">C-338</a>). On <code>EC</code>, coupling all five ensemble members tightens interior local boxes substantially (<span class="claim">coupled five-member binary64 Zonotope-Taylor bounds tighten interior 1% and 2% EC boxes by 9.0× (40.5× to 4.49× sample span) and 16.6× while running about 5× faster than five uncoupled CROWN passes</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-340" class="cid st-tested">C-340</a>), whereas <code>CROWN</code> remains tighter on the full high-dimensional launcher domain.</p>
+</section>
+<section id="retained-verification-boundaries" class="level2">
+<h2 class="anchored" data-anchor-id="retained-verification-boundaries">Retained verification boundaries</h2>
+<p>All historical <code>v1</code> and <code>fresh/</code> CROWN artifacts remain untouched. New <code>v2</code> output-bound records and <code>local-taylor-binary64.json</code> carry hash-checked provenance verified in CI (<a href="../../../Blog/tokamak-toolkit/decisions.html#oq-55">OQ-55</a>). Deep five-block <code>Transport v1</code> global bare-network bounds (<code>[K-030](/Blog/tokamak-toolkit/ceilings.qmd#k-030)</code>, <code>[K-033](/Blog/tokamak-toolkit/ceilings.qmd#k-033)</code>) still require the served envelope (<code>[OQ-46](/Blog/tokamak-toolkit/decisions.qmd#oq-46)</code>), and coupled-loop <code>EC</code> states at domain boundaries retain their <code>[OQ-45](/Blog/tokamak-toolkit/decisions.qmd#oq-45)</code> exclusion.</p>
 <div class="entry-links">
-<p><strong>Technical details →</strong> <a href="../../../Blog/toktoit/technical/datasets.html#tglf">Datasets › tglf</a><br>
-<strong>Decisions →</strong> <a href="../../../Blog/toktoit/decisions.html#oq-14">OQ-14</a> · <a href="../../../Blog/toktoit/decisions.html#oq-15">OQ-15</a></p>
+<p><strong>Technical details →</strong> <a href="../../../Blog/tokamak-toolkit/technical/verification.html#zonotope-taylor-bounds">Verification › zonotope taylor bounds</a><br>
+<strong>Decisions →</strong> <a href="../../../Blog/tokamak-toolkit/decisions.html#oq-46">OQ-46</a> · <a href="../../../Blog/tokamak-toolkit/decisions.html#oq-52">OQ-52</a> · <a href="../../../Blog/tokamak-toolkit/decisions.html#oq-55">OQ-55</a></p>
 </div>
 
 
@@ -630,11 +641,11 @@ window.document.addEventListener("DOMContentLoaded", function (event) {
     </div>
   </div>
 </footer>
-<div class="toktoit-footer">
-Code and first draft by Claude (Anthropic), working to a brief by Vignesh Gopakumar,
+<div class="tk-footer">
+Code and first draft by Claude (Anthropic) and Codex, working to a brief by Vignesh Gopakumar,
 who reviewed and approved this page.
-<a href="../../../Blog/toktoit/about.html">How this is built</a> ·
-<a href="../../../Blog/toktoit/index.html">toktoit home</a>
+<a href="../../../Blog/tokamak-toolkit/about.html">How this is built</a> ·
+<a href="../../../Blog/tokamak-toolkit/index.html">Tokamak Toolkit home</a>
 </div>
 
 

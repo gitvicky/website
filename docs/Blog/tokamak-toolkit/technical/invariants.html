@@ -230,6 +230,7 @@ window.Quarto = {
 <section id="purpose" class="level2">
 <h2 class="anchored" data-anchor-id="purpose">Purpose</h2>
 <p>The rules every other section relies on, and for each one the mechanism that enforces it. A rule that exists only as a convention is marked as such.</p>
+<p>These are implementation contracts: precision, units, data layout, compiled-code purity and dependency isolation. Their enforcement is separate from physical validation. Read the original core-loop restrictions below alongside the later <a href="../../../Blog/tokamak-toolkit/technical/coupling-loop.html#fixed-step-driver">TORAX driver</a> and <a href="../../../Blog/tokamak-toolkit/technical/solver-learning.html">adaptive research solver</a>, which have explicitly different execution and differentiation paths.</p>
 </section>
 <section id="numerical-and-physical-conventions" class="level2">
 <h2 class="anchored" data-anchor-id="numerical-and-physical-conventions">Numerical and physical conventions</h2>
@@ -245,7 +246,7 @@ window.Quarto = {
 </section>
 <section id="purity-inside-compiled-code" class="level2">
 <h2 class="anchored" data-anchor-id="purity-inside-compiled-code">Purity inside compiled code</h2>
-<p>The whole simulation compiles to one program. Inside it: no file I/O, no tracking or logging calls, and no Python <code>if</code> on a traced value. Tracking happens on the host after <code>simulate</code> returns. Loops are <code>lax.scan</code> of fixed length, never <code>while_loop</code>, so reverse-mode differentiation works and cost is predictable. <em>Partly enforced</em>: the differentiability tests (see <a href="../../../Blog/tokamak-toolkit/technical/tests.html">tests</a>) fail if an unbounded loop appears in a differentiated path. The purity rule is enforced by review only. An impure call inside <code>jit</code> does not fail: it runs once, silently, while the function is being traced, and never again, which is exactly why the rule exists.</p>
+<p>The original fixed-step core loop compiles to one program. Inside it: no file I/O, no tracking or logging calls, and no Python <code>if</code> on a traced value. Tracking happens on the host after <code>simulate</code> returns. Loops are <code>lax.scan</code> of fixed length, never <code>while_loop</code>, so reverse-mode differentiation works and cost is predictable. <em>Partly enforced</em>: the differentiability tests (see <a href="../../../Blog/tokamak-toolkit/technical/tests.html">tests</a>) fail if an unbounded loop appears in a differentiated path. The purity rule is enforced by review only. An impure call inside <code>jit</code> does not fail: it runs once, silently, while the function is being traced, and never again, which is exactly why the rule exists.</p>
 </section>
 <section id="tiers" class="level2">
 <h2 class="anchored" data-anchor-id="tiers">Open and gated code</h2>
@@ -269,7 +270,7 @@ window.Quarto = {
 <span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>        wrapper.__tier__ <span class="op">=</span> <span class="st">"B"</span></span>
 <span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> wrapper</span>
 <span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> deco</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<p>The isolation test runs in a subprocess, replaces every gated package in <code>sys.modules</code> with <code>None</code> (so any import of it raises), imports every <code>tkit</code> module, and asserts none of them pulled a gated package in. <em>Enforced by</em> <code>tests/tier_a/test_tier_isolation.py</code>. No Tier B module exists yet; the machinery is in place for M2 and M5.</p>
+<p>The isolation test runs in a subprocess, replaces every gated package in <code>sys.modules</code> with <code>None</code> (so any import of it raises), imports every <code>tkit</code> module, and asserts none of them pulled a gated package in. <em>Enforced by</em> <code>tests/tier_a/test_tier_isolation.py</code>. At the original scaffold stage, no Tier B module existed; the machinery was prepared for M2 and M5. Later data-driver scope is recorded under <a href="../../../Blog/tokamak-toolkit/technical/datasets.html">datasets</a>.</p>
 </section>
 <section id="versions" class="level2">
 <h2 class="anchored" data-anchor-id="versions">Versions</h2>

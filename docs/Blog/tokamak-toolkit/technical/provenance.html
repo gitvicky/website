@@ -67,6 +67,9 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Search"
   }
 }</script>
+<script src="../../../site_libs/quarto-diagram/mermaid.min.js"></script>
+<script src="../../../site_libs/quarto-diagram/mermaid-init.js"></script>
+<link href="../../../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
 
 
 <link rel="stylesheet" href="../../../styles.css">
@@ -164,6 +167,29 @@ ul.task-list li input[type="checkbox"] {
 <section id="purpose" class="level2">
 <h2 class="anchored" data-anchor-id="purpose">Purpose</h2>
 <p>Invariant 6: every artifact records the code, version, configuration and tier that produced it. It is also the link between a number on this site and the run behind it: each row in the <a href="../../../Blog/tokamak-toolkit/claims.html">claims register</a> names a commit, and each stored artifact names its commit and config hash.</p>
+<p>An <strong>artifact</strong> is a saved output, such as a dataset, model or run trace. A <strong>digest</strong> is a hash of its bytes. Matching digests establish that the recorded files have not changed; they do not establish that the physics or analysis is correct.</p>
+<div class="tk-mermaid" tabindex="0" role="region" aria-label="Scrollable diagram">
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+<pre class="mermaid mermaid-js">#| fig-cap: "Evidence can be followed from a public claim back to a saved artifact, its inputs and its producing configuration."
+#| fig-alt: "A public claim points to a run or test record. That record identifies the output artifact and provenance. Provenance binds the artifact digest, input digests, configuration and code revision."
+%%{init: {"flowchart": {"useMaxWidth": false}}}%%
+flowchart TD
+  claim["Public claim"] --&gt; run["Named run or test"]
+  run --&gt; artifact["Saved result and provenance"]
+  artifact --&gt; output["Output digest"]
+  artifact --&gt; inputs["Parent input digests"]
+  artifact --&gt; config["Resolved configuration and code revision"]
+</pre>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+</div>
 </section>
 <section id="the-record" class="level2">
 <h2 class="anchored" data-anchor-id="the-record">The record</h2>
@@ -269,6 +295,7 @@ ul.task-list li input[type="checkbox"] {
 </tbody>
 </table>
 <p>Per-step series: on-axis electron and ion temperature and density, stored thermal energy, the solver’s convergence state and iteration count, sawtooth crashes, the guard’s verdict and the fraction of radial faces handed to the fallback model (toy loop: also the final iteration residual and the ensemble spread of the transport coefficients).</p>
+<p>For the TORAX driver, the guard series is recomputed on accepted states. It is a post-step rejection diagnostic, not a count of fallback calls during nonlinear iterations; see <a href="../../../Blog/tokamak-toolkit/technical/guard.html">the guard’s recording limits</a>.</p>
 <p><strong>Algorithm.</strong> The compiled loop returns its whole trace (one row per step) at the end. Only then, on the host, is each step’s row written as one metrics record. Nothing inside the compiled code calls the tracker, so tracking cannot change the numbers or the compiled program.</p>
 <p><strong>Alerts.</strong> A condition the owner must see raises a named alert, recorded in the event log, printed to the terminal, and sent to the mirror as a critical alert:</p>
 <table class="caption-top table">

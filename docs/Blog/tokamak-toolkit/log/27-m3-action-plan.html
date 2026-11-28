@@ -68,6 +68,9 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Search"
   }
 }</script>
+<script src="../../../site_libs/quarto-diagram/mermaid.min.js"></script>
+<script src="../../../site_libs/quarto-diagram/mermaid-init.js"></script>
+<link href="../../../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
 
 
 <link rel="stylesheet" href="../../../styles.css">
@@ -157,10 +160,34 @@ ul.task-list li input[type="checkbox"] {
 <div class="entry-meta">
 <p><span class="chip decision">decision</span> Entry 27 · milestone M3</p>
 </div>
-<p>We have written a dependency-ordered <a href="../../../Blog/tokamak-toolkit/action-plan.html">action plan</a> for the remaining surrogate work. It distinguishes completed local validation from performance measurements, reference choices and subsequent verification.</p>
+<p>We have written a dependency-ordered <a href="../../../Blog/tokamak-toolkit/action-plan.html">action plan</a> for the remaining surrogate work. It shows which tasks can proceed in parallel and which must wait for a reference choice, a measured result or review.</p>
 <p>The local transport checks are complete: <span class="claim">15 gradient, JIT, fallback and discrete-balance checks pass across RAPTOR and ITER hybrid in each mode</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-146" class="cid st-tested">C-146</a>. The final-model matched runtime comparison remains open because its compute run was cancelled before execution. The next performance step is to resolve that cancellation, agree a fresh bounded submission and compare the final surrogate with reference transport at matched settings. Newton profiling stays separate from the linear-solver timing comparison.</p>
 <p>In parallel, the owner can choose the reference solvers or datasets for radio-frequency (RF) and pedestal responses. That decision must specify channels, outputs, units, criteria and Tier A fallbacks. The existing guards, grouped dataset interfaces and baseline trainer are ready for those references; no predictive RF or pedestal model is trained.</p>
 <p>After reference selection, we label a small grouped baseline, inspect errors and physical integrals, agree accuracy targets, train ensembles and integrate them into TORAX behind guards. Gradient, balance, fallback and coupled cost checks then define completion.</p>
+<div class="tk-mermaid" tabindex="0" role="region" aria-label="Scrollable diagram">
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+<pre class="mermaid mermaid-js">#| fig-cap: "Conceptual completion plan. Transport timing and RF/pedestal work proceed separately before M3 review."
+#| fig-alt: "One branch resolves the comparison job and measures final transport timing. A second selects RF and pedestal references, labels and trains models, and checks guarded coupling. Both feed M3 completion, followed by verification."
+%%{init: {"flowchart": {"useMaxWidth": false}}}%%
+flowchart TD
+    T["Resolve transport comparison job"] --&gt; R["Measure final-model runtime"]
+    F["Choose RF and pedestal references"] --&gt; L["Label baseline and agree accuracy targets"]
+    L --&gt; E["Train and integrate guarded models"]
+    E --&gt; C["Check derivatives, balance, fallback and cost"]
+    R --&gt; M["Review M3 acceptance criteria"]
+    C --&gt; M
+    M --&gt; V["M4 verification and calibration"]
+</pre>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+</div>
 <p>M3 closes only when all its required surrogate tasks meet the accuracy, differentiable execution and speed-up criteria. Verification follows: agreed properties and trajectory tolerances, formal proofs, uncertainty calibration, reference comparisons and certification review. Local sampled checks remain distinct from those certificates.</p>
 <p>This documentation update selects no new physics closure and submits no compute job. The build log now follows the same sequence as the internal plan.</p>
 <p>Technical details → <a href="../../../Blog/tokamak-toolkit/technical/surrogates.html#next">Next steps</a>.</p>

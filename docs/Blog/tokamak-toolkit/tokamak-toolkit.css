@@ -153,6 +153,11 @@ table.claims .tol, table.claims .caveat { color: var(--tk-muted); font-size: 0.8
 /* Mermaid diagrams fit the content width (Mermaid caps them at their natural size) */
 main.content svg.mermaid-js { max-width: 100% !important; height: auto; }
 
+/* Narrative and technical diagrams retain readable labels and scroll within the page. */
+.tk-mermaid { overflow-x: auto; }
+main.content .tk-mermaid svg.mermaid-js { max-width: none !important; }
+.tk-mermaid:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
 /* home page diagrams (inline SVG from blog/figures/make_*.py): full
    width up to its drawn size; below 760px it scrolls sideways instead of shrinking the text */
 .tk-flow { overflow-x: auto; }

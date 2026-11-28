@@ -68,6 +68,9 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Search"
   }
 }</script>
+<script src="../../../site_libs/quarto-diagram/mermaid.min.js"></script>
+<script src="../../../site_libs/quarto-diagram/mermaid-init.js"></script>
+<link href="../../../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
 
 
 <link rel="stylesheet" href="../../../styles.css">
@@ -157,10 +160,30 @@ ul.task-list li input[type="checkbox"] {
 <div class="entry-meta">
 <p><span class="chip measured">measurement</span> Entry 49 · milestone M4</p>
 </div>
-<p>The owner approved the prepared local replay once. The solver completed with finite, converged profiles, but the comparison stopped because a face served by the candidate used fallback in the saved physics reference: <span class="claim">the single approved replay finishes in 65 seconds within its 240-second bound, with 40 finite converged steps and 146 passing integrity checks; comparison exits with a reference-coverage failure at candidate-served face 4, normalized radius 0.16</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-189" class="cid st-measured">C-189</a>.</p>
-<p>That reference cannot establish the formal temperature criterion for this candidate. The failing face stays in its actual served mask. We neither intersect masks nor substitute the historical baseline mask for acceptance. The saved trajectory, source snapshot, provenance and failure logs remain available; no solver retry was made.</p>
-<p>The supplementary comparisons retain mixed results: <span class="claim">candidate/baseline serve 15/13 faces with 11 overlapping; fixed-baseline-mask candidate T_e/T_i errors are 42.1252%/48.1182%, versus baseline 35.3331%/49.1458%; candidate whole-profile errors are 29.7365%/41.8856%, and own-mask descriptive distances to the hybrid reference are 29.8865%/40.0063%</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-190" class="cid st-preliminary">C-190</a>. Electron temperature worsens on the fixed baseline mask. Smaller whole-profile errors and lower descriptive distances on the candidate’s own faces do not establish improved coupled accuracy. Those own-mask distances compare against a trajectory containing fallback at the uncovered face and are explicitly ineligible for acceptance.</p>
-<p>Raw guard reconstruction matches every saved accepted-state face. Rejections decrease: <span class="claim">candidate rejects 415/1040 accepted-state face records (39.9038%), versus baseline 466/1040 (44.8077%); exclusive candidate reasons are 341 model-box exits, 50 excessive diffusivities and 24 excessive convection values, with exact raw guard reconstruction</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-191" class="cid st-measured">C-191</a>. This is accepted-state accounting; it does not measure intermediate solver calls, and the owner has not set a fallback-rate acceptance threshold.</p>
+<p>The candidate’s coupled run completed with finite, converged profiles, but it cannot be scored against the formal temperature criterion. At one radial cell face the candidate uses its surrogate while the saved reference uses fallback transport, not the reference physics code: <span class="claim">the single approved replay finishes in 65 seconds within its 240-second bound, with 40 finite converged steps and 146 passing integrity checks; comparison exits with a reference-coverage failure at candidate-served face 4, normalized radius 0.16</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-189" class="cid st-measured">C-189</a>. This was the single owner-approved local replay.</p>
+<p>The criterion requires reference-physics coverage wherever the candidate is served. The uncovered face therefore stays in the candidate’s selection mask; removing it or using the older baseline’s mask would change the comparison. The saved trajectory, source snapshot, provenance and failure logs remain available; no solver retry was made.</p>
+<p>The supplementary comparisons retain mixed results: <span class="claim">candidate/baseline serve 15/13 faces with 11 overlapping; fixed-baseline-mask candidate T_e/T_i errors are 42.1252%/48.1182%, versus baseline 35.3331%/49.1458%; candidate whole-profile errors are 29.7365%/41.8856%, and own-mask descriptive distances to the hybrid reference are 29.8865%/40.0063%</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-190" class="cid st-preliminary">C-190</a>. Electron temperature agreement worsens on the faces selected by the historical baseline. Smaller whole-profile errors and lower descriptive distances on the candidate’s own faces do not establish improved coupled accuracy. The distances on candidate-served faces include comparison with fallback at the uncovered face. They are explicitly ineligible for acceptance.</p>
+<p>Reconstructing guard decisions from the raw diagnostics matches every saved face at every accepted state. Rejections decrease: <span class="claim">candidate rejects 415/1040 accepted-state face records (39.9038%), versus baseline 466/1040 (44.8077%); exclusive candidate reasons are 341 model-box exits, 50 excessive diffusivities and 24 excessive convection values, with exact raw guard reconstruction</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-191" class="cid st-measured">C-191</a>. This is accepted-state accounting; it does not measure intermediate solver calls, and the owner has not set a fallback-rate acceptance threshold.</p>
+<div class="tk-mermaid" tabindex="0" role="region" aria-label="Scrollable diagram">
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+<pre class="mermaid mermaid-js">#| fig-cap: "Reference coverage must pass before temperature accuracy can be judged."
+#| fig-alt: "For a face served by the candidate, check whether the reference uses its physics code. If it does, compare temperatures. If it uses fallback, the formal criterion is not evaluable."
+%%{init: {"flowchart": {"useMaxWidth": false}}}%%
+flowchart TD
+  Face["Face served by candidate"] --&gt; Coverage{"Reference uses physics code?"}
+  Coverage --&gt;|Yes| Compare["Compare temperatures"]
+  Coverage --&gt;|No: fallback| Stop["Formal criterion not evaluable"]
+</pre>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+</div>
 <p>The historical reference lacks raw rejection reasons. Repeating identical reference compute would not establish that the missing face becomes admissible. Its cause and a physically justified remedy need review before a new reference request. A separate sampling experiment can also be prepared from training-only evidence, with original holdouts and the physical contract preserved. Neither experiment has been authorized.</p>
 <p><a href="../../../Blog/tokamak-toolkit/ceilings.html#k-030">K-030</a> remains open. The current model and guard stay selected, and nothing has been synchronized or replaced.</p>
 <p><strong>What’s next.</strong> Review the reference-coverage failure and bounded follow-up proposal before new training or coupled compute. Formal certification remains unfinished.</p>

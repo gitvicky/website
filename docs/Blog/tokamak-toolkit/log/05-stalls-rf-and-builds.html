@@ -158,7 +158,7 @@ ul.task-list li input[type="checkbox"] {
 <div class="entry-meta">
 <p><span class="chip measured">measurement</span> <span class="chip built">new component</span> Entry 5 · milestone M1</p>
 </div>
-<p>Entry 3 left an open issue: with small fixed time steps, the nonlinear solver reported non-converged steps late in the current ramp-up. Smaller steps should make the solve easier, so we investigated before building on these runs.</p>
+<p>Entry 3 found solver stalls late in the ITER current ramp-up, even with small time steps. We traced them to the solver’s line search: the rule that shortens an update when it makes the equations’ residual larger. This entry also records the analytic radio-frequency (RF) heating wrapper and two external-code builds needed for M1.</p>
 <section id="checking-the-plasma" class="level2">
 <h2 class="anchored" data-anchor-id="checking-the-plasma">Checking the plasma</h2>
 <p>First we checked whether anything changes physically in that time window. The plasma current, minimum safety factor, heating and ohmic power, density and internal inductance are all smooth. Stepping through one step at a time, the transport coefficients are also smooth, with no model switching on or off. Only the outermost grid points sit at their floor value, and they do so for the whole run.</p>
@@ -193,7 +193,7 @@ ul.task-list li input[type="checkbox"] {
 </tbody>
 </table>
 <p>The failures are real, they barely change the result, and a solver setting removes them. Changing a solver setting to remove a warning is a decision the brief reserves for the owner, so the defaults are unchanged, the stalls are reported, and the owner decides (<a href="../../../Blog/tokamak-toolkit/decisions.html#oq-5">OQ-5</a>). The published references do not show this, because TORAX’s adaptive stepping, which we disabled, would have retried those steps with a smaller step.</p>
-<p>A converged step and one that stopped early with an acceptable answer give the same profiles. Only the solver’s status flag distinguishes them, which is why the flag is recorded in the trace.</p>
+<p>Here, converged steps and early stops can give indistinguishable profiles. The solver’s status flag still distinguishes them, which is why the flag is recorded in the trace.</p>
 </section>
 <section id="rf-heating-and-two-builds" class="level2">
 <h2 class="anchored" data-anchor-id="rf-heating-and-two-builds">RF heating and two builds</h2>

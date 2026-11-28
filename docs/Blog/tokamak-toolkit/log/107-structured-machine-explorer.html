@@ -157,9 +157,9 @@ ul.task-list li input[type="checkbox"] {
 <div class="entry-meta">
 <p><span class="chip built">new component</span> Entry 107 · milestone M5</p>
 </div>
-<p>We reorganised the ITER and MAST-U explorer so readers can establish the scenario before interpreting the module map. Both machine routes now follow the same reading sequence: scenario assumptions, coupled time step, module interfaces, surrogate selection, and evidence. Section controls move keyboard focus without replacing the selected machine/module link.</p>
+<p>We reorganised the ITER and MAST-U explorer so readers can establish the scenario before interpreting the module map. Both machine routes now follow the same reading sequence: scenario assumptions, coupled time step, module interfaces, surrogate selection, and evidence. Section controls move keyboard focus while preserving the link to the selected machine and module, so readers can return directly to that view.</p>
 <p>The scenario summary distinguishes evolving profiles from fixed inputs and work outside the demonstrated scope. A notation reference defines units, radial locations, model names and the difference between accepted states and nonlinear trials. Physics panels start open and retain the reader’s expanded or collapsed preference when changing modules.</p>
-<p>Equilibrium, heating and boundary descriptions now use the selected machine’s actual route. The ITER equilibrium panel describes reading prescribed CHEASE geometry. The MAST-U heating and edge panels describe prescribed sources and boundaries. The guard example states that binary routing is conceptual; a separate note identifies ITER’s continuous transport closure. The offline JOREK stability branch is hidden from the flowchart and module navigation for now; its technical documentation remains available. Existing stability bookmarks open the core solver.</p>
+<p>Equilibrium, heating and boundary descriptions now use the selected machine’s actual route. The ITER equilibrium panel describes reading geometry computed by CHEASE and held fixed for the transport calculation. The MAST-U heating and edge panels describe prescribed sources and boundaries. The guard demonstration illustrates a binary choice between surrogate and fallback. It also explains that the current ITER transport closure blends them continuously near the boundary. The offline JOREK stability calculation is hidden from the flowchart and module navigation for now; its technical documentation remains available. Existing stability bookmarks open the core solver.</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 50%">
@@ -186,7 +186,7 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 </tbody>
 </table>
-<p>The browser checks cover section focus, retained deep links, machine-specific interfaces, physics-panel preferences and narrow layouts with the reference panels open. Existing checks still exercise playback, guard routing and evidence controls. These are interface checks from the same implementation workflow, not independent physics validation. The publication check also exercises the rendered Quarto landing page, with a page-specific width correction so the explorer fits phone screens alongside the older scrollable diagrams.</p>
+<p>The browser checks cover section focus, retained deep links, machine-specific interfaces, physics-panel preferences and narrow layouts with the reference panels open. Existing checks still exercise playback, guard routing and evidence controls. These are interface checks from the same implementation workflow, not independent physics validation. The publication check also exercises the rendered Quarto landing page. A page-specific width correction keeps the explorer usable on phone screens alongside the older scrollable diagrams.</p>
 <p>No numerical result, claim value or generated scientific test statistic changes. Existing evidence and unresolved MAST-U accuracy limits remain visible. The owner approved publication of this presentation update.</p>
 <p>Technical details: <a href="../../../Blog/tokamak-toolkit/technical/explorer.html">Interactive modelling explorer</a>.</p>
 <div class="entry-links">

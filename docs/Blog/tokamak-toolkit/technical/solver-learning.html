@@ -67,6 +67,9 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Search"
   }
 }</script>
+<script src="../../../site_libs/quarto-diagram/mermaid.min.js"></script>
+<script src="../../../site_libs/quarto-diagram/mermaid-init.js"></script>
+<link href="../../../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
 
   <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
   <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
@@ -194,6 +197,8 @@ window.Quarto = {
 </header>
 
 
+<p>The accepted numerical baseline combines a changed transport closure with a stricter solver and complete rollback of rejected time steps. This page describes those three parts, the acceptance tests, and the full-ensemble result. The earlier learned-damping experiments remain at the end as research history; no learned solver benefit is claimed.</p>
+<p>Start with <a href="#continuous-closure">the closure and nonlinear solve</a>, then <a href="#rejected-step-rollback">step acceptance</a> and the <a href="#full-ensemble-convergence">trajectory comparison</a>. A <em>closure</em> specifies how plasma profiles determine transport coefficients. A <em>residual</em> measures how far a proposed state is from satisfying the chosen discrete equation.</p>
 <div class="callout callout-style-default callout-important callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -204,29 +209,53 @@ Full ensemble: numerical convergence passed
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><span class="claim">all 33 original cases reach five seconds at all three maximum-step settings: 99 of 99 valid trajectories and 264 of 264 passing endpoint comparisons</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-305" class="cid st-measured">C-305</a>. <span class="claim">the largest changes are 0.219% for coarse-to-middle and 0.0423% for middle-to-fine, both below the 1% acceptance limit</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-306" class="cid st-measured">C-306</a>. The successful result uses the continuous transport closure described below. The original hard-switch study and the historical uncertainty report retain their original outcomes. Production defaults have not been silently replaced.</p>
+<p><span class="claim">all 33 original cases reach five seconds at all three maximum-step settings: 99 of 99 valid trajectories and 264 of 264 passing endpoint comparisons</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-305" class="cid st-measured">C-305</a>. <span class="claim">the largest changes are 0.219% for coarse-to-middle and 0.0423% for middle-to-fine, both below the 1% acceptance limit</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-306" class="cid st-measured">C-306</a>. The successful result uses the continuous transport closure described below. The original hard-switch study and the historical uncertainty report retain their original outcomes. Production defaults have not been silently replaced. The later <a href="../../../Blog/tokamak-toolkit/decisions.html#oq-52">OQ-52</a> <a href="../../../Blog/tokamak-toolkit/technical/uncertainty.html#baseline-pilot-closeout">closeout</a> accepts the frozen closure and grants reduced-scope M5 sign-off. Full current-baseline uncertainty propagation and derivative agreement remain incomplete.</p>
 </div>
 </div>
 <section id="continuous-closure" class="level2">
 <h2 class="anchored" data-anchor-id="continuous-closure">Continuous closure and a strict solve</h2>
 <p>The experimental integration addresses three distinct failure mechanisms: a discontinuous transport closure near admissibility boundaries, an iteration whose stabilization can change its nonlinear target, and unsuccessful proposals being allowed to advance a state. The completed method combines closure regularization with a strict native Newton solve and adaptive rollback (<span class="claim">the new research baseline uses a continuous guarded closure, Newton trials accepted only after residual decrease, and adaptive rollback of the complete state and auxiliary data</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-304" class="cid st-measured">C-304</a>). The final test does not isolate a single change as the cause of success.</p>
-<p>Let <span class="math inline">\(c_s\)</span> be an admissible surrogate coefficient and <span class="math inline">\(c_f\)</span> the existing fallback. For a normalized margin <span class="math inline">\(m\)</span> into an accepted domain, define</p>
+<p>Let <span class="math inline">\(c_s\)</span> be an admissible surrogate coefficient and <span class="math inline">\(c_f\)</span> the existing fallback. Let <span class="math inline">\(m\)</span> denote the normalized distance inside an accepted domain. Each transition uses the smooth step function below, and the combined weight <span class="math inline">\(w\)</span> blends the surrogate and fallback:</p>
 <p><span class="math display">\[
 S(z)=\begin{cases}0&amp;z\leq0,\\z^2(3-2z)&amp;0&lt;z&lt;1,\\1&amp;z\geq1.\end{cases}
 \qquad c=c_f+w(c_s-c_f).
 \]</span></p>
-<p>The weight is a product of smooth margin factors for the model input box, wrapper box, low heat coefficients and coefficient caps. It vanishes when the declared guard test on the actual candidate rejects it. Invalid surrogate values are masked to finite fallback <em>before</em> multiplication, so zero weight cannot carry an inadmissible NaN into the result. The original model weights and admissible domains stay fixed. This changes the closure near its boundaries; continuity is not permission to extrapolate outside the guard.</p>
+<p>The dimensionless argument <span class="math inline">\(z\)</span> places a margin within its declared transition width. The weight <span class="math inline">\(w\)</span> is a product of smooth margin factors for the model input box, wrapper box, low heat coefficients and coefficient caps. It vanishes when the declared guard test on the actual candidate rejects it. Invalid surrogate values are masked to finite fallback <em>before</em> multiplication, so zero weight cannot carry an inadmissible NaN into the result. The original model weights and admissible domains stay fixed. This changes the closure near its boundaries; continuity is not permission to extrapolate outside the guard.</p>
 <p>Particle transport also needs a smooth handover between its diffusion and convection representations. The candidate uses complementary weights around the existing normalized density-gradient threshold. Both coefficient branches remain finite before blending. Native radial coefficient smoothing stays fixed in the ensemble test. A local conversion identity does not prove that later coefficient smoothing and finite-volume interpolation preserve particle flux. A direct particle-flux formulation has not been used for this pass.</p>
-<p>The implicit time step uses the native unstabilized finite-volume residual. Newton differentiates that residual and solves its linearized system. Its line search accepts a finite trial only when the actual residual decreases by the declared Armijo rule. Failure retains the previous accepted Newton iterate and returns failure metadata. An optimizer’s termination or a native status flag alone does not establish physical acceptance.</p>
+<p>The implicit time step uses the native unstabilized finite-volume residual. Newton differentiates that residual and solves its linearized system. Its line search accepts a finite trial only when the actual residual decreases by the declared Armijo rule. Failure retains the previous accepted Newton iterate and returns failure metadata. Ending the nonlinear iteration and accepting the time step are separate decisions. An optimizer’s termination or a native status flag alone does not establish physical acceptance.</p>
 </section>
 <section id="rejected-step-rollback" class="level2">
 <h2 class="anchored" data-anchor-id="rejected-step-rollback">Physical acceptance and rejected-step rollback</h2>
-<p>For each evolving physical channel, retain cell terms <span class="math inline">\(s\)</span>, <span class="math inline">\(t\)</span> and <span class="math inline">\(q\)</span> for storage, transport and combined sources, with cell widths <span class="math inline">\(\Delta\rho_j\)</span>. The independent auditor reconstructs</p>
+<p>For each evolving physical channel, retain cell terms <span class="math inline">\(s\)</span>, <span class="math inline">\(t\)</span> and <span class="math inline">\(q\)</span> for storage, transport and combined sources, with cell widths <span class="math inline">\(\Delta\rho_j\)</span>. For channel <span class="math inline">\(k\)</span> and cell <span class="math inline">\(j\)</span>, the independent auditor reconstructs the normalized absolute physical imbalance:</p>
 <p><span class="math display">\[
 \eta_k=\frac{\sum_j|s_{jk}-(t_{jk}+q_{jk})|\,\Delta\rho_j}
 {\sum_j(|s_{jk}|+|t_{jk}|+|q_{jk}|)\,\Delta\rho_j}.
 \]</span></p>
-<p>The terms are grouped before normalization exactly as in the declared physical equation. Finite positive reference scales are required. Separate global balance ratios include storage, edge flux, sources and pinning. The exact native residual is retained independently of these physical channel ratios. Acceptance requires all channel gates, global balance, finite profiles, positive temperatures and density, finite quantities of interest and a successful solver flag. An explicit sawtooth reset stops this validation. <span class="claim">maximum accepted physical-channel L1 is 1.76 × 10<sup>−9</sup> against a 10<sup>−8</sup> gate, and native mean L1 is 1.01 × 10<sup>−14</sup> against 10<sup>−10</sup>; no crash occurs</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-307" class="cid st-measured">C-307</a>.</p>
+<p>The numerator sums the magnitude of each cell’s imbalance. The denominator sums the magnitudes of the storage, transport and source contributions, using the same cell widths. Terms are grouped before normalization exactly as in the declared physical equation, so cancellation between channels cannot hide a failed channel. Finite positive reference scales are required. Separate global balance ratios include storage, edge flux, sources and pinning. The exact native residual is retained independently of these physical channel ratios. Acceptance requires all channel gates, global balance, finite profiles, positive temperatures and density, finite quantities of interest and a successful solver flag. An explicit sawtooth reset stops this validation. <span class="claim">maximum accepted physical-channel L1 is 1.76 × 10<sup>−9</sup> against a 10<sup>−8</sup> gate, and native mean L1 is 1.01 × 10<sup>−14</sup> against 10<sup>−10</sup>; no crash occurs</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-307" class="cid st-measured">C-307</a>.</p>
+<p>There are two levels of rejection. A failed Newton line search keeps the last Newton iterate. A rejected <em>time step</em> restores the previous accepted plasma state and all auxiliary data before retrying with a smaller step.</p>
+<div class="tk-mermaid" tabindex="0" role="region" aria-label="Scrollable diagram">
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+<pre class="mermaid mermaid-js">#| fig-cap: "Nonlinear solution and scientific acceptance are separate gates before time advances."
+#| fig-alt: "A complete saved state starts a Newton trial. A failed solve or physical check restores the saved state and reduces the step. Only a successful solve and all physical checks allow a new accepted state."
+%%{init: {"flowchart": {"useMaxWidth": false}}}%%
+flowchart TD
+    A["Save accepted state and auxiliary data"] --&gt; B["Solve proposed step with Newton"]
+    B --&gt; C{"Solver and physical checks pass?"}
+    C --&gt;|Yes| D["Commit new state and advance time"]
+    C --&gt;|No| E["Restore complete saved state"]
+    E --&gt; F["Halve step; enforce retry limits"]
+    F --&gt; B
+</pre>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+</div>
 <p>Pseudocode for the research adapter:</p>
 <pre class="text"><code>save the complete old state and auxiliary post-processing data
 propose a native implicit step no larger than the current maximum
@@ -236,7 +265,7 @@ otherwise: restore both, halve the proposal, retain the rejection
 stop if the minimum step or attempt budget is exhausted
 recover the step gradually, never beyond the declared maximum</code></pre>
 <p><span class="claim">372,141 accepted proposals and 2,659 rejected proposals are retained in 23,100 raw chunks; rejected-step rollback and retry schedules pass reconstruction</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-308" class="cid st-measured">C-308</a>. The raw auditor checks the retry schedule and cross-step profile continuity, including rejected old-state identity. Accepted density representations receive only the documented floating-point conversion allowance; rejected old-state drift remains a failure. Complete auxiliary-state rollback is enforced by the frozen retry source and synthetic controls. Per-trial profile records alone do not independently certify every auxiliary leaf.</p>
-<p>The reusable opt-in module has an older global-only acceptance helper. The successful ensemble instead uses the frozen research <code>runner.py</code> and <code>advance.py</code>, which add the channelwise and native residual gates and stop on an event. A caller of the reusable module does not automatically inherit this full validation protocol.</p>
+<p>The reusable opt-in module has an older global-only acceptance helper. The successful ensemble instead uses the frozen research <code>runner.py</code> and <code>advance.py</code>, which add the channelwise and native residual gates and stop on an event. Calling the reusable module alone does not reproduce this full validation protocol; the reported result belongs to the frozen research adapters.</p>
 </section>
 <section id="declared-numerical-parameters" class="level2">
 <h2 class="anchored" data-anchor-id="declared-numerical-parameters">Declared numerical parameters</h2>
@@ -270,8 +299,8 @@ recover the step gradually, never beyond the declared maximum</code></pre>
 </section>
 <section id="full-ensemble-convergence" class="level2">
 <h2 class="anchored" data-anchor-id="full-ensemble-convergence">Full ensemble protocol and result</h2>
-<p><span class="claim">all 33 original cases reach five seconds at all three maximum-step settings: 99 of 99 valid trajectories and 264 of 264 passing endpoint comparisons</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-305" class="cid st-measured">C-305</a>. The declared maximum steps are halved successively while holding the continuous closure, its transition widths, radial smoothing, original case design and ensemble member assignment fixed. Every trajectory starts from its own prescribed initial state. Saved complete state/post checkpoints restart reporting stages without substituting profile-only states.</p>
-<p>At the common final time, compute for each quantity <span class="math inline">\(Q\)</span></p>
+<p><span class="claim">all 33 original cases reach five seconds at all three maximum-step settings: 99 of 99 valid trajectories and 264 of 264 passing endpoint comparisons</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-305" class="cid st-measured">C-305</a>. The declared caps on adaptive step size are halved successively while holding the continuous closure, its transition widths, radial smoothing, original case design and ensemble member assignment fixed. Every trajectory starts from its own prescribed initial state. Saved complete state/post checkpoints restart reporting stages without substituting profile-only states.</p>
+<p>At the common final time, <span class="math inline">\(Q_h\)</span> denotes a quantity from the run whose maximum allowed step is <span class="math inline">\(h\)</span>. For each reported quantity <span class="math inline">\(Q\)</span>, compute</p>
 <p><span class="math display">\[
 \delta_Q(h,h/2)=\frac{|Q_h-Q_{h/2}|}{\max(|Q_{h/2}|,\operatorname{tiny}_{64})}.
 \]</span></p>
@@ -330,7 +359,7 @@ Figure provenance
 <section id="what-the-pass-changes" class="level2">
 <h2 class="anchored" data-anchor-id="what-the-pass-changes">What the pass changes</h2>
 <p>The current baseline meets its full ensemble numerical gate. The earlier checkpoint-only statement that no complete convergence study exists is now superseded by this result. The checkpoint damping and learned-selector sections below remain the history that led to the classical method; no learned solver benefit is claimed.</p>
-<p>The next uncertainty/sensitivity propagation must explicitly adopt this baseline and retain its complete sampling design. The earlier uncertainty outputs were not silently rerun. Matched smoothing-width studies, derivative behavior and any direct particle-flux prototype are separate work. Physical-model acceptance and M5 physicist sign-off remain pending. Reverse-mode differentiation through the adaptive retry decisions is unsupported; this pass does not validate gradients.</p>
+<p>The next uncertainty/sensitivity propagation must explicitly adopt this baseline and retain its complete sampling design. The earlier uncertainty outputs were not silently rerun. Matched smoothing-width studies, derivative behavior and any direct particle-flux prototype are separate work. <a href="../../../Blog/tokamak-toolkit/decisions.html#oq-52">OQ-52</a> later records frozen-closure acceptance and reduced-scope M5 physicist sign-off. It does not complete the uncertainty campaign or establish experimental validation. Reverse-mode differentiation through the adaptive retry decisions is unsupported; this pass does not validate gradients.</p>
 <p>Narrative companions: <a href="../../../Blog/tokamak-toolkit/log/97-strict-physical-residuals-and-continuous-transport.html">strict solve and closure</a> and <a href="../../../Blog/tokamak-toolkit/log/98-full-iter-ensemble-passes-convergence.html">full ensemble result</a>.</p>
 </section>
 <section id="earlier-checkpoint-experiments" class="level2">
@@ -339,12 +368,12 @@ Figure provenance
 </section>
 <section id="checkpoint-controller" class="level2">
 <h2 class="anchored" data-anchor-id="checkpoint-controller">Checkpoint controller</h2>
-<p>The independent same-state operator audit identifies a discrete stabilization contribution from convection interpolation. This is distinct from the observed surrogate/fallback alternation. Damping can change iteration behavior while preserving the stabilized map’s different nonlinear target.</p>
-<p>Let A denote the current stabilized implicit matrix. Let R be storage minus the physical transport/source equation, evaluated at the same state and complete pre-step context. Scale R by the same transient coefficients and time step used in its physical theta equation. A correction direction solves</p>
+<p>A damping factor scales a proposed iterative update. The historical operator audit, which compares equations at the same plasma state, identifies a discrete stabilization contribution from convection interpolation. This is distinct from the observed surrogate/fallback alternation. Damping can change iteration behavior while preserving the stabilized map’s different nonlinear target.</p>
+<p>Let A denote the stabilized implicit matrix used in this historical experiment. Let R be storage minus the physical transport/source equation, evaluated at the same state and complete pre-step context. Scale R by the same transient coefficients and time step used in its physical theta equation. The correction uses A as a preconditioner to obtain a manageable update while retaining the physical residual as its target:</p>
 <pre class="text"><code>A(x) delta = -s_physical(x) R_physical(x).
 x_trial = x + alpha delta.</code></pre>
 <p>For nonsingular A and nonzero transient scale, a zero direction requires a physical root. This target-preservation identity is not a convergence theorem. The original transport model, guard, boundary conditions and sources stay fixed.</p>
-<p>The prototype compares original Picard, fixed damping, residual backtracking, regularized Anderson and physical-defect backtracking. All trials start from the same checkpoint guess. Complete old/new canonical state leaves preserve context; profile-only records are never treated as restarts. No trial advances a canonical trajectory. Separate thermal, density and flux residuals retain their units.</p>
+<p>The prototype compares original Picard, fixed damping, residual backtracking, regularized Anderson and physical-defect backtracking. All trials start from the same checkpoint guess. Complete old/new canonical state leaves preserve context; profile-only records are never treated as restarts. Each trial is a local checkpoint experiment; none advances the retained reference trajectory. Separate thermal, density and flux residuals retain their units.</p>
 <p>Each channel’s reference scale is its initial cell-width integral of absolute storage, combined transport RHS, and combined source/pinning RHS. Freeze that scale during the solve. Candidate merit is the largest normalized channel L1 residual. Reject invalid or insufficiently decreasing candidates. Undefined reference scales remain explicit failures. Algorithmic residual tolerances do not replace the unchanged endpoint temporal criterion.</p>
 <p>The learned component classifies a finite grid of damping factors. Inputs contain separate physical/stabilized residual norms, recent branch change, distance to the surrogate domain and time step. Complete classical search grids produce labels; a failed grid has no class label. Whole-case holdouts govern direction selection, feature normalization and fitting. An explicit training input box routes unfamiliar inputs to classical backtracking. Residual checks decide every accepted proposal and every convergence flag.</p>
 <p>Focused controls cover cycling, biased stabilized roots, absent physical roots, unit scaling, failed proposals and data separation (<span class="claim">focused numerical, data-separation and short TORAX checks pass; early-time full-step labels validate plumbing, not learned benefit or a numerical remedy</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-302" class="cid st-tested">C-302</a>). Short real-code checks retain canonical trace and predictor/corrector parity. These early-time examples have only full-step labels and establish no learned benefit. At that checkpoint, the full late experiment remained prepared for review. The later complete trajectory result is reported above; it uses the classical strict solve and a changed continuous closure, without a learned damping policy.</p>
@@ -353,7 +382,7 @@ x_trial = x + alpha delta.</code></pre>
 </section>
 <section id="checkpoint-results" class="level2">
 <h2 class="anchored" data-anchor-id="checkpoint-results">Retained compensation and damping results</h2>
-<p>The later fixed-context comparison retains original Picard, compensated updates and half-damped compensated updates. The finer-stage execution failed one historical storage comparison after saving all trial records. Small changes in pre-subtraction operands are consistent with cancellation amplifying the observed storage difference. The original failed gate is not waived or relabelled a pass. Separate dense/FV reconstruction checks the retained physical targets, unrelaxed linear solves, actual relaxation updates and guard selections.</p>
+<p>The later fixed-context comparison retains original Picard, compensated updates and half-damped compensated updates. The finer-stage execution failed one historical storage comparison after saving all trial records. Small changes in pre-subtraction operands are consistent with cancellation amplifying the observed storage difference. The original failed gate is not waived or relabelled a pass. Separate dense-matrix and finite-volume (FV) reconstruction checks the retained physical targets, unrelaxed linear solves, actual relaxation updates and guard selections.</p>
 <p>The passing coarse-stage cycling example has a lower physical residual under compensation and a further reduction with half damping (<span class="claim">at the matched passing coarse cycling checkpoint, the electron residual is 9.148% originally, 6.885% after compensation and 2.228% with half damping; nominal states can converge more slowly with damping</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-303" class="cid st-preliminary">C-303</a>). At nominal checkpoints the corrected undamped map reduces that residual faster. These are finite fixed-old-state comparisons, not new trajectories or endpoint error estimates. Fine-stage comparisons remain qualified diagnostic evidence.</p>
 <p>A separate small selector uses only the passing coarse stage and holds out each whole case. Initial physical/stabilized channel residuals and the domain-boundary margin are inputs; later residuals supply labels only. The output selects one fixed damping factor for the entire retained update budget. It is not an adaptive per-iteration controller. The held-out choices provide no reliable advantage over the full-step compensated baseline, and most unfamiliar inputs use that baseline.</p>
 <p>Do not construct per-iteration action labels by pairing equal iteration indices from the two fixed-alpha paths: those paths have different states. Actual paired action evaluations and branch histories are needed before learning an adaptive policy. Compensated residual backtracking is the next classical comparison.</p>

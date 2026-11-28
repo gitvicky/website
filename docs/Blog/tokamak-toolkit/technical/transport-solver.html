@@ -101,6 +101,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     "search-label": "Search"
   }
 }</script>
+<script src="../../../site_libs/quarto-diagram/mermaid.min.js"></script>
+<script src="../../../site_libs/quarto-diagram/mermaid-init.js"></script>
+<link href="../../../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
 
   <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
   <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
@@ -289,6 +292,28 @@ window.Quarto = {
 </section>
 <section id="discretisation" class="level2">
 <h2 class="anchored" data-anchor-id="discretisation">Discretisation</h2>
+<p>The finite-volume balance says: change in a cell equals what enters, minus what leaves, plus its source. Neighbouring cells share one face flux, so interior transfers cancel when the equations are summed. Boundary fluxes and sources remain in the global balance.</p>
+<div class="tk-mermaid" tabindex="0" role="region" aria-label="Scrollable diagram">
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+<pre class="mermaid mermaid-js">#| fig-cap: "A cell balance, with positive flux directed towards the plasma edge. The same face flow leaves one cell and enters the next."
+#| fig-alt: "Inward-side face flow enters a cell containing a stored quantity. Outward-side face flow leaves it. A volumetric source adds to the cell. The shared outgoing face also supplies the neighbouring cell."
+%%{init: {"flowchart": {"useMaxWidth": false}}}%%
+flowchart LR
+  left["Inner face flow"] --&gt; cell["Stored quantity in a cell"]
+  source["Volume-integrated source"] --&gt; cell
+  cell --&gt; right["Outer face flow"]
+  right --&gt; neighbour["Next cell"]
+</pre>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+</div>
 <p>Cell-centred finite volumes on the grid of <a href="../../../Blog/tokamak-toolkit/technical/core-state.html">core state</a>. With <span class="math inline">\(\Delta c_j\)</span> the distance between the centres either side of face <span class="math inline">\(j\)</span> (and, at the boundary face, from the last centre to <span class="math inline">\(\rho = 1\)</span>), define face coefficients</p>
 <p><span class="math display">\[a_j = -\frac{V'_j G_j D_j}{\Delta c_j}, \qquad b_j = \tfrac12 V'_j G_j v_j, \qquad a_0 = b_0 = 0 .\]</span></p>
 <p>Central differencing of the convective face value gives the interior flux</p>

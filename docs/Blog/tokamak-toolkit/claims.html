@@ -3273,6 +3273,122 @@ Superseded by <a href="#c-292">C-292</a></td>
 <td>reviews/m5-baseline-uq-v1/pilot-v1/FEASIBILITY.md and feasibility.json</td>
 <td><code>e2cc523</code></td>
 </tr>
+<tr id="c-329" class="even">
+<td class="cid-cell">C-329</td>
+<td>Cubic Bezier eigenmode transfer maps an 80 x 128 JOREK mode onto the non-dyadic 160 x 256 grid while preserving the axisymmetric equilibrium<br>
+<span class="tol">2D Newton-Raphson inversion with exact Jacobian derivative transform</span></td>
+<td class="val">1.97 × 10<sup>−6</sup> m coordinate RMS residual with bit-for-bit n = 0 preservation across the 79 to 159 radial subdivision</td>
+<td><span class="badge st-tested">tested</span></td>
+<td>scripts/jorek/j5_seed_fine_grid.py; tests/unit/test_jorek_seeding.py<br>
+<code>python -m pytest tests/unit/test_jorek_seeding.py</code></td>
+<td><code>c8325a2</code></td>
+</tr>
+<tr id="c-330" class="odd">
+<td class="cid-cell">C-330</td>
+<td>Case (a) n = 12 and n = 16 fail Decision 7 grid convergence at 160 x 256<br>
+<span class="tol">Decision 7 unchanged 5% and same-location gate; verdict not converged</span></td>
+<td class="val">n = 12 shifts −25.4% (82.9 to 61.8 kHz, rms 0.0037) and n = 16 shifts −1.7% (70.6 to 69.4 kHz, rms 0.0017), with both flipping localization from edge to axis (psi_N = 0.01) in 3.34 node-h</td>
+<td><span class="badge st-measured">measured</span></td>
+<td>Option 0B case (a) 160 x 256 closeout; reviews/j5-grid-seeding-v1/</td>
+<td><code>c8325a2</code></td>
+</tr>
+<tr id="c-331" class="even">
+<td class="cid-cell">C-331</td>
+<td>Bezier-seeded case (b) n = 20 runs cleanly at 160 x 256 and yields a substantially lower growth rate than 80 x 128<br>
+<span class="tol">preliminary fine-grid rate; not converged under Decision 7</span></td>
+<td class="val">2,160 s<sup>−1</sup> over 2,100 healthy steps (t = 22 to 2071, 1.08 decades growth, R<sup>2</sup> = 0.9988 on [1600, 2071], 3.75 node-h), −60.2% below 80 x 128 (5,419 s<sup>−1</sup>) and still slowly settling</td>
+<td><span class="badge st-preliminary">preliminary</span></td>
+<td>Option 0A Bezier-seeded case (b) n = 20 at 160 x 256; reviews/j5-grid-seeding-v1/</td>
+<td><code>c8325a2</code></td>
+</tr>
+<tr id="c-332" class="odd">
+<td class="cid-cell">C-332</td>
+<td>Reusable Tier A JOREK stability coupling and CLI pass unit and independent regression checks in full and Tier-A-only modes<br>
+<span class="tol">covers tkit.physics.jorek_stability, IMAS DD 4.1.1 mhd_linear/mhd export, and tkit jorek-check dry-run and fake-executable lifecycle</span></td>
+<td class="val">75 of 75 JOREK unit tests and 4 of 4 independent regression tests pass in standard and TKIT_TIER_A_ONLY=1 modes</td>
+<td><span class="badge st-tested">tested</span></td>
+<td>tests/unit/test_jorek_stability.py, tests/unit/test_jorek_seeding.py, tests/unit/test_jorek_j6_prep.py, tests/regression/test_jorek_coupling_audit.py<br>
+<code>python -m pytest tests/unit/test_jorek_*.py tests/regression/test_jorek_coupling_audit.py</code></td>
+<td><code>c8325a2</code></td>
+</tr>
+<tr id="c-333" class="even">
+<td class="cid-cell">C-333</td>
+<td>Smoothed MAST-U FreeGSNKE double-null boundary passes JOREK check_grid and completes 50 axisymmetric steps<br>
+<span class="tol">stops after axisymmetric steps on an IMAS-vs-JOREK psi sign-convention mismatch in the health check; no linear scan run</span></td>
+<td class="val">0.95× contraction and m &lt;= 8 Fourier smoothing remove X-point Jacobian inversion (Z = ±1.05 m), pass check_grid, and complete 50 axisymmetric steps (t = 21.11) with positive density and temperature</td>
+<td><span class="badge st-measured">measured</span></td>
+<td>Phase 2 MAST-U FreeGSNKE -&gt; IMAS -&gt; JOREK feasibility; reviews/j6-coupling-prep-v1/</td>
+<td><code>c8325a2</code></td>
+</tr>
+<tr id="c-334" class="odd">
+<td class="cid-cell">C-334</td>
+<td>Bounded JOREK coupling campaign closes at L1 offline stability auditing within its node-hour budget<br>
+<span class="tol">Owner Gate C (OQ-53); L3 JOREK surrogate inside lax.scan is not pursued</span></td>
+<td class="val">11.04 of 20.0 node-h spent (2,827 core-h across 8 jobs; 8.96 node-h unused), with 160 x 256 runs costing roughly 850–960 core-h for 1–2 modes against the 500 core-h/state surrogate gate</td>
+<td><span class="badge st-reviewed">reviewed</span></td>
+<td>reviews/j6-coupling-prep-v1/slurm_ledger.json and Owner Gate C closeout (OQ-53)</td>
+<td><code>c8325a2</code></td>
+</tr>
+<tr id="c-335" class="even">
+<td class="cid-cell">C-335</td>
+<td>Architecture A five-second ITER hybrid dataset completes within 4.33 node-hours after brute-force feasibility timed out at four of twelve rows<br>
+<span class="tol">replaces projected &gt;2,500 node-hour brute-force 18,432-row Monte Carlo after job 2893193 completed 4 of 12 five-second rows in 5.5 hours</span></td>
+<td class="val">300 valid five-second strict-gate runs out of 324 (254 Sobol training, 46 untouched holdout, 24 invalid or cutoff-censored retained) in 4.33 node-hours, with warm-JIT parity 5.91 × 10<sup>−16</sup></td>
+<td><span class="badge st-measured">measured</span></td>
+<td>cluster job 2923995; reviews/m5-taylor-spline-uq-v1/RESULT.md and parity/parity.json<br>
+<code>python scripts/m5_taylor_spline_finalize.py</code></td>
+<td><code>86c1058</code></td>
+</tr>
+<tr id="c-336" class="odd">
+<td class="cid-cell">C-336</td>
+<td>Clamped cubic B-spline FiLM operator accurately tracks five-second TORAX outputs with calibrated split-conformal residuals<br>
+<span class="tol">finite-sample calibration over valid strict-gate five-second trajectories; cutoff-censored regimes disclosed separately</span></td>
+<td class="val">untouched-holdout R<sup>2</sup> of 0.964, 0.972, 0.885 and 0.877 across P_fus,mean, P_fus,end, W_th,end and Q_fus,end, with 90% MAPIE split-conformal half-widths of ±17.9 MW and ±19.7 MW on fusion power (95–100% holdout coverage)</td>
+<td><span class="badge st-measured">measured</span></td>
+<td>reviews/m5-taylor-spline-uq-v1/certified/certificate_refined_131k.json<br>
+<code>python -m pytest tests/uq/test_taylor_spline.py</code></td>
+<td><code>86c1058</code></td>
+</tr>
+<tr id="c-337" class="even">
+<td class="cid-cell">C-337</td>
+<td>Validated binary64 second-order Taylor-spline propagation certifies the five-second ITER hybrid p-box and identifies transport error as dominant<br>
+<span class="tol">deterministic operator guarantee with C99 FE_DOWNWARD/FE_UPWARD outward rounding plus rational Bernstein radial profile enclosures; solver discrepancy handled separately via C-336</span></td>
+<td class="val">2,621,440 outward-rounded binary64 Taylor cells (131,072 leaves × 20 members) enclose P_fus,end mean in [90.4, 239.1] MW, p05 in [8.3, 157.2] MW and p95 in [201.5, 337.1] MW, with transport_error carrying S_1 = 0.843 and S_T = 0.868</td>
+<td><span class="badge st-measured">measured</span></td>
+<td>reviews/m5-taylor-spline-uq-v1/certified/certificate_refined_131k.json; OQ-54<br>
+<code>python -m pytest tests/uq/test_taylor_spline.py</code></td>
+<td><code>86c1058</code></td>
+</tr>
+<tr id="c-338" class="odd">
+<td class="cid-cell">C-338</td>
+<td>Validated binary64 Zonotope-Taylor verification tightens EPEDNN V5 trajectory bounds by more than fortyfold with hardware outward rounding<br>
+<span class="tol">IEEE-754 binary64 directed rounding overhead 6.14e-14 across 18 outputs on the frozen 1%-widened ITER trajectory box</span></td>
+<td class="val">64-leaf outward-rounded binary64 Zonotope-Taylor bounds narrow GH0 pedestal pressure to [0.0442, 0.0584] MPa (41.0× tighter than CROWN) and width to [0.0348, 0.0413] psi_norm (44.7× tighter), cutting worst-case width/sample-span from 119.1× to 1.98×</td>
+<td><span class="badge st-tested">tested</span></td>
+<td>reviews/m4-output-bounds-v2/pedestal-iter.json and reviews/m4-taylor-binary64-v1/benchmark.json<br>
+<code>python -m pytest tests/verify/test_taylor_bounds.py</code></td>
+<td><code>53d51c7</code></td>
+</tr>
+<tr id="c-339" class="even">
+<td class="cid-cell">C-339</td>
+<td>Coupled twenty-member binary64 Zonotope-Taylor verification proves all fifteen in-domain ITER transport v2 local-robustness states<br>
+<span class="tol">unchanged 10 percent served-range tolerance on 1 percent raw-input perturbations with C99 FE_DOWNWARD/FE_UPWARD outward rounding; historical CROWN record C-326 retained unchanged</span></td>
+<td class="val">all 15 in-domain V6 states proved, zero unknown and five outside domain at one leaf, tightening previously unknown states 0, 3157 and 7893 from 1.71×, 1.63× and 1.39× of tolerance to 0.039×, 0.121× and 0.100× (13.4×–43.8× tighter)</td>
+<td><span class="badge st-tested">tested</span></td>
+<td>reviews/m4-iter-v2/local-taylor-binary64.json; tests/verify/test_taylor_bounds.py; OQ-55<br>
+<code>python -m pytest tests/verify/test_taylor_bounds.py</code></td>
+<td><code>53d51c7</code></td>
+</tr>
+<tr id="c-340" class="odd">
+<td class="cid-cell">C-340</td>
+<td>Coupled five-member binary64 Zonotope-Taylor bounds tighten interior EC local enclosures by ninefold to seventeenfold over uncoupled CROWN<br>
+<span class="tol">full 67-dimensional V5 box keeps CROWN (~2× tighter there); all 57 loop-state V6 boxes still cross domain boundaries under OQ-45/K-034</span></td>
+<td class="val">coupled five-member binary64 Zonotope-Taylor bounds tighten interior 1% and 2% EC boxes by 9.0× (40.5× to 4.49× sample span) and 16.6× while running about 5× faster than five uncoupled CROWN passes</td>
+<td><span class="badge st-tested">tested</span></td>
+<td>reviews/m4-taylor-binary64-v1/ec-local-in-domain.json and reviews/m4-output-bounds-v2/ec.json<br>
+<code>python -m pytest tests/verify/test_taylor_bounds.py</code></td>
+<td><code>53d51c7</code></td>
+</tr>
 </tbody>
 </table>
 

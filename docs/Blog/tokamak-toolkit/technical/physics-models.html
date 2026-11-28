@@ -230,6 +230,7 @@ window.Quarto = {
 <section id="purpose" class="level2">
 <h2 class="anchored" data-anchor-id="purpose">Purpose</h2>
 <p>The Tier A analytic models. At M0 they exercise the loop, the guard and the tests without any external code; they also serve as the fallbacks in toy runs. None of them is a physics claim about a real plasma. The one model meant for real scenarios, the Gaussian RF source, is at the end.</p>
+<p>Read the equations as test models with explicit assumptions. Circular geometry defines the grid factors, the critical-gradient model supplies diffusivities, and Gaussian sources supply volume-normalised heating or particles. Together they exercise the <a href="../../../Blog/tokamak-toolkit/technical/transport-solver.html">transport solver</a>. Real-code interfaces are documented under <a href="../../../Blog/tokamak-toolkit/technical/backends.html">backends</a>.</p>
 </section>
 <section id="circular-equilibrium" class="level2">
 <h2 class="anchored" data-anchor-id="circular-equilibrium">Circular equilibrium</h2>
@@ -258,7 +259,7 @@ q = q_0 + (q_a - q_0)\rho^2,\]</span></p>
 </section>
 <section id="gaussian-rf" class="level2">
 <h2 class="anchored" data-anchor-id="gaussian-rf">Gaussian RF heating</h2>
-<p>M1 asks for an analytic Gaussian radio-frequency deposition model. It will be the trusted fallback for an RF-deposition surrogate at M3, so it is a named model rather than a one-off config. TORAX already has one (its electron-cyclotron source: a Gaussian in <span class="math inline">\(\rho\)</span> of chosen centre and width, normalised to the requested power, all to electrons, with optional co-located current drive), so the Tokamak Toolkit’s model is a typed wrapper over it, not a second implementation:</p>
+<p>M1 introduced an analytic Gaussian radio-frequency deposition model as a declared fallback for later RF-deposition surrogates, so it is a named model rather than a one-off config. TORAX already has one (its electron-cyclotron source: a Gaussian in <span class="math inline">\(\rho\)</span> of chosen centre and width, normalised to the requested power, all to electrons, with optional co-located current drive), so the Tokamak Toolkit’s model is a typed wrapper over it, not a second implementation:</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># tkit/physics/rf.py @ ae294c9 (trimmed)</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="at">@dataclass</span>(frozen<span class="op">=</span><span class="va">True</span>)</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> GaussianRF:</span>

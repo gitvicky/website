@@ -68,6 +68,9 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Search"
   }
 }</script>
+<script src="../../../site_libs/quarto-diagram/mermaid.min.js"></script>
+<script src="../../../site_libs/quarto-diagram/mermaid-init.js"></script>
+<link href="../../../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
 
 
 <link rel="stylesheet" href="../../../styles.css">
@@ -158,13 +161,36 @@ ul.task-list li input[type="checkbox"] {
 <div class="entry-meta">
 <p><span class="chip built">new component</span> <span class="chip measured">measurement</span> Entry 74 · milestone M4</p>
 </div>
-<p>The transport networks now have a proof of an imposed response: increasing the paired temperature gradient cannot reduce the predicted heat flux when the other network inputs stay fixed (<span class="claim">all 20 members of each ensemble pass both heat-flux monotonicity properties, with derivative lower bound zero over the full training box</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-247" class="cid st-measured">C-247</a>). This is a statement about the networks. It does not establish that they reproduce the underlying physics where TGLF itself is non-monotone.</p>
+<p>The transport neural networks now have a proof of monotonicity, an imposed response: increasing the paired temperature gradient cannot reduce the predicted heat flux when the other network inputs stay fixed (<span class="claim">all 20 members of each ensemble pass both heat-flux monotonicity properties, with derivative lower bound zero over the full training box</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-247" class="cid st-measured">C-247</a>). This is a statement about the networks. It does not establish that they reproduce the underlying physics where the <a href="../../../Blog/tokamak-toolkit/glossary.html">TGLF turbulence model</a> itself is non-monotone.</p>
 <p>The checks take two routes. The first inspects the saved weights and confirms that every path from the selected gradient to its heat-flux output has non-negative gain. The second asks the bound-propagation library to bound the derivative. Each activation slope stays between zero and one; letting those slopes vary independently gives a larger domain that contains every state reachable within the training box. Both routes agree.</p>
+<div class="tk-mermaid" tabindex="0" role="region" aria-label="Scrollable diagram">
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+<pre class="mermaid mermaid-js">#| fig-cap: "Two checks establish a network property; reference accuracy remains a separate question."
+#| fig-alt: "Saved model weights feed a path-gain check and a derivative-bound check. Both support nondecreasing heat flux, separately from comparison with TGLF labels."
+%%{init: {"flowchart": {"useMaxWidth": false}}}%%
+flowchart TD
+    A["Saved transport network"] --&gt; B["Check non-negative path gains"]
+    A --&gt; C["Bound the selected derivative"]
+    B --&gt; D["Nondecreasing heat-flux response"]
+    C --&gt; D
+    A -.-&gt; E["Separate check: agreement with TGLF"]
+</pre>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+</div>
 <p>Before proving each member, its exported predictions and derivative calculation are checked against the JAX model on random-box and held-out inputs. The certificates bind the model, box, property, verifier source and numerical results. A negative-path regression checks that a deliberately decreasing derivative is detected.</p>
 <p>The proof belongs to the saved model and its declared property. The deployed model and guard are unchanged, and the MAST-U reference limitation remains. The owner’s final M4 certification review is still ahead.</p>
 <section id="whats-next" class="level2">
 <h2 class="anchored" data-anchor-id="whats-next">What’s next</h2>
-<p>V5 will bound the outputs of transport, EC and pedestal models. Those bounds, calibration, remaining coupled checks and guard integration are needed before the certification review.</p>
+<p>V5, the output-bounds task, will bound transport, electron-cyclotron (EC) heating and pedestal model outputs. Those bounds, calibration, remaining coupled checks and guard integration are needed before the certification review.</p>
+<p>Technical details → <a href="../../../Blog/tokamak-toolkit/technical/verification.html#transport-monotonicity">transport monotonicity</a>.</p>
 <div class="entry-links">
 <p><strong>Technical details →</strong> <a href="../../../Blog/tokamak-toolkit/technical/verification.html#transport-monotonicity">Verification › transport monotonicity</a><br>
 <strong>Decisions →</strong> <a href="../../../Blog/tokamak-toolkit/decisions.html#oq-20">OQ-20</a> · <a href="../../../Blog/tokamak-toolkit/decisions.html#oq-22">OQ-22</a> · <a href="../../../Blog/tokamak-toolkit/decisions.html#oq-24">OQ-24</a> · <a href="../../../Blog/tokamak-toolkit/decisions.html#oq-26">OQ-26</a> · <a href="../../../Blog/tokamak-toolkit/decisions.html#oq-42">OQ-42</a></p>

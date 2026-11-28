@@ -157,9 +157,9 @@ ul.task-list li input[type="checkbox"] {
 <div class="entry-meta">
 <p><span class="chip built">new component</span> Entry 106 · milestone M5</p>
 </div>
-<p>The interactive explorer now walks through how physics modules exchange information. Readers can play, pause, move backward or forward, and restart the sequence. A moving packet highlights the active route while a nearby explanation names the variables being passed.</p>
-<p>The walkthrough follows magnetic geometry, heating, transport, guards and edge conditions into the plasma solve. It distinguishes the current trial from the accepted plasma: a trial does not advance time until the illustrated acceptance checks pass. The updated profiles then become inputs for the next step. This is a conceptual sequence, not a new simulation or a literal trace of solver calls.</p>
-<p>The machine-specific limits remain visible. ITER uses prescribed geometry and its current continuous transport closure. MAST-U retains static imported geometry, prescribed source and edge settings, and its recorded accuracy limitations. Stability stays outside the core loop. The colours now follow the owner’s website: white, black and grey, with the theme’s blue primary colour marking the current exchange.</p>
+<p>The interactive explorer now walks through how physics modules exchange information. Readers can play, pause, move backward or forward, and restart the sequence. A moving marker highlights the active route while nearby text names the variables being passed.</p>
+<p>The walkthrough follows magnetic geometry, heating, transport, guards and edge conditions into the plasma solve. A trial is a proposed plasma profile; an accepted state is the profile retained for the next time step. The display keeps them separate until the illustrated acceptance checks pass. The updated profiles then become inputs for the next step. This is a conceptual sequence, not a new simulation or a literal trace of solver calls.</p>
+<p>The machine-specific limits remain visible. ITER uses prescribed geometry and its current continuous transport closure. MAST-U retains static imported geometry, prescribed source and edge settings, and its recorded accuracy limitations. The stability calculation stays outside the core loop. The colours now follow the owner’s website: white, black and grey, with the theme’s blue primary colour marking the current exchange.</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 50%">
@@ -191,6 +191,7 @@ ul.task-list li input[type="checkbox"] {
 </tbody>
 </table>
 <p>Browser checks exercise these paths alongside the existing mobile, keyboard and evidence checks. The disclosure scrub and export checks still apply. No physics result or acceptance claim changes; the owner approved publication of the explorer update.</p>
+<p>Technical details → <a href="../../../Blog/tokamak-toolkit/technical/explorer.html">interactive modelling explorer</a>.</p>
 <div class="entry-links">
 <p><strong>Technical details →</strong> <a href="../../../Blog/tokamak-toolkit/technical/explorer.html">Interactive modelling explorer</a></p>
 </div>

@@ -165,11 +165,12 @@ ul.task-list li input[type="checkbox"] {
 
 <section id="purpose" class="level2">
 <h2 class="anchored" data-anchor-id="purpose">Purpose</h2>
-<p>What each category of test is there to prove, and which claims rest on it. The suite is run in full and again with every gated code disabled (<code>TKIT_TIER_A_ONLY=1</code>); at the last publish, 1177 tests passed in the first mode and 1177 in the second, at commit <code>6a13bde</code>. Tests that need an optional code (TORAX, FreeGSNKE, ASCOT5, Aurora) or a downloaded file skip cleanly when it is absent.</p>
+<p>What each category of test is there to prove, and which claims rest on it. The suite is run in full and again with every gated code disabled (<code>TKIT_TIER_A_ONLY=1</code>); at the last publish, 1235 tests passed in the first mode and 1235 in the second, at commit <code>42db6bc</code>. Tests that need an optional code (TORAX, FreeGSNKE, ASCOT5, Aurora) or a downloaded file skip cleanly when it is absent.</p>
 <p>The code now has a private hosted repository and the continuous-integration workflow runs on every change (<a href="../../../Blog/tokamak-toolkit/decisions.html#oq-3">OQ-3</a>). Until it has passed, these counts come from runs made before each publish, not from CI.</p>
 </section>
 <section id="categories" class="level2">
 <h2 class="anchored" data-anchor-id="categories">Categories</h2>
+<p>Read a passing test as evidence for its stated assertion and execution environment. A skipped optional-backend test supplies no result for that backend. The categories below complement one another: an interface test, a balance identity and a reference comparison cannot substitute for each other.</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -228,7 +229,7 @@ ul.task-list li input[type="checkbox"] {
 <ul>
 <li>Most tests were written by the same agent that wrote the code they test. The identity tests (wrapped equals unwrapped, loop equals TORAX’s own driver, recomputed equals reported) are the strongest, because they compare against something the agent did not write.</li>
 <li>The IMAS round trip is self-consistent by construction and missed <a href="../../../Blog/tokamak-toolkit/ceilings.html#k-007">K-007</a>; see <a href="../../../Blog/tokamak-toolkit/technical/imas-adapters.html#post-mortem-export">IMAS adapters</a>; it is now fixed and covered by tests that compare against the source codes’ own values.</li>
-<li>No physicist has reviewed the physics tests yet (M1 gate).</li>
+<li>The <a href="../../../Blog/tokamak-toolkit/milestones/M1.html">M1 physicist review</a> covers its recorded benchmark claims. It is not a blanket review of every later test or model.</li>
 </ul>
 </section>
 <section id="changelog" class="level2">

@@ -6,8 +6,9 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
+<meta name="dcterms.date" content="2026-11-28">
 
-<title>Physics models – Vignesh Gopakumar</title>
+<title>Validated binary64 Taylor-spline propagation completes five-second ITER uncertainty – Vignesh Gopakumar</title>
 <style>
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
@@ -20,60 +21,26 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
-/* CSS for syntax highlighting */
-pre > code.sourceCode { white-space: pre; position: relative; }
-pre > code.sourceCode > span { line-height: 1.25; }
-pre > code.sourceCode > span:empty { height: 1.2em; }
-.sourceCode { overflow: visible; }
-code.sourceCode > span { color: inherit; text-decoration: inherit; }
-div.sourceCode { margin: 1em 0; }
-pre.sourceCode { margin: 0; }
-@media screen {
-div.sourceCode { overflow: auto; }
-}
-@media print {
-pre > code.sourceCode { white-space: pre-wrap; }
-pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
-}
-pre.numberSource code
-  { counter-reset: source-line 0; }
-pre.numberSource code > span
-  { position: relative; left: -4em; counter-increment: source-line; }
-pre.numberSource code > span > a:first-child::before
-  { content: counter(source-line);
-    position: relative; left: -1em; text-align: right; vertical-align: baseline;
-    border: none; display: inline-block;
-    -webkit-touch-callout: none; -webkit-user-select: none;
-    -khtml-user-select: none; -moz-user-select: none;
-    -ms-user-select: none; user-select: none;
-    padding: 0 4px; width: 4em;
-  }
-pre.numberSource { margin-left: 3em;  padding-left: 4px; }
-div.sourceCode
-  {   }
-@media screen {
-pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
-}
 </style>
 
 
-<script src="../../../../site_libs/quarto-nav/quarto-nav.js"></script>
-<script src="../../../../site_libs/quarto-nav/headroom.min.js"></script>
-<script src="../../../../site_libs/clipboard/clipboard.min.js"></script>
-<script src="../../../../site_libs/quarto-search/autocomplete.umd.js"></script>
-<script src="../../../../site_libs/quarto-search/fuse.min.js"></script>
-<script src="../../../../site_libs/quarto-search/quarto-search.js"></script>
-<meta name="quarto:offset" content="../../../../">
-<link href="../../../../Images/dy_dx.png" rel="icon" type="image/png">
-<script src="../../../../site_libs/quarto-html/quarto.js"></script>
-<script src="../../../../site_libs/quarto-html/popper.min.js"></script>
-<script src="../../../../site_libs/quarto-html/tippy.umd.min.js"></script>
-<script src="../../../../site_libs/quarto-html/anchor.min.js"></script>
-<link href="../../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../../../../site_libs/quarto-html/quarto-syntax-highlighting.css" rel="stylesheet" id="quarto-text-highlighting-styles">
-<script src="../../../../site_libs/bootstrap/bootstrap.min.js"></script>
-<link href="../../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../../../site_libs/bootstrap/bootstrap.min.css" rel="stylesheet" id="quarto-bootstrap" data-mode="light">
+<script src="../../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../../">
+<link href="../../../Images/dy_dx.png" rel="icon" type="image/png">
+<script src="../../../site_libs/quarto-html/quarto.js"></script>
+<script src="../../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../../site_libs/bootstrap/bootstrap.min.css" rel="stylesheet" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -102,38 +69,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   }
 }</script>
 
-  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
-  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
 
-<script type="text/javascript">
-const typesetMath = (el) => {
-  if (window.MathJax) {
-    // MathJax Typeset
-    window.MathJax.typeset([el]);
-  } else if (window.katex) {
-    // KaTeX Render
-    var mathElements = el.getElementsByClassName("math");
-    var macros = [];
-    for (var i = 0; i < mathElements.length; i++) {
-      var texText = mathElements[i].firstChild;
-      if (mathElements[i].tagName == "SPAN") {
-        window.katex.render(texText.data, mathElements[i], {
-          displayMode: mathElements[i].classList.contains('display'),
-          throwOnError: false,
-          macros: macros,
-          fleqn: false
-        });
-      }
-    }
-  }
-}
-window.Quarto = {
-  typesetMath
-};
-</script>
-
-<link rel="stylesheet" href="../../../../styles.css">
-<link rel="stylesheet" href="../toktoit.css">
+<link rel="stylesheet" href="../../../styles.css">
+<link rel="stylesheet" href="../tokamak-toolkit.css">
 </head>
 
 <body class="nav-fixed">
@@ -143,7 +81,7 @@ window.Quarto = {
     <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
-    <a class="navbar-brand" href="../../../../index.html">
+    <a class="navbar-brand" href="../../../index.html">
     <span class="navbar-title">Vignesh Gopakumar</span>
     </a>
   </div>
@@ -154,20 +92,24 @@ window.Quarto = {
           <div class="collapse navbar-collapse" id="navbarCollapse">
             <ul class="navbar-nav navbar-nav-scroll ms-auto">
   <li class="nav-item">
-    <a class="nav-link" href="../../../../index.html"> 
+    <a class="nav-link" href="../../../index.html"> 
 <span class="menu-text">Home</span></a>
   </li>  
   <li class="nav-item">
-    <a class="nav-link" href="../../../../research.html"> 
+    <a class="nav-link" href="../../../research.html"> 
 <span class="menu-text">Research</span></a>
   </li>  
   <li class="nav-item">
-    <a class="nav-link" href="../../../../talks.html"> 
+    <a class="nav-link" href="../../../talks.html"> 
 <span class="menu-text">Talks</span></a>
   </li>  
   <li class="nav-item">
-    <a class="nav-link" href="../../../../Blog/blog.html"> 
+    <a class="nav-link" href="../../../Blog/blog.html"> 
 <span class="menu-text">Blog</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../Blog/tokamak-toolkit/index.html"> 
+<span class="menu-text">Tokamak Toolkit</span></a>
   </li>  
 </ul>
           </div> <!-- /navcollapse -->
@@ -180,41 +122,31 @@ window.Quarto = {
 <div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full page-navbar">
 <!-- sidebar -->
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
-        <nav id="TOC" role="doc-toc" class="toc-active">
-    <h2 id="toc-title">On this page</h2>
-   
-  <ul>
-  <li><a href="#purpose" id="toc-purpose" class="nav-link active" data-scroll-target="#purpose">Purpose</a></li>
-  <li><a href="#circular-equilibrium" id="toc-circular-equilibrium" class="nav-link" data-scroll-target="#circular-equilibrium">Circular equilibrium</a></li>
-  <li><a href="#critical-gradient-transport" id="toc-critical-gradient-transport" class="nav-link" data-scroll-target="#critical-gradient-transport">Critical-gradient transport</a></li>
-  <li><a href="#gaussian-sources" id="toc-gaussian-sources" class="nav-link" data-scroll-target="#gaussian-sources">Gaussian sources</a></li>
-  <li><a href="#sawtooth-placeholder" id="toc-sawtooth-placeholder" class="nav-link" data-scroll-target="#sawtooth-placeholder">Sawtooth placeholder</a></li>
-  <li><a href="#gaussian-rf" id="toc-gaussian-rf" class="nav-link" data-scroll-target="#gaussian-rf">Gaussian RF heating</a></li>
-  <li><a href="#changelog" id="toc-changelog" class="nav-link" data-scroll-target="#changelog">Changelog</a></li>
-  </ul>
-</nav>
-    </div>
+    
 <!-- main -->
-<main class="content column-page-left" id="quarto-document-content">
+<main class="content column-page" id="quarto-document-content">
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">Physics models</h1>
-</div>
+<h1 class="title">Validated binary64 Taylor-spline propagation completes five-second ITER uncertainty</h1>
+  <div class="quarto-categories">
+    <div class="quarto-category">measured</div>
+    <div class="quarto-category">decision</div>
+  </div>
+  </div>
 
 
 
-<div class="quarto-title-meta column-page-left">
+<div class="quarto-title-meta column-page">
 
     
-  
     <div>
-    <div class="quarto-title-meta-heading">Modified</div>
+    <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date-modified">September 30, 2026</p>
+      <p class="date">November 28, 2026</p>
     </div>
   </div>
+  
     
   </div>
   
@@ -223,80 +155,56 @@ window.Quarto = {
 </header>
 
 
-<section id="purpose" class="level2">
-<h2 class="anchored" data-anchor-id="purpose">Purpose</h2>
-<p>The Tier A analytic models. At M0 they exercise the loop, the guard and the tests without any external code; they also serve as the fallbacks in toy runs. None of them is a physics claim about a real plasma. The one model meant for real scenarios, the Gaussian RF source, is at the end.</p>
-</section>
-<section id="circular-equilibrium" class="level2">
-<h2 class="anchored" data-anchor-id="circular-equilibrium">Circular equilibrium</h2>
-<p>Large-aspect-ratio circular flux surfaces with a prescribed parabolic safety factor, independent of the profiles. With <span class="math inline">\(r = a\rho\)</span>:</p>
-<p><span class="math display">\[V = 2\pi^2 R_0 r^2,\quad V' = 4\pi^2 R_0 a^2 \rho,\quad G = \frac{1}{a^2},\quad
-q = q_0 + (q_a - q_0)\rho^2,\]</span></p>
-<p><span class="math display">\[\frac{\partial\psi}{\partial\rho} = \frac{2\pi a^2 B_0\,\rho}{q}\ \ (\psi(0) = 0,\ \text{trapezoidal integration}),
-\qquad I_p = \frac{2\pi a^2 B_0}{\mu_0 R_0 q_a}.\]</span></p>
-<p>For this geometry, and only for it, the toroidal-flux radius at the boundary equals <span class="math inline">\(a\)</span> (see <a href="../../../../Blog/toktoit/ceilings.html#k-007">K-007</a>).</p>
-</section>
-<section id="critical-gradient-transport" class="level2">
-<h2 class="anchored" data-anchor-id="critical-gradient-transport">Critical-gradient transport</h2>
-<p>A smooth placeholder for stiff turbulent transport (<a href="../../../../Blog/toktoit/decisions.html#oq-1">OQ-1</a>):</p>
-<p><span class="math display">\[\chi = \chi_\min + \chi_\text{stiff}\, w\, \operatorname{softplus}\!\left(\frac{R/L_T - (R/L_T)_\text{crit}}{w}\right),
-\qquad D_e = \frac{D}{\chi}\,\chi_e, \qquad v_e = v_\text{pinch}\,\rho .\]</span></p>
-<p>Applied separately to <span class="math inline">\(\chi_e\)</span> (from <span class="math inline">\(R/L_{T_e}\)</span>) and <span class="math inline">\(\chi_i\)</span> (from <span class="math inline">\(R/L_{T_i}\)</span>). Softplus instead of a hard threshold, deliberately: the model has to be differentiable. The width <span class="math inline">\(w\)</span> sets how stiff it is; the original M0 settings (<span class="math inline">\(\chi_\text{stiff} = 1\)</span>, <span class="math inline">\(w = 1\)</span>) made relaxed Picard iteration oscillate, which is what motivated Newton (<a href="../../../../Blog/toktoit/decisions.html#oq-4">OQ-4</a>). Its domain is unbounded, so it never asks for a fallback. <em>Tested by</em> <code>tests/physics/test_monotonic.py</code> (near the floor well below threshold, stiff well above it; more heating power gives higher temperatures).</p>
-</section>
-<section id="gaussian-sources" class="level2">
-<h2 class="anchored" data-anchor-id="gaussian-sources">Gaussian sources</h2>
-<p>Heating and particle sources with Gaussian radial shapes, normalised so the volume integral equals the configured total exactly on the discrete grid:</p>
-<p><span class="math display">\[S(\rho_i) = S_\text{tot}\,\frac{\exp\!\left(-\tfrac12 ((\rho_i - \rho_\text{dep})/w)^2\right)}{\sum_j \exp\!\left(-\tfrac12((\rho_j - \rho_\text{dep})/w)^2\right) V'_j\,\Delta\rho_j}.\]</span></p>
-</section>
-<section id="sawtooth-placeholder" class="level2">
-<h2 class="anchored" data-anchor-id="sawtooth-placeholder">Sawtooth placeholder</h2>
-<p>The identity. A smoothed-trigger model is part of the brief’s design; runs through TORAX use TORAX’s sawtooth model where the scenario enables one (neither ITER hybrid scenario does).</p>
-</section>
-<section id="gaussian-rf" class="level2">
-<h2 class="anchored" data-anchor-id="gaussian-rf">Gaussian RF heating</h2>
-<p>M1 asks for an analytic Gaussian radio-frequency deposition model. It will be the trusted fallback for an RF-deposition surrogate at M3, so it is a named model rather than a one-off config. TORAX already has one (its electron-cyclotron source: a Gaussian in <span class="math inline">\(\rho\)</span> of chosen centre and width, normalised to the requested power, all to electrons, with optional co-located current drive), so toktoit’s model is a typed wrapper over it, not a second implementation:</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># tkit/physics/rf.py @ ae294c9 (trimmed)</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="at">@dataclass</span>(frozen<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> GaussianRF:</span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    p_total: <span class="bu">float</span>                          <span class="co">#: absorbed power [W]</span></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    rho_dep: <span class="bu">float</span>                          <span class="co">#: deposition centre in rho_tor_norm [-]</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    width: <span class="bu">float</span>                            <span class="co">#: Gaussian width in rho_tor_norm [-]</span></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    current_drive_efficiency: <span class="bu">float</span> <span class="op">=</span> <span class="fl">0.0</span>   <span class="co">#: TORAX ECCD efficiency, 0 = heating only [-]</span></span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> torax_source(<span class="va">self</span>) <span class="op">-&gt;</span> <span class="bu">dict</span>[<span class="bu">str</span>, Any]:</span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> {<span class="st">"P_total"</span>: <span class="va">self</span>.p_total, <span class="st">"gaussian_location"</span>: <span class="va">self</span>.rho_dep,</span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>                <span class="st">"gaussian_width"</span>: <span class="va">self</span>.width,</span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>                <span class="st">"current_drive_efficiency"</span>: <span class="va">self</span>.current_drive_efficiency}</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<p>Invalid inputs (negative power, centre outside <span class="math inline">\([0,1]\)</span>, non-positive width) are rejected at construction. Tests run the ITER hybrid scenario with 10 MW deposited at <span class="math inline">\(\rho = 0.4\)</span>:</p>
+<div class="entry-meta">
+<p><span class="chip measured">measurement</span> <span class="chip decision">decision</span> Entry 110 · milestone M5</p>
+</div>
+<p>Under <a href="../../../Blog/tokamak-toolkit/decisions.html#oq-52">OQ-52</a>, full five-second ITER hybrid uncertainty quantification (UQ) was left outside the bounded deliverable because brute-force trajectory sampling was projected to need nearly two thousand node-hours (<span class="claim">the 18,432-trajectory design projects roughly 1,710–1,877 node-hours in the measured worker layout, before derivatives and recovery</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-328" class="cid st-preliminary">C-328</a>). After a bounded feasibility job timed out at four of twelve five-second rows, the owner approved Architecture A (<a href="../../../Blog/tokamak-toolkit/decisions.html#oq-54">OQ-54</a>): replacing brute-force loop sampling with a calibrated spline-modulated operator certified by hardware-rounded <code>binary64</code> second-order Taylor models (<a href="../../../Blog/tokamak-toolkit/technical/uncertainty.html#taylor-spline-uq">technical details</a>).</p>
+<section id="operator-fit-and-conformal-calibration" class="level2">
+<h2 class="anchored" data-anchor-id="operator-fit-and-conformal-calibration">Operator fit and conformal calibration</h2>
+<p>We ran a compact space-filling Sobol and untouched-holdout campaign on the unchanged continuous ITER hybrid baseline (<code>[OQ-51](/Blog/tokamak-toolkit/decisions.qmd#oq-51)</code>), retaining every invalid or solver-cutoff trajectory explicitly (<span class="claim">300 valid five-second strict-gate runs out of 324 (254 Sobol training, 46 untouched holdout, 24 invalid or cutoff-censored retained) in 4.33 node-hours, with warm-JIT parity 5.91 × 10<sup>−16</sup></span><a href="../../../Blog/tokamak-toolkit/claims.html#c-335" class="cid st-measured">C-335</a>). Over the valid strict-gate trajectories, <code>tkit.uq.taylor_spline</code> fits a clamped cubic B-spline radial basis modulated by an exact-GELU Feature-wise Linear Modulation (FiLM) trunk over the five uncertain parameters and twenty transport ensemble members. Split conformal calibration via <code>MAPIE</code> bounds the finite-sample operator-versus-TORAX residual on the untouched holdout set (<span class="claim">untouched-holdout R<sup>2</sup> of 0.964, 0.972, 0.885 and 0.877 across P_fus,mean, P_fus,end, W_th,end and Q_fus,end, with 90% MAPIE split-conformal half-widths of ±17.9 MW and ±19.7 MW on fusion power (95–100% holdout coverage)</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-336" class="cid st-measured">C-336</a>).</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
-<th>check</th>
-<th>result</th>
+<th>layer</th>
+<th>scope</th>
+<th>key five-second fusion-power result</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>absorbed power equals the request</td>
-<td><span class="claim">10<sup>−6</sup></span><a href="../../../../Blog/toktoit/claims.html#c-017" class="cid st-tested">C-017</a></td>
+<td>Trajectory harvest &amp; parity</td>
+<td>Sobol train + untouched holdout</td>
+<td>strict-gate runs in budget (<span class="claim">300 valid five-second strict-gate runs out of 324 (254 Sobol training, 46 untouched holdout, 24 invalid or cutoff-censored retained) in 4.33 node-hours, with warm-JIT parity 5.91 × 10<sup>−16</sup></span><a href="../../../Blog/tokamak-toolkit/claims.html#c-335" class="cid st-measured">C-335</a>)</td>
 </tr>
 <tr class="even">
-<td>heating and driven current peak at <span class="math inline">\(\rho_\text{dep}\)</span></td>
-<td>within one grid cell</td>
+<td>Operator vs TORAX (<code>MAPIE</code>)</td>
+<td>empirical solver residual</td>
+<td>holdout fit and conformal margin (<span class="claim">untouched-holdout R<sup>2</sup> of 0.964, 0.972, 0.885 and 0.877 across P_fus,mean, P_fus,end, W_th,end and Q_fus,end, with 90% MAPIE split-conformal half-widths of ±17.9 MW and ±19.7 MW on fusion power (95–100% holdout coverage)</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-336" class="cid st-measured">C-336</a>)</td>
 </tr>
 <tr class="odd">
-<td>electron temperature inside <span class="math inline">\(\rho = 0.45\)</span> rises everywhere, and stored energy rises</td>
-<td>yes</td>
+<td>Outward-rounded <code>binary64</code> Taylor</td>
+<td>exact operator p-box &amp; Sobol</td>
+<td>epistemic-aleatoric enclosure (<span class="claim">2,621,440 outward-rounded binary64 Taylor cells (131,072 leaves × 20 members) enclose P_fus,end mean in [90.4, 239.1] MW, p05 in [8.3, 157.2] MW and p95 in [201.5, 337.1] MW, with transport_error carrying S_1 = 0.843 and S_T = 0.868</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-337" class="cid st-measured">C-337</a>)</td>
 </tr>
 </tbody>
 </table>
-<p>The last row is the brief’s “monotonic response to heating” test, on a real scenario.</p>
 </section>
-<section id="changelog" class="level2">
-<h2 class="anchored" data-anchor-id="changelog">Changelog</h2>
-<ul>
-<li>2026-09-30: first published version.</li>
-</ul>
+<section id="outward-rounded-p-box-and-sensitivity" class="level2">
+<h2 class="anchored" data-anchor-id="outward-rounded-p-box-and-sensitivity">Outward-rounded p-box and sensitivity</h2>
+<p>Rather than propagating uncertainty through Monte Carlo draws of the surrogate, a C extension switches the IEEE-754 floating-point unit between <code>FE_DOWNWARD</code> and <code>FE_UPWARD</code> (<code>_ieee_round.c</code>) to propagate Makino–Berz second-order Taylor models <code>(c0, c, Q) + [-r, r]</code> across a refined partition of the five-dimensional input hypercube for every transport ensemble member. Radial profiles are enclosed continuously across normalized radius using exact rational Bernstein polynomials and de Casteljau subdivision, while Gauss–Legendre quadrature over the polynomial expansion yields variance-based Sobol indices (<span class="claim">2,621,440 outward-rounded binary64 Taylor cells (131,072 leaves × 20 members) enclose P_fus,end mean in [90.4, 239.1] MW, p05 in [8.3, 157.2] MW and p95 in [201.5, 337.1] MW, with transport_error carrying S_1 = 0.843 and S_T = 0.868</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-337" class="cid st-measured">C-337</a>).</p>
+<p>Transport surrogate error dominates the variance of five-second fusion power and thermal stored energy, outweighing effective-charge, heating-power, density, and pedestal-scale variations combined (<span class="claim">2,621,440 outward-rounded binary64 Taylor cells (131,072 leaves × 20 members) enclose P_fus,end mean in [90.4, 239.1] MW, p05 in [8.3, 157.2] MW and p95 in [201.5, 337.1] MW, with transport_error carrying S_1 = 0.843 and S_T = 0.868</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-337" class="cid st-measured">C-337</a>).</p>
+</section>
+<section id="sign-off-scope-and-retained-limits" class="level2">
+<h2 class="anchored" data-anchor-id="sign-off-scope-and-retained-limits">Sign-off scope and retained limits</h2>
+<p>The owner merged <code>tkit.uq.taylor_spline</code> into <code>main</code> and granted full-UQ sign-off under <a href="../../../Blog/tokamak-toolkit/decisions.html#oq-54">OQ-54</a> with two explicit scientific boundaries preserved:</p>
+<ol type="1">
+<li><strong>Dual-layer guarantee:</strong> Hardware-rounded <code>binary64</code> Taylor and Bernstein enclosures are deterministic mathematical proofs on the <code>TaylorSplineOperator</code>; discrepancy between that operator and the adaptive <code>TORAX</code> PDE solver is a finite-sample statistical conformal guarantee over strict-gate trajectories, with solver-cutoff regimes recorded separately.</li>
+<li><strong>Baseline physics scope:</strong> Results remain conditional on the accepted Tier A continuous closure (<code>[OQ-52](/Blog/tokamak-toolkit/decisions.qmd#oq-52)</code>) without experimental shot validation or pedestal/equilibrium reference truth (<code>[K-035](/Blog/tokamak-toolkit/ceilings.qmd#k-035)</code>).</li>
+</ol>
+<div class="entry-links">
+<p><strong>Technical details →</strong> <a href="../../../Blog/tokamak-toolkit/technical/uncertainty.html#taylor-spline-uq">Uncertainty propagation and validation › taylor spline uq</a><br>
+<strong>Decisions →</strong> <a href="../../../Blog/tokamak-toolkit/decisions.html#oq-51">OQ-51</a> · <a href="../../../Blog/tokamak-toolkit/decisions.html#oq-52">OQ-52</a> · <a href="../../../Blog/tokamak-toolkit/decisions.html#oq-54">OQ-54</a></p>
+</div>
 
 
 </section>
@@ -736,11 +644,11 @@ window.document.addEventListener("DOMContentLoaded", function (event) {
     </div>
   </div>
 </footer>
-<div class="toktoit-footer">
-Code and first draft by Claude (Anthropic), working to a brief by Vignesh Gopakumar,
+<div class="tk-footer">
+Code and first draft by Claude (Anthropic) and Codex, working to a brief by Vignesh Gopakumar,
 who reviewed and approved this page.
-<a href="../../../../Blog/toktoit/about.html">How this is built</a> ·
-<a href="../../../../Blog/toktoit/index.html">toktoit home</a>
+<a href="../../../Blog/tokamak-toolkit/about.html">How this is built</a> ·
+<a href="../../../Blog/tokamak-toolkit/index.html">Tokamak Toolkit home</a>
 </div>
 
 

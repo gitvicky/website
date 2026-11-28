@@ -158,9 +158,9 @@ ul.task-list li input[type="checkbox"] {
 <div class="entry-meta">
 <p><span class="chip built">new component</span> <span class="chip measured">measurement</span> Entry 47 · milestone M4</p>
 </div>
-<p>The owner approved one bounded MAST-U training experiment. Its single submitted job completed within the approved allocation and retained each ensemble member’s selected checkpoint, along with the training and validation history.</p>
-<p>The completion audit binds the saved model to the reviewed source snapshot and frozen data manifest. It verifies original split indices and feedback-row lineage, checks the actual sampling counts and compares the resulting normalization and physical box with the preparation. The saved parameters and tested predictions are finite: <span class="claim">164 completion checks pass, binding the saved candidate to the reviewed snapshot and frozen data/splits, with finite parameters/history and tested member/served predictions</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-186" class="cid st-measured">C-186</a>. The candidate stays in a separate directory.</p>
-<p>The local offline comparison keeps validation, existing holdouts and refresh training states separate. Results are mixed: the existing held-out flux gates pass, one flux median improves and the other regresses slightly. Refresh training medians improve modestly while their tails worsen. Those training scores do not measure generalization, and passing the flux gates does not establish coupled temperature accuracy.</p>
+<p>The new MAST-U candidate passes the existing held-out flux criteria, but its coupled temperature accuracy is still untested. The owner-approved training job completed within its allocation and saved each ensemble member’s selected checkpoint, along with training and validation histories.</p>
+<p>The completion audit verifies which code snapshot and fixed dataset manifest produced the saved model. It verifies original split indices and feedback-row lineage, checks the actual sampling counts and compares the resulting normalization and physical box with the preparation. The saved parameters and tested predictions are finite: <span class="claim">164 completion checks pass, binding the saved candidate to the reviewed snapshot and frozen data/splits, with finite parameters/history and tested member/served predictions</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-186" class="cid st-measured">C-186</a>. The candidate stays in a separate directory.</p>
+<p>The local offline comparison keeps validation, existing holdouts and refresh training states separate. Results are mixed: the existing held-out flux gates pass, one flux median improves and the other regresses slightly. On the new training states, median errors improve modestly while the largest errors worsen. Those training scores do not measure generalization, and passing the flux gates does not establish coupled temperature accuracy.</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -191,7 +191,7 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 </tbody>
 </table>
-<p>Every exported member and the served ensemble pass the unchanged mixed numerical parity tolerance. Sampled physical derivatives have no negative values for the required monotone pairs. This checks the implementation and saved parameters; it does not replace the formal M4 proof.</p>
+<p>Every exported member and the ensemble used by the simulation agree with the original implementation within the unchanged mixed absolute and relative tolerance. Sampled physical derivatives have no negative values for the required monotone pairs. This checks the implementation and saved parameters; it does not replace the formal M4 proof.</p>
 <p>The current model and guard remain selected. Tracking stays offline, and no new artifacts have been synchronized. The training approval did not include a coupled solver run.</p>
 <p><strong>What’s next.</strong> Prepare and review the matched candidate replay, retain its paired reference and served-mask diagnostics, and judge both temperatures against the existing limits before any model decision.</p>
 <div class="entry-links">

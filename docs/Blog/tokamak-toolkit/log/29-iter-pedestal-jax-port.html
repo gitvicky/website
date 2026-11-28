@@ -68,6 +68,9 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Search"
   }
 }</script>
+<script src="../../../site_libs/quarto-diagram/mermaid.min.js"></script>
+<script src="../../../site_libs/quarto-diagram/mermaid-init.js"></script>
+<link href="../../../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
 
 
 <link rel="stylesheet" href="../../../styles.css">
@@ -157,11 +160,32 @@ ul.task-list li input[type="checkbox"] {
 <div class="entry-meta">
 <p><span class="chip built">new component</span> Entry 29 · milestone M3</p>
 </div>
-<p>We need a pedestal boundary that can run inside the differentiable transport loop. The <a href="../../../Blog/tokamak-toolkit/primer.html">Primer</a> explains why the boundary and core evolve together; terminology is in the <a href="../../../Blog/tokamak-toolkit/glossary.html">Glossary</a>.</p>
+<p>We ported the selected ITER pedestal network to JAX so it can supply an edge boundary inside the differentiable transport loop. The <a href="../../../Blog/tokamak-toolkit/primer.html">Primer</a> explains why the boundary and core evolve together; terminology is in the <a href="../../../Blog/tokamak-toolkit/glossary.html">Glossary</a>.</p>
 <p>The owner has selected an electron-cyclotron (EC) heating and current-drive reference and a pretrained pressure/width pedestal model for ITER. EC labelling and the ITER port can proceed independently. MAST-U keeps its prescribed pedestal, with predictive closure deferred; ion-cyclotron work is deferred too.</p>
-<p>We ported the selected pedestal model to JAX. Its loader checks the exact checkpoint digest and reads numeric data without executing Julia objects. Loaded inference uses JAX only. The port preserves the model’s preprocessing, neural layers, power-law correction and pressure/width outputs. All pedestal solutions remain available; no boundary branch is selected implicitly.</p>
+<p>We ported the selected pedestal model to JAX. Its loader checks the exact checkpoint digest and reads numeric data without executing Julia objects. Loaded inference uses JAX only. The port preserves the model’s preprocessing, neural layers, power-law correction and pressure/width outputs. All predicted pedestal solutions remain available. The port does not silently choose which solution becomes the transport boundary.</p>
 <p>The port reproduces the pinned upstream regression values: <span class="claim">12 upstream scalar regression values agree within relative tolerance 1e-12</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-149" class="cid st-measured">C-149</a>. Focused domain, solution-selection, compilation, batch and derivative checks pass in both modes: <span class="claim">12 focused tests pass in full and Tier-A-only modes</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-150" class="cid st-tested">C-150</a>. Derivative comparisons use an interior numerical fixture and keep its domain mask unchanged. The upstream regression values are the reference; the Julia runtime itself was not executed. These are implementation checks, with no independent physicist review of the coupled boundary.</p>
 <p>This is a numerical port of a trained model. It does not establish agreement with full EPED or with a coupled physical trajectory. The selected single network provides no ensemble spread, so no uncertainty estimate is inferred from it.</p>
+<div class="tk-mermaid" tabindex="0" role="region" aria-label="Scrollable diagram">
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+<pre class="mermaid mermaid-js">#| fig-cap: "Conceptual pedestal-port boundary. Numerical parity is checked; the transport-boundary prescription remains open."
+#| fig-alt: "A verified checkpoint is read as numeric data. JAX reproduces preprocessing and inference to return pressure and width for all solutions. Choosing and converting one solution for TORAX remains pending."
+%%{init: {"flowchart": {"useMaxWidth": false}}}%%
+flowchart TD
+    W["Pinned checkpoint and digest check"] --&gt; J["JAX preprocessing and inference"]
+    J --&gt; O["Pressure and width for all solutions"]
+    O --&gt; P["Compare with upstream regression values"]
+    O -. "pending conventions" .-&gt; B["Choose solution and convert to TORAX boundary"]
+</pre>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+</div>
 <p>Coupled ITER integration still needs the pedestal solution, supplied density and composition, temperature partition, and conversion from the model’s poloidal-flux width to the transport boundary. The EC reference source is staged separately. Its baseline launch and current-drive prescription remain to be selected, and its current channel needs an adapter into TORAX. No EC labels or new coupled runtime result are claimed.</p>
 <p>M3 remains in progress. Later entries record the EC reference’s build and <a href="../../../Blog/tokamak-toolkit/log/34-genray-corrected-numerical-pilot.html">completed numerical pilot</a>.</p>
 <p>Technical details → <a href="../../../Blog/tokamak-toolkit/technical/surrogates.html#epednn-port">Selected ITER pedestal port</a>. Decision → <a href="../../../Blog/tokamak-toolkit/decisions.html#oq-21">OQ-21</a>.</p>

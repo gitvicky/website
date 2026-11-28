@@ -161,11 +161,11 @@ ul.task-list li input[type="checkbox"] {
 <section id="method" class="level2">
 <h2 class="anchored" data-anchor-id="method">Method</h2>
 <p>We take the TORAX state at the end of the ITER hybrid flat-top run, where the alpha heating is highest. ASCOT5’s fusion-source module computes the alpha birth distribution from TORAX’s temperature and density profiles. Its birth rate agrees with TORAX’s to <span class="claim">1.002</span><a href="../../../Blog/tokamak-toolkit/claims.html#c-042" class="cid st-tested">C-042</a> (ratio). ASCOT5 then follows a sample of alphas (markers) with Coulomb collisions until each one slows to twice the local ion temperature or crosses the separatrix. The heating to electrons and ions is taken from where the markers spent time and at what energy. The profiles are handed back to TORAX as a prescribed heating source.</p>
-<p>The job ran 6400 markers at a guiding-centre orbit tolerance of 10<sup>-5</sup>, chosen because it was seven times faster than tighter settings on a short test. It also reran 640 markers at 10<sup>-5</sup> and at 10<sup>-6</sup> as a check.</p>
+<p>A marker represents a sampled alpha particle. The job ran 6400 markers at a guiding-centre orbit tolerance of 10<sup>-5</sup>, chosen because it was seven times faster than tighter settings on a short test. It also reran 640 markers at 10<sup>-5</sup> and at 10<sup>-6</sup> as a check.</p>
 </section>
 <section id="result" class="level2">
 <h2 class="anchored" data-anchor-id="result">Result</h2>
-<p>The check failed the production setting:</p>
+<p>The matched 640-marker check showed that the production orbit tolerance was too loose:</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
